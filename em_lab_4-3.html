@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§4-3 自感和互感 — 仿真实验</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);height: 100vh;color:#e2e8f0;display:flex;flex-direction:column;overflow:hidden}
+  #topbar{display:flex;align-items:center;gap:14px;padding:10px 20px;background:rgba(255,255,255,0.05);border-bottom:1px solid rgba(255,255,255,0.1);backdrop-filter:blur(8px);flex-shrink:0;z-index:10}
+  #topbar a.back-btn{text-decoration:none;color:#fbbf24;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);border-radius:8px;padding:5px 13px;font-size:13px;transition:background .2s}
+  #topbar a.back-btn:hover{background:rgba(251,191,36,0.22)}
+  .topbar-title-wrap{display:flex;flex-direction:column;gap:2px}
+  .topbar-title{font-size:16px;font-weight:700;color:#fff}
+  .topbar-course{font-size:11px;color:rgba(255,255,255,0.38);letter-spacing:1px}
+  .topbar-sub{margin-left:auto;font-size:12px;color:rgba(255,255,255,0.3)}
+  #main{display:flex;flex:1;overflow:hidden}
+  #sidebar{
+    display: block;
+width:260px;flex-shrink:0;background:rgba(255,255,255,0.04);border-right:1px solid rgba(255,255,255,0.08);overflow-y:auto;padding:14px 12px;
+  }
+  #sidebar > * { margin-bottom: 14px; }
+  #sidebar > *:last-child { margin-bottom: 0; }
+  #sidebar::-webkit-scrollbar{width:5px}
+  #sidebar::-webkit-scrollbar-track{background:transparent}
+  #sidebar::-webkit-scrollbar-thumb{background:rgba(251,191,36,0.4);border-radius:3px}
+  #sidebar::-webkit-scrollbar-thumb:hover{background:rgba(251,191,36,0.7)}
+  .dt-btn{flex:1;padding:5px 4px;border-radius:7px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.7);font-size:11px;cursor:pointer;font-family:'Microsoft YaHei',sans-serif;transition:background .15s}
+  .dt-btn:hover{background:rgba(251,191,36,0.18);border-color:rgba(251,191,36,0.4)}
+  .dt-row{display:flex;gap:4px;margin-bottom:4px}
+  .dt-table{width:100%;border-collapse:collapse;font-size:10px}
+  .dt-table th,.dt-table td{padding:2px 4px;border-bottom:1px solid rgba(255,255,255,0.06);color:rgba(255,255,255,0.6);text-align:right}
+  .dt-table th{color:rgba(251,191,36,0.7);text-align:center}
+  .dt-scroll{max-height:80px;overflow-y:auto;margin-bottom:4px}
+  .dt-select{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:7px;color:rgba(255,255,255,0.7);font-size:11px;padding:4px 6px;margin-bottom:4px;font-family:'Microsoft YaHei',sans-serif}
+  #dt-sweep-canvas-43{width:100%;height:80px;border-radius:6px;background:rgba(0,0,0,0.3);margin-bottom:4px;display:block}
+  .section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#fbbf24;margin-bottom:6px;border-bottom:1px solid rgba(251,191,36,0.2);padding-bottom:4px}
+  .exp-btn{width:100%;text-align:left;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 14px;cursor:pointer;color:rgba(255,255,255,0.7);font-size:13px;font-family:'Microsoft YaHei',sans-serif;transition:all .2s;display:flex;align-items:center;gap:10px}
+  .exp-btn:hover{background:rgba(251,191,36,0.1);border-color:rgba(251,191,36,0.3);color:#fff}
+  .exp-btn.active{background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.5);color:#fbbf24;font-weight:600}
+  .exp-icon{font-size:18px;flex-shrink:0}
+  .exp-info{display:flex;flex-direction:column;gap:2px}
+  .exp-name{font-size:13px;font-weight:600}
+  .exp-desc{font-size:11px;color:rgba(255,255,255,0.4)}
+  .ctrl-group{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:12px}
+  .ctrl-label{font-size:11px;color:rgba(255,255,255,0.45);letter-spacing:0.8px;margin-bottom:8px;font-family:'Microsoft YaHei',sans-serif}
+  .slider-wrap{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .slider-wrap label{font-size:12px;color:rgba(255,255,255,0.6);min-width:60px;font-family:'Microsoft YaHei',sans-serif}
+  .slider-wrap input[type=range]{flex:1;accent-color:#fbbf24;height:4px}
+  .slider-wrap span{font-size:12px;color:#fbbf24;font-weight:600;min-width:52px;text-align:right}
+  .action-btn{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(251,191,36,0.3);background:rgba(251,191,36,0.1);color:#fbbf24;font-size:13px;font-family:'Microsoft YaHei',sans-serif;cursor:pointer;transition:all .2s;margin-top:4px}
+  .action-btn:hover{background:rgba(251,191,36,0.25);border-color:rgba(251,191,36,0.6);color:#fff}
+  .action-btn.primary{background:linear-gradient(135deg,#f59e0b,#fbbf24);border-color:transparent;color:#1a1200;font-weight:700}
+  .readout-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .readout{background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:8px 10px;text-align:center}
+  .readout-val{font-size:16px;font-weight:800;color:#fbbf24;font-family:'Times New Roman',serif}
+  .readout-label{font-size:10px;color:rgba(255,255,255,0.35);margin-top:2px;letter-spacing:0.5px}
+  #canvas-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  #exp-title-bar{padding:10px 20px;background:rgba(0,0,0,0.2);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:12px;flex-shrink:0}
+  #exp-title{font-size:15px;font-weight:700;color:#fbbf24;font-family:'Microsoft YaHei',sans-serif}
+  #exp-subtitle{font-size:12px;color:rgba(255,255,255,0.4)}
+  #canvas-wrap{flex:1;overflow:hidden}
+  canvas#simCanvas{display:block;width:100%;height:100%;background:rgba(0,0,0,0.3)}
+  #info-bar{padding:8px 20px;background:rgba(0,0,0,0.2);border-top:1px solid rgba(255,255,255,0.06);font-size:12px;color:rgba(255,255,255,0.4);font-family:'Microsoft YaHei',sans-serif;flex-shrink:0}
+  .formula-panel{border:1px solid rgba(255,255,255,0.08);border-radius:10px;overflow:hidden}
+  .formula-panel details summary{padding:9px 12px;font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.45);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.03)}
+  .formula-panel details summary::after{content:'▾';transition:transform .25s}
+  .formula-panel details[open] summary::after{transform:rotate(180deg)}
+  .formula-panel .fp-body{padding:10px 12px;font-size:12px;color:rgba(255,255,255,0.5);line-height:2.2;border-top:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02)}
+  .fp-var{font-weight:700;border-radius:3px;padding:0 2px}
+  @keyframes fpFlash{0%,100%{color:var(--fp-ac,#fbbf24);background:transparent}45%{color:#fff;background:rgba(255,255,255,0.15)}}
+  .fp-var.hi{animation:fpFlash 0.6s ease both}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <a class="back-btn" href="em.html">← 电磁学</a>
+  <div class="topbar-title-wrap">
+    <div class="topbar-title">§4-3 自感和互感</div>
+    <div class="topbar-course">普通物理（卓越班）下册 · 电磁学 · 仿真实验</div>
+  
+  <a class="note-back-link" href="em_4-3.html" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;border:1px solid rgba(129,140,248,0.3);background:rgba(99,102,241,0.1);color:#a5b4fc;text-decoration:none;font-size:12px;transition:all 0.18s;font-family:'Microsoft YaHei',sans-serif;">&#128214; 笔记§4-3 自感与互感</a>
+</div>
+  <div class="topbar-sub">NUSEP26</div>
+</div>
+<div id="main">
+  <div id="sidebar">
+    <!-- inquiry-panel:em_lab_4-3 -->
+    <div class="inquiry-panel" id="inq-panel-em_lab_4-3">
+      <div class="inquiry-header"><span class="inquiry-header-icon">&#128300;</span><span class="inquiry-header-text">探究引导</span><span class="inquiry-badge" id="inq-badge-em_lab_4-3">0/3</span></div>
+      <div class="inquiry-hook">开关电源靠电感的自感电动势平滑电流——电感越大，电流变化越慢，时间常数τ=L/R就是"快慢"的量度。</div>
+      <div class="inquiry-tasks">
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_4-3')"><span>RL充电子实验：闭合开关，观察i(t)曲线——在t=τ时电流达到最终值的几倍？（约63%）</span></label>
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_4-3')"><span>分别调大L和调大R，观察曲线如何变化——哪个参数使充电变"慢"？哪个使最终电流变小？</span></label>
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_4-3')"><span>互感子实验：两线圈拉开距离，互感系数M如何变化？M与相对位置有何关系？</span></label>
+      </div>
+      <details class="inquiry-verify">
+        <summary>&#9654; 验证题</summary>
+        <div class="inquiry-q">RL电路，ε=10V，R=5Ω，L=0.1H，τ=L/R=0.02s。闭合开关后0.02s时电流约为？</div>
+        <div class="inquiry-opts" id="inq-opts-em_lab_4-3">
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_4-3',0,1)">A. 2A</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_4-3',1,1)">B. 1.26A</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_4-3',2,1)">C. 1A</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_4-3',3,1)">D. 0.74A</div>
+        </div>
+        <div class="inquiry-answer" id="inq-ans-em_lab_4-3">i(τ)=(ε/R)(1−e⁻¹)=2×(1−0.368)=2×0.632≈1.26A（B）。t=τ时电流达到稳态值的约63.2%。</div>
+      </details>
+    </div>
+
+    <div>
+      <div class="section-title">实验选择</div>
+      <button class="exp-btn active" onclick="loadExp(0)">
+        <span class="exp-icon">⚡</span>
+        <div class="exp-info"><div class="exp-name">RL 充放电</div><div class="exp-desc">I(t) = (ε/R)(1−e^{−t/τ})</div></div>
+      </button>
+      <button class="exp-btn" onclick="loadExp(1)">
+        <span class="exp-icon">🔗</span>
+        <div class="exp-info"><div class="exp-name">互感演示</div><div class="exp-desc">线圈1变化 → 线圈2感应</div></div>
+      </button>
+      <button class="exp-btn" onclick="loadExp(2)">
+        <span class="exp-icon">🔌</span>
+        <div class="exp-info"><div class="exp-name">串联等效自感</div><div class="exp-desc">顺接 vs 反接</div></div>
+      </button>
+    </div>
+    <div id="ctrl-panel"></div>
+    <div class="readout-grid">
+      <div class="readout"><div class="readout-val" id="ro1">—</div><div class="readout-label" id="ro1l">I (A)</div></div>
+      <div class="readout"><div class="readout-val" id="ro2">—</div><div class="readout-label" id="ro2l">U_L (V)</div></div>
+      <div class="readout"><div class="readout-val" id="ro3">—</div><div class="readout-label" id="ro3l">τ (s)</div></div>
+      <div class="readout"><div class="readout-val" id="ro4">—</div><div class="readout-label" id="ro4l">t (s)</div></div>
+    </div>
+    <div class="ctrl-group" style="margin-top:8px">
+      <div class="section-title">数据工具</div>
+      <div class="dt-row">
+        <button class="dt-btn" onclick="dt_record()">记录</button>
+        <button class="dt-btn" onclick="dt_clear()">清空</button>
+        <button class="dt-btn" onclick="dt_csv()">CSV</button>
+      </div>
+      <div class="dt-scroll">
+        <table class="dt-table">
+          <thead><tr><th>实验</th><th>τ/M</th><th>val</th></tr></thead>
+          <tbody id="dt-tbody-43"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase">参数扫描</div>
+        <select class="dt-select" id="dt-sweep-param-43">
+          <option value="L">L → τ (RL电路)</option>
+          <option value="R">R → τ (RL电路)</option>
+          <option value="M">M → ε₂₁</option>
+        </select>
+        <button class="dt-btn" style="width:100%;margin-bottom:4px" onclick="dt_sweep()">扫描</button>
+        <canvas id="dt-sweep-canvas-43"></canvas>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase">对比模式</div>
+        <div class="dt-row">
+          <button class="dt-btn" id="dt-sA-43" onclick="dt_saveA()">存A</button>
+          <button class="dt-btn" id="dt-sB-43" onclick="dt_saveB()">存B</button>
+          <button class="dt-btn" id="dt-cmp-43" onclick="dt_compare()">对比</button>
+        </div>
+        <div id="dt-cmp-info-43" style="font-size:0.65rem;color:#64748b;margin-top:2px"></div>
+      </div>
+    </div>
+    <div class="formula-panel" style="--fp-ac:#fbbf24;margin-top:8px">
+      <details open>
+        <summary>理论公式</summary>
+        <div class="fp-body">
+          ε = -<span class="fp-var" id="fpv_L43" style="color:#fbbf24">L</span>d<span class="fp-var" id="fpv_I43" style="color:#fbbf24">I</span>/dt<br>
+          τ = <span class="fp-var" id="fpv_L43b" style="color:#fbbf24">L</span>/<span class="fp-var" id="fpv_R43" style="color:#fbbf24">R</span>
+        </div>
+      </details>
+    </div>
+    <div style="padding-top:12px"><button onclick="openReport()" style="width:100%;padding:10px;border-radius:10px;border:1px solid rgba(52,211,153,0.4);background:rgba(52,211,153,0.1);color:#34d399;font-size:13px;font-family:'Microsoft YaHei',sans-serif;cursor:pointer;font-weight:700;">📄 生成实验报告</button></div>
+  </div>
+  <div id="canvas-area">
+    <div id="exp-title-bar">
+      <div id="exp-title">RL 电路充放电</div>
+      <div id="exp-subtitle">观察电流随时间的指数变化，理解自感的"电磁惯性"</div>
+    </div>
+    <div id="canvas-wrap"><canvas id="simCanvas"></canvas></div>
+    <div id="info-bar">提示：调节 L、R、ε 参数，点击"充电"或"放电"观察过程</div>
+  </div>
+</div>
+<script>
+function plasmaColor(t){
+  const stops=[[13,8,135],[84,2,163],[139,10,165],[185,50,137],[219,92,104],[244,136,73],[254,188,43],[240,249,33]];
+  t=Math.max(0,Math.min(1,t));
+  const s=t*(stops.length-1),i=Math.floor(s),f=s-i;
+  const a=stops[Math.min(i,stops.length-1)],b=stops[Math.min(i+1,stops.length-1)];
+  return[Math.round(a[0]+(b[0]-a[0])*f),Math.round(a[1]+(b[1]-a[1])*f),Math.round(a[2]+(b[2]-a[2])*f)];
+}
+const canvas=document.getElementById('simCanvas');
+const ctx=canvas.getContext('2d');
+let animId=null,simT=0,curExp=0,rlMode='charge',_lastTs43=0;
+let _idleRaf43=null,_idleT43=0,_idleLastTs43=0;
+function _idleLoop43(ts){
+  const dt=Math.min((ts-(_idleLastTs43||ts))/1000,0.05);
+  _idleT43+=dt;_idleLastTs43=ts;
+  if(!animId){simT=_idleT43;redraw();}
+  _idleRaf43=requestAnimationFrame(_idleLoop43);
+}
+
+const EXPS=[
+  {title:'RL 电路充放电',subtitle:'观察电流随时间的指数变化，理解自感的"电磁惯性"',
+   ctrls:`<div class="ctrl-group"><div class="ctrl-label">参数控制</div>
+    <div class="slider-wrap"><label>L (H)</label><input type="range" id="p0_L" min="0.1" max="5" step="0.1" value="1" oninput="redraw()"><span id="p0_L_v">1.0 H</span></div>
+    <div class="slider-wrap"><label>R (Ω)</label><input type="range" id="p0_R" min="0.5" max="10" step="0.5" value="2" oninput="redraw()"><span id="p0_R_v">2.0 Ω</span></div>
+    <div class="slider-wrap"><label>ε (V)</label><input type="range" id="p0_E" min="1" max="20" step="1" value="10" oninput="redraw()"><span id="p0_E_v">10 V</span></div>
+    <button class="action-btn primary" onclick="startMode('charge')">充电（接通）</button>
+    <button class="action-btn" onclick="startMode('discharge')">放电（断开）</button>
+    <button class="action-btn" onclick="resetSim()">重置</button></div>`,
+   ro:['I (A)','U_L (V)','τ (s)','t (s)']},
+  {title:'互感演示',subtitle:'线圈1中电流变化，在线圈2中产生互感电动势',
+   ctrls:`<div class="ctrl-group"><div class="ctrl-label">参数控制</div>
+    <div class="slider-wrap"><label>dI₁/dt</label><input type="range" id="p1_dI" min="-5" max="5" step="0.5" value="2" oninput="redraw()"><span id="p1_dI_v">+2.0 A/s</span></div>
+    <div class="slider-wrap"><label>互感 M (H)</label><input type="range" id="p1_M" min="0.1" max="3" step="0.1" value="1" oninput="redraw()"><span id="p1_M_v">1.0 H</span></div>
+    <div class="slider-wrap"><label>耦合 k</label><input type="range" id="p1_k" min="0" max="1" step="0.05" value="0.8" oninput="redraw()"><span id="p1_k_v">0.80</span></div>
+    <button class="action-btn primary" onclick="toggleAnim()">▶ 动画</button></div>`,
+   ro:['dI₁/dt','M (H)','ε₂₁ (V)','k']},
+  {title:'串联等效自感',subtitle:'顺接 L=L₁+L₂+2M，反接 L=L₁+L₂−2M',
+   ctrls:`<div class="ctrl-group"><div class="ctrl-label">参数控制</div>
+    <div class="slider-wrap"><label>L₁ (H)</label><input type="range" id="p2_L1" min="0.1" max="3" step="0.1" value="1" oninput="redraw()"><span id="p2_L1_v">1.0 H</span></div>
+    <div class="slider-wrap"><label>L₂ (H)</label><input type="range" id="p2_L2" min="0.1" max="3" step="0.1" value="1" oninput="redraw()"><span id="p2_L2_v">1.0 H</span></div>
+    <div class="slider-wrap"><label>M (H)</label><input type="range" id="p2_M" min="0" max="2" step="0.05" value="0.5" oninput="redraw()"><span id="p2_M_v">0.50 H</span></div></div>`,
+   ro:['L₁+L₂','2M','顺接 L','反接 L']}
+];
+
+function loadExp(i){
+  curExp=i;simT=0;
+  if(animId){cancelAnimationFrame(animId);animId=null;}
+  document.querySelectorAll('.exp-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+  document.getElementById('exp-title').textContent=EXPS[i].title;
+  document.getElementById('exp-subtitle').textContent=EXPS[i].subtitle;
+  document.getElementById('ctrl-panel').innerHTML=EXPS[i].ctrls;
+  const ro=EXPS[i].ro;
+  ['ro1l','ro2l','ro3l','ro4l'].forEach((id,j)=>document.getElementById(id).textContent=ro[j]);
+  redraw();
+}
+function startMode(m){rlMode=m;_lastTs43=0;simT=0;if(animId){cancelAnimationFrame(animId);animId=null;}toggleAnim();}
+function toggleAnim(){
+  if(animId){cancelAnimationFrame(animId);animId=null;return;}
+  function frame(ts){const dt=Math.min((ts-(_lastTs43||ts))/1000,0.05);_lastTs43=ts;simT+=dt;redraw();animId=requestAnimationFrame(frame);}
+  frame();
+}
+function resetSim(){simT=0;if(animId){cancelAnimationFrame(animId);animId=null;}redraw();}
+function gv(id){const el=document.getElementById(id);return el?parseFloat(el.value):0;}
+function sv(id,txt){const el=document.getElementById(id);if(el)el.textContent=txt;}
+function ro(i,v){const el=document.getElementById('ro'+(i+1));if(el)el.textContent=v;}
+
+function redraw(){
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  if(curExp===0)drawRL(W,H);
+  else if(curExp===1)drawMutual(W,H);
+  else drawSeries(W,H);
+}
+
+function drawRL(W,H){
+  const L=gv('p0_L'),R=gv('p0_R'),E=gv('p0_E');
+  sv('p0_L_v',L.toFixed(1)+' H');sv('p0_R_v',R.toFixed(1)+' Ω');sv('p0_E_v',E.toFixed(0)+' V');
+  const tau=L/R,I0=E/R;
+  const tMax=5*tau+0.2;
+  const pad={l:52,r:20,t:24,b:40};
+  const gW=W-pad.l-pad.r,gH=H-pad.t-pad.b;
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+  for(let i=0;i<=5;i++){const y=pad.t+gH*i/5;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+gW,y);ctx.stroke();}
+  for(let i=0;i<=5;i++){const x=pad.l+gW*i/5;ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,pad.t+gH);ctx.stroke();}
+  // Axes
+  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+gH);ctx.lineTo(pad.l+gW,pad.t+gH);ctx.stroke();
+  // Labels
+  ctx.fillStyle='rgba(255,255,255,0.35)';ctx.font='11px Times New Roman';ctx.textAlign='right';
+  for(let i=0;i<=5;i++){ctx.fillText((I0*i/5).toFixed(2),pad.l-4,pad.t+gH*(1-i/5)+4);}
+  ctx.textAlign='center';
+  for(let i=0;i<=5;i++){ctx.fillText((tMax*i/5).toFixed(2)+'s',pad.l+gW*i/5,pad.t+gH+14);}
+  // Steady line
+  ctx.strokeStyle='rgba(251,191,36,0.25)';ctx.lineWidth=1;ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l+gW,pad.t);ctx.stroke();ctx.setLineDash([]);
+  // I(t)
+  ctx.strokeStyle='rgba(56,189,248,0.9)';ctx.lineWidth=2.5;ctx.beginPath();
+  for(let px=0;px<=gW;px++){
+    const t=tMax*px/gW;
+    const I=rlMode==='charge'?I0*(1-Math.exp(-t/tau)):I0*Math.exp(-t/tau);
+    const y=pad.t+gH*(1-I/I0);
+    px===0?ctx.moveTo(pad.l+px,y):ctx.lineTo(pad.l+px,y);
+  }
+  ctx.stroke();
+  // U_L(t)
+  ctx.strokeStyle='rgba(251,191,36,0.8)';ctx.lineWidth=2;ctx.beginPath();
+  for(let px=0;px<=gW;px++){
+    const t=tMax*px/gW;
+    const UL=rlMode==='charge'?E*Math.exp(-t/tau):-E*Math.exp(-t/tau);
+    const y=pad.t+gH*(0.5-UL/E*0.45);
+    px===0?ctx.moveTo(pad.l+px,y):ctx.lineTo(pad.l+px,y);
+  }
+  ctx.stroke();
+  // Current dot
+  const tCur=Math.min(simT,tMax);
+  const ICur=rlMode==='charge'?I0*(1-Math.exp(-tCur/tau)):I0*Math.exp(-tCur/tau);
+  const ULCur=rlMode==='charge'?E*Math.exp(-tCur/tau):-E*Math.exp(-tCur/tau);
+  const xCur=pad.l+gW*tCur/tMax;
+  const yCur=pad.t+gH*(1-ICur/I0);
+  const IFrac=Math.min(1,ICur/I0);
+  const [dotR,dotG,dotB]=plasmaColor(IFrac);
+  ctx.save();ctx.shadowColor=`rgb(${dotR},${dotG},${dotB})`;ctx.shadowBlur=10+5*Math.sin(simT*2);
+  ctx.fillStyle=`rgb(${dotR},${dotG},${dotB})`;ctx.beginPath();ctx.arc(xCur,yCur,5,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  // Legend
+  ctx.font='12px "Microsoft YaHei"';ctx.textAlign='left';
+  ctx.fillStyle='rgba(56,189,248,0.9)';ctx.fillText('I(t)',pad.l+8,pad.t+16);
+  ctx.fillStyle='rgba(251,191,36,0.8)';ctx.fillText('U_L(t)',pad.l+44,pad.t+16);
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.fillText('τ='+tau.toFixed(2)+'s  I₀='+I0.toFixed(2)+'A',pad.l+8,pad.t+gH-8);
+  ro(0,ICur.toFixed(3));ro(1,ULCur.toFixed(3));ro(2,tau.toFixed(3));ro(3,tCur.toFixed(2));
+}
+
+function drawMutual(W,H){
+  const dI=gv('p1_dI'),M=gv('p1_M'),k=gv('p1_k');
+  sv('p1_dI_v',(dI>=0?'+':'')+dI.toFixed(1)+' A/s');sv('p1_M_v',M.toFixed(1)+' H');sv('p1_k_v',k.toFixed(2));
+  const eps21=-M*dI;
+  const eps21Frac=Math.min(1,Math.abs(eps21)/15);
+  const c1x=W*0.28,c2x=W*0.72,cy=H/2,cW=72,cH=130,nTurns=7,rx=cW*0.42;
+  const coilWinding=(cx,color,glow)=>{
+    ctx.save();ctx.shadowColor=color;ctx.shadowBlur=glow;ctx.strokeStyle=color;ctx.lineWidth=2.5;
+    ctx.beginPath();
+    const steps=280;
+    for(let s=0;s<=steps;s++){
+      const t=s/steps;
+      const x=cx+rx*Math.sin(Math.PI*2*nTurns*t+Math.PI/2);
+      const y=(cy-cH/2)+t*cH;
+      s===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  };
+  const [c1R,c1G,c1B]=plasmaColor(0.3+Math.min(0.5,Math.abs(dI)/10));
+  coilWinding(c1x,`rgba(${c1R},${c1G},${c1B},0.85)`,10+5*Math.sin(simT*2));
+  // Animated current dots flowing through coil 1
+  const sign=dI>=0?1:-1;
+  for(let j=0;j<6;j++){
+    const ph=((simT*0.7*sign+j/6)+2)%1;
+    const t2=ph;
+    const dx=rx*Math.sin(Math.PI*2*nTurns*t2+Math.PI/2);
+    const dy=(cy-cH/2)+t2*cH;
+    const [drR,drG,drB]=plasmaColor(Math.min(1,Math.abs(dI)/10+0.15));
+    ctx.save();ctx.shadowColor=`rgba(${drR},${drG},${drB},1)`;ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(c1x+dx,dy,3.5,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${drR},${drG},${drB},0.9)`;ctx.fill();ctx.restore();
+  }
+  ctx.fillStyle=`rgba(${c1R},${c1G},${c1B},0.7)`;ctx.font='13px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText('线圈 1',c1x,cy+cH/2+18);ctx.fillText('I₁变化',c1x,cy-cH/2-10);
+  const [c2R,c2G,c2B]=plasmaColor(eps21Frac);
+  coilWinding(c2x,`rgba(${c2R},${c2G},${c2B},0.85)`,10+5*Math.sin(simT*2+1));
+  ctx.fillStyle=`rgba(${c2R},${c2G},${c2B},0.7)`;ctx.font='13px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText('线圈 2',c2x,cy+cH/2+18);
+  // Animated flux coupling particles c1 → c2
+  const fluxGap=c2x-cW/2-(c1x+cW/2);
+  const fluxStart=c1x+cW/2+2,fluxEnd=c2x-cW/2-2;
+  for(let j=0;j<8;j++){
+    const ph=((simT*0.55+j/8))%1;
+    const fx=fluxStart+ph*fluxGap;
+    const fyOff=(-35+j*10)*(1-ph*0.3);
+    const [frR,frG,frB]=plasmaColor(0.35+j/8*0.6);
+    const fa=k*0.85;
+    ctx.save();ctx.shadowColor=`rgba(${frR},${frG},${frB},0.9)`;ctx.shadowBlur=7;
+    ctx.beginPath();ctx.arc(fx,cy+fyOff,3,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${frR},${frG},${frB},${fa})`;ctx.fill();ctx.restore();
+  }
+  ctx.fillStyle='rgba(52,211,153,0.7)';ctx.font='11px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText('k = '+k.toFixed(2),(c1x+c2x)/2,cy-64);
+  if(Math.abs(eps21)>0.001){
+    const [emfR,emfG,emfB]=plasmaColor(eps21Frac);
+    ctx.fillStyle=`rgba(${emfR},${emfG},${emfB},0.9)`;ctx.font='bold 14px "Microsoft YaHei"';ctx.textAlign='center';
+    ctx.fillText('ε₂₁ = −M·dI₁/dt = '+eps21.toFixed(3)+' V',c2x,cy-cH/2-28);
+    const dir=eps21>0?1:-1;
+    ctx.save();ctx.shadowColor=`rgba(${emfR},${emfG},${emfB},0.7)`;ctx.shadowBlur=8+4*Math.sin(simT*2);
+    ctx.strokeStyle=`rgba(${emfR},${emfG},${emfB},0.85)`;ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(c2x,cy,46,0,Math.PI*2*0.8*dir);ctx.stroke();ctx.restore();
+  }
+  ro(0,(dI>=0?'+':'')+dI.toFixed(1));ro(1,M.toFixed(1));ro(2,eps21.toFixed(3));ro(3,k.toFixed(2));
+}
+
+function drawSeries(W,H){
+  const L1=gv('p2_L1'),L2=gv('p2_L2'),M=gv('p2_M');
+  sv('p2_L1_v',L1.toFixed(1)+' H');sv('p2_L2_v',L2.toFixed(1)+' H');sv('p2_M_v',M.toFixed(2)+' H');
+  const Lp=L1+L2+2*M,Lm=L1+L2-2*M;
+  // Bar chart
+  const bars=[
+    {label:'L₁',val:L1,t:0.2},
+    {label:'L₂',val:L2,t:0.45},
+    {label:'2M',val:2*M,t:0.65},
+    {label:'顺接',val:Lp,t:0.85},
+    {label:'反接',val:Math.max(Lm,0),t:0.05}
+  ];
+  const maxV=Math.max(Lp,0.1);
+  const bx=W*0.08,by=H*0.12,bW=W*0.84,bH=H*0.6;
+  bars.forEach((b,i)=>{
+    const x=bx+bW*(i+0.5)/bars.length;
+    const bw=bW/bars.length*0.55;
+    const bh=b.val/maxV*bH;
+    const [bR,bG,bB]=plasmaColor(b.t);
+    // gradient fill bar
+    const grad=ctx.createLinearGradient(x,by+bH-bh,x,by+bH);
+    grad.addColorStop(0,`rgba(${bR},${bG},${bB},0.95)`);
+    grad.addColorStop(1,`rgba(${bR},${bG},${bB},0.35)`);
+    ctx.save();ctx.shadowColor=`rgba(${bR},${bG},${bB},0.7)`;ctx.shadowBlur=8+4*Math.sin(simT*2+i*0.6);
+    ctx.fillStyle=grad;
+    if(ctx.roundRect)ctx.roundRect(x-bw/2,by+bH-bh,bw,bh,4);
+    else ctx.rect(x-bw/2,by+bH-bh,bw,bh);
+    ctx.fill();
+    ctx.strokeStyle=`rgba(${bR},${bG},${bB},0.6)`;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle='rgba(255,255,255,0.8)';ctx.font='12px "Microsoft YaHei"';ctx.textAlign='center';
+    ctx.fillText(b.label,x,by+bH+16);
+    ctx.save();ctx.shadowColor=`rgba(${bR},${bG},${bB},0.8)`;ctx.shadowBlur=6;
+    ctx.fillStyle=`rgba(${bR},${bG},${bB},0.95)`;ctx.fillText(b.val.toFixed(2)+'H',x,by+bH-bh-7);ctx.restore();
+  });
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='13px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText('顺接：L = L₁+L₂+2M = '+Lp.toFixed(2)+' H',W/2,by+bH+40);
+  ctx.fillText('反接：L = L₁+L₂−2M = '+Math.max(Lm,0).toFixed(2)+' H',W/2,by+bH+60);
+  ctx.fillStyle='rgba(251,191,36,0.8)';ctx.font='bold 13px "Microsoft YaHei"';
+  ctx.fillText('测量互感：M = (L₊ − L₋) / 4 = '+M.toFixed(2)+' H',W/2,by-10);
+  ro(0,(L1+L2).toFixed(2));ro(1,(2*M).toFixed(2));ro(2,Lp.toFixed(2));ro(3,Math.max(Lm,0).toFixed(2));
+}
+
+function resizeCanvas(){const w=canvas.parentElement;canvas.width=w.clientWidth;canvas.height=w.clientHeight;redraw();}
+window.addEventListener('resize',resizeCanvas);
+window.addEventListener('DOMContentLoaded',()=>{loadExp(0);setTimeout(()=>{resizeCanvas();requestAnimationFrame(_idleLoop43);},80);});
+
+(function(){
+const DT_KEY='phy26_dt_43';
+let dtRows=JSON.parse(localStorage.getItem(DT_KEY)||'[]');
+let dtSetA=null,dtSetB=null;
+
+function getVals(){
+  const r1=document.getElementById('ro1')?.textContent||'—';
+  const r2=document.getElementById('ro2')?.textContent||'—';
+  const r3=document.getElementById('ro3')?.textContent||'—';
+  return{exp:['RL电路','互感','串联'][curExp]||curExp,v1:r3,v2:r1,_exp:curExp,
+    _L:parseFloat(document.getElementById('p0_L')?.value||1),
+    _R:parseFloat(document.getElementById('p0_R')?.value||2),
+    _E:parseFloat(document.getElementById('p0_E')?.value||10),
+    _M:parseFloat(document.getElementById('p1_M')?.value||1),
+    _dI:parseFloat(document.getElementById('p1_dI')?.value||2)};
+}
+
+function renderTable(){
+  const tb=document.getElementById('dt-tbody-43');
+  if(!tb)return;
+  tb.innerHTML=dtRows.map(r=>`<tr><td>${r.exp}</td><td>${r.v1}</td><td>${r.v2}</td></tr>`).join('');
+  localStorage.setItem(DT_KEY,JSON.stringify(dtRows));
+}
+
+window.dt_record=function(){const v=getVals();dtRows.push({exp:v.exp,v1:v.v1,v2:v.v2});renderTable();};
+window.dt_clear=function(){dtRows=[];renderTable();};
+window.dt_csv=function(){
+  if(!dtRows.length)return;
+  const hdr='实验,τ/M,val\n';
+  const body=dtRows.map(r=>`${r.exp},${r.v1},${r.v2}`).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([hdr+body],{type:'text/csv'}));
+  a.download='inductance_data.csv';a.click();
+};
+
+function drawSweepCanvas(pts,xl,yl,color){
+  const cv2=document.getElementById('dt-sweep-canvas-43');
+  if(!cv2)return;
+  const cw=cv2.offsetWidth||200,ch=80;
+  cv2.width=cw;cv2.height=ch;
+  const cx2=cv2.getContext('2d');
+  const pad={l:32,r:8,t:6,b:18};
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const xsc=v=>(v-x0)/(x1-x0||1)*(cw-pad.l-pad.r)+pad.l;
+  const ysc=v=>(1-(v-y0)/(y1-y0||1))*(ch-pad.t-pad.b)+pad.t;
+  cx2.clearRect(0,0,cw,ch);
+  cx2.strokeStyle='rgba(255,255,255,0.08)';cx2.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+(ch-pad.t-pad.b)*i/4;cx2.beginPath();cx2.moveTo(pad.l,y);cx2.lineTo(cw-pad.r,y);cx2.stroke();}
+  cx2.beginPath();
+  pts.forEach((p,i)=>{const fx=xsc(p.x),fy=ysc(p.y);i===0?cx2.moveTo(fx,fy):cx2.lineTo(fx,fy);});
+  cx2.strokeStyle=color||'#fbbf24';cx2.lineWidth=2;cx2.stroke();
+  cx2.fillStyle='rgba(255,255,255,0.45)';cx2.font='9px sans-serif';cx2.textAlign='left';
+  cx2.fillText(xl,pad.l,ch-2);cx2.fillText(yl,0,pad.t+6);
+}
+
+window.dt_sweep=function(){
+  const param=document.getElementById('dt-sweep-param-43').value;
+  if(param==='L'){
+    loadExp(0);
+    const savedR=document.getElementById('p0_R')?.value||2;
+    const pts=[];
+    for(let L=0.1;L<=5;L+=0.2){
+      if(document.getElementById('p0_L'))document.getElementById('p0_L').value=L;
+      redraw();
+      pts.push({x:L,y:L/parseFloat(savedR)});
+    }
+    if(document.getElementById('p0_L'))document.getElementById('p0_L').value=1;
+    redraw();
+    drawSweepCanvas(pts,'L(H)','τ(s)','#38bdf8');
+  } else if(param==='R'){
+    loadExp(0);
+    const savedL=document.getElementById('p0_L')?.value||1;
+    const pts=[];
+    for(let R=0.5;R<=10;R+=0.5){
+      if(document.getElementById('p0_R'))document.getElementById('p0_R').value=R;
+      redraw();
+      pts.push({x:R,y:parseFloat(savedL)/R});
+    }
+    if(document.getElementById('p0_R'))document.getElementById('p0_R').value=2;
+    redraw();
+    drawSweepCanvas(pts,'R(Ω)','τ(s)','#f472b6');
+  } else {
+    loadExp(1);
+    const savedDI=document.getElementById('p1_dI')?.value||2;
+    const pts=[];
+    for(let M=0.1;M<=3;M+=0.1){
+      if(document.getElementById('p1_M'))document.getElementById('p1_M').value=M;
+      redraw();
+      const dI=parseFloat(savedDI);
+      pts.push({x:M,y:Math.abs(M*dI)});
+    }
+    if(document.getElementById('p1_M'))document.getElementById('p1_M').value=1;
+    redraw();
+    drawSweepCanvas(pts,'M(H)','|ε₂₁|(V)','#fbbf24');
+  }
+};
+
+window.dt_saveA=function(){
+  dtSetA=getVals();
+  document.getElementById('dt-sA-43').style.background='#fbbf24';
+  document.getElementById('dt-cmp-info-43').textContent=`A: ${dtSetA.exp}`;
+};
+window.dt_saveB=function(){
+  dtSetB=getVals();
+  document.getElementById('dt-sB-43').style.background='#f472b6';
+  const prev=document.getElementById('dt-cmp-info-43').textContent.split('|')[0]||'';
+  document.getElementById('dt-cmp-info-43').textContent=prev+`| B: ${dtSetB.exp}`;
+};
+window.dt_compare=function(){
+  if(!dtSetA||!dtSetB)return;
+  // Compare RL curves for two different L values
+  loadExp(0);
+  const savedR=document.getElementById('p0_R')?.value||2;
+  const LA=dtSetA._L||1,LB=Math.max(dtSetA._L*2,dtSetA._L+1)||2;
+  const R=parseFloat(savedR);
+  const tMaxA=5*LA/R,tMaxB=5*LB/R,tMax=Math.max(tMaxA,tMaxB);
+  const ptsA=[],ptsB=[];
+  const E=dtSetA._E||10;
+  for(let i=0;i<=50;i++){
+    const t=tMax*i/50;
+    ptsA.push({x:t,y:(E/R)*(1-Math.exp(-t/(LA/R)))});
+    ptsB.push({x:t,y:(E/R)*(1-Math.exp(-t/(LB/R)))});
+  }
+  const cv2=document.getElementById('dt-sweep-canvas-43');
+  if(!cv2)return;
+  const cw=cv2.offsetWidth||200,ch=80;
+  cv2.width=cw;cv2.height=ch;
+  const cx2=cv2.getContext('2d');
+  const pad={l:32,r:8,t:6,b:18};
+  const allY=[...ptsA,...ptsB].map(p=>p.y);
+  const x0=0,x1=tMax,y0=0,y1=Math.max(...allY);
+  const xsc=v=>(v-x0)/(x1-x0||1)*(cw-pad.l-pad.r)+pad.l;
+  const ysc=v=>(1-(v-y0)/(y1-y0||1))*(ch-pad.t-pad.b)+pad.t;
+  cx2.clearRect(0,0,cw,ch);
+  cx2.strokeStyle='rgba(255,255,255,0.08)';cx2.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+(ch-pad.t-pad.b)*i/4;cx2.beginPath();cx2.moveTo(pad.l,y);cx2.lineTo(cw-pad.r,y);cx2.stroke();}
+  [[ptsA,'#fbbf24'],[ptsB,'#f472b6']].forEach(([pts,col])=>{
+    cx2.beginPath();pts.forEach((p,i)=>{const fx=xsc(p.x),fy=ysc(p.y);i===0?cx2.moveTo(fx,fy):cx2.lineTo(fx,fy);});
+    cx2.strokeStyle=col;cx2.lineWidth=2;cx2.stroke();
+  });
+  cx2.fillStyle='rgba(255,255,255,0.45)';cx2.font='9px sans-serif';cx2.textAlign='left';
+  cx2.fillText('t(s)',pad.l,ch-2);cx2.fillText('I(A)',0,pad.t+6);
+};
+
+// Tooltip: show I(t) at cursor x position for RL chart
+const tip=document.createElement('div');
+tip.style.cssText='position:fixed;pointer-events:none;background:rgba(15,12,41,0.92);border:1px solid rgba(251,191,36,0.4);border-radius:8px;padding:6px 10px;font-size:11px;color:#e2e8f0;font-family:"Microsoft YaHei",sans-serif;z-index:999;display:none;line-height:1.6';
+document.body.appendChild(tip);
+
+canvas.addEventListener('mousemove',function(e){
+  if(curExp===0){
+    const L=parseFloat(document.getElementById('p0_L')?.value||1);
+    const R2=parseFloat(document.getElementById('p0_R')?.value||2);
+    const E=parseFloat(document.getElementById('p0_E')?.value||10);
+    const tau=L/R2,I0=E/R2;
+    const rect=canvas.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*canvas.width/rect.width;
+    const W=canvas.width,H=canvas.height;
+    const pad={l:52,r:20,t:24,b:40};
+    const gW=W-pad.l-pad.r,gH=H-pad.t-pad.b;
+    if(mx>=pad.l&&mx<=pad.l+gW){
+      const tMax=5*tau+0.2;
+      const t=tMax*(mx-pad.l)/gW;
+      const I=rlMode==='charge'?I0*(1-Math.exp(-t/tau)):I0*Math.exp(-t/tau);
+      const UL=rlMode==='charge'?E*Math.exp(-t/tau):-E*Math.exp(-t/tau);
+      tip.style.display='block';
+      tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-10)+'px';
+      tip.innerHTML=`t = ${t.toFixed(3)} s<br>I = ${I.toFixed(4)} A<br>U_L = ${UL.toFixed(4)} V`;
+    }else{tip.style.display='none';}
+  }else{tip.style.display='none';}
+});
+canvas.addEventListener('mouseleave',()=>{tip.style.display='none';});
+
+renderTable();
+})();
+
+(function(){
+  function flashVars(){
+    [].forEach.call(arguments,function(id){
+      var el=document.getElementById(id);if(!el)return;
+      el.classList.remove('hi');void el.offsetWidth;el.classList.add('hi');
+      setTimeout(function(){el.classList.remove('hi');},650);
+    });
+  }
+  var _orig=window.redraw;
+  window.redraw=function(){
+    _orig.apply(this,arguments);
+    flashVars('fpv_L43','fpv_I43','fpv_L43b','fpv_R43');
+  };
+})();
+</script>
+
+<!-- ── 实验报告生成器 ── -->
+<style>
+.report-fab { }
+.report-fab-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #10b981, #34d399);
+  border: none; border-radius: 12px; padding: 10px 14px; width: 100%;
+  color: #fff; font-size: 13px; font-weight: 700;
+  font-family: "Microsoft YaHei", sans-serif;
+  cursor: pointer; letter-spacing: 0.5px;
+  box-shadow: 0 4px 20px rgba(52,211,153,0.4); transition: box-shadow 0.2s;
+}
+.report-fab-btn:hover { box-shadow: 0 8px 28px rgba(52,211,153,0.55); }
+.report-fab-btn .rfb-icon { font-size: 17px; }
+.report-overlay { position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:20px; }
+.report-overlay.open { display:flex; }
+.report-modal { background:#0e0c24; border:1px solid rgba(255,255,255,0.1); border-radius:20px; width:min(780px,100%); max-height:92vh; overflow-y:auto; box-shadow:0 24px 80px rgba(0,0,0,0.7); animation:slideUp 0.3s cubic-bezier(0.4,0,0.2,1) both; display:flex; flex-direction:column; }
+@keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.rm-header { padding:20px 28px 0; border-bottom:1px solid rgba(255,255,255,0.07); flex-shrink:0; }
+.rm-header-top { display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; }
+.rm-title { font-size:17px; font-weight:700; color:#fff; font-family:"Microsoft YaHei",sans-serif; }
+.rm-title span { color:#34d399; }
+.rm-close { font-size:22px; color:rgba(255,255,255,0.4); cursor:pointer; line-height:1; transition:color 0.2s; }
+.rm-close:hover { color:#fff; }
+.wz-steps { display:flex; align-items:flex-start; padding-bottom:18px; }
+.wz-step { display:flex; flex-direction:column; align-items:center; flex:1; position:relative; }
+.wz-step::before { content:''; position:absolute; top:13px; left:50%; width:100%; height:2px; background:rgba(255,255,255,0.1); z-index:0; }
+.wz-step:last-child::before { display:none; }
+.wz-step-num { width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:rgba(255,255,255,0.35); background:#0e0c24; z-index:1; position:relative; transition:all 0.3s; }
+.wz-step.active .wz-step-num { border-color:#34d399; color:#34d399; background:rgba(52,211,153,0.1); }
+.wz-step.done .wz-step-num { border-color:#34d399; color:#0e0c24; background:#34d399; font-size:0; }
+.wz-step.done .wz-step-num::after { content:'✓'; font-size:11px; }
+.wz-step-label { font-size:10px; color:rgba(255,255,255,0.3); margin-top:5px; font-family:"Microsoft YaHei",sans-serif; transition:color 0.3s; text-align:center; }
+.wz-step.active .wz-step-label { color:#34d399; }
+.wz-step.done .wz-step-label { color:rgba(52,211,153,0.6); }
+.wz-body { padding:24px 28px; display:flex; flex-direction:column; gap:16px; flex:1; overflow-y:auto; }
+.wz-panel { display:none; flex-direction:column; gap:16px; }
+.wz-panel.active { display:flex; }
+.rm-field { display:flex; flex-direction:column; gap:6px; }
+.rm-label { font-size:12px; color:rgba(255,255,255,0.45); font-family:"Microsoft YaHei",sans-serif; letter-spacing:0.5px; display:flex; align-items:center; gap:8px; }
+.rm-label .req { color:#f87171; }
+.ai-btn { padding:2px 8px; border-radius:6px; border:1px solid rgba(52,211,153,0.4); background:rgba(52,211,153,0.07); color:rgba(52,211,153,0.8); font-size:10px; cursor:pointer; font-family:"Microsoft YaHei",sans-serif; transition:all 0.2s; margin-left:auto; }
+.ai-btn:hover { background:rgba(52,211,153,0.15); color:#34d399; }
+.rm-input, .rm-textarea { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px 14px; color:#fff; font-size:14px; font-family:"Microsoft YaHei",sans-serif; outline:none; transition:border-color 0.2s; width:100%; box-sizing:border-box; }
+.rm-input:focus, .rm-textarea:focus { border-color:rgba(52,211,153,0.5); }
+.rm-textarea { resize:vertical; min-height:90px; line-height:1.8; }
+.rm-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.rm-section-title { font-size:12px; font-weight:700; color:rgba(52,211,153,0.8); letter-spacing:1px; text-transform:uppercase; border-bottom:1px solid rgba(52,211,153,0.15); padding-bottom:8px; font-family:"Microsoft YaHei",sans-serif; }
+.sym-bar { display:flex; flex-wrap:wrap; gap:3px; padding:5px 7px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:7px; }
+.sym-btn { padding:2px 6px; border-radius:4px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.7); font-size:12px; cursor:pointer; line-height:1.5; transition:all 0.15s; font-family:"Times New Roman","Microsoft YaHei",serif; }
+.sym-btn:hover { background:rgba(52,211,153,0.15); border-color:rgba(52,211,153,0.4); color:#34d399; }
+.wz-preview { background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:20px 24px; font-family:"Microsoft YaHei","Times New Roman",serif; font-size:13px; color:rgba(255,255,255,0.85); line-height:2; white-space:pre-wrap; max-height:300px; overflow-y:auto; }
+.wz-export-row { display:flex; gap:10px; flex-wrap:wrap; }
+.rm-footer { padding:14px 28px 20px; display:flex; gap:12px; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.07); flex-shrink:0; }
+.rm-footer-left, .rm-footer-right { display:flex; gap:10px; }
+.rm-btn { padding:9px 20px; border-radius:11px; border:none; cursor:pointer; font-size:13px; font-weight:700; font-family:"Microsoft YaHei",sans-serif; transition:opacity 0.2s,transform 0.15s; white-space:nowrap; }
+.rm-btn:hover { opacity:0.88; transform:translateY(-1px); }
+.rm-btn-cancel { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.6); }
+.rm-btn-prev   { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.7); }
+.rm-btn-next   { background:linear-gradient(135deg,#10b981,#34d399); color:#fff; }
+.rm-btn-copy   { background:linear-gradient(135deg,#6366f1,#818cf8); color:#fff; }
+.rm-btn-pdf    { background:linear-gradient(135deg,#ef4444,#f87171); color:#fff; }
+.rm-btn-png    { background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#111; }
+@media print { body > *:not(#printReport){display:none!important} #printReport{display:block!important} }
+#printReport { display:none; font-family:"Microsoft YaHei","Times New Roman",serif; font-size:14px; line-height:2; color:#000; white-space:pre-wrap; padding:40px; }
+</style>
+<style>
+/* ── Inquiry Panel ── */
+.inquiry-panel{background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:12px;margin-bottom:10px;}
+.inquiry-header{display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+.inquiry-header-icon{font-size:14px;}
+.inquiry-header-text{font-size:11px;font-weight:700;color:#34d399;letter-spacing:1px;text-transform:uppercase;}
+.inquiry-badge{margin-left:auto;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.4);border-radius:20px;font-size:10px;color:#6ee7b7;padding:1px 7px;}
+.inquiry-hook{font-size:12px;color:rgba(255,255,255,0.65);line-height:1.6;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.inquiry-tasks{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.inquiry-task{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:rgba(255,255,255,0.55);line-height:1.5;cursor:pointer;transition:color .2s;}
+.inquiry-task:hover{color:rgba(255,255,255,0.8);}
+.inquiry-task.done{color:#34d399;text-decoration:line-through;}
+.inquiry-task input[type=checkbox]{accent-color:#10b981;flex-shrink:0;margin-top:2px;cursor:pointer;}
+.inquiry-verify{border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;}
+.inquiry-verify summary{font-size:11px;color:#34d399;cursor:pointer;user-select:none;letter-spacing:0.5px;}
+.inquiry-verify summary:hover{color:#6ee7b7;}
+.inquiry-q{font-size:12px;color:rgba(255,255,255,0.7);line-height:1.55;margin:8px 0;}
+.inquiry-opts{display:flex;flex-direction:column;gap:5px;margin-bottom:8px;}
+.inquiry-opt{font-size:12px;padding:5px 9px;border-radius:7px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);cursor:pointer;transition:all .18s;color:rgba(255,255,255,0.65);}
+.inquiry-opt:hover{border-color:rgba(52,211,153,0.4);color:#fff;}
+.inquiry-opt.correct{background:rgba(16,185,129,0.18);border-color:#10b981;color:#34d399;}
+.inquiry-opt.wrong{background:rgba(239,68,68,0.12);border-color:#ef4444;color:#f87171;}
+.inquiry-answer{display:none;font-size:11.5px;color:rgba(255,255,255,0.5);line-height:1.6;background:rgba(255,255,255,0.04);border-radius:8px;padding:8px 10px;margin-top:6px;}
+.inquiry-answer.show{display:block;}
+</style>
+
+
+
+<div class="report-overlay" id="reportOverlay" onclick="overlayClick(event)">
+  <div class="report-modal">
+    <div class="rm-header">
+      <div class="rm-header-top">
+        <div class="rm-title">实验报告 · <span>自感和互感</span></div>
+        <div class="rm-close" onclick="closeReport()">×</div>
+      </div>
+      <div class="wz-steps" id="wzSteps">
+        <div class="wz-step" data-s="1"><div class="wz-step-num"><span>1</span></div><div class="wz-step-label">基本信息</div></div>
+        <div class="wz-step" data-s="2"><div class="wz-step-num"><span>2</span></div><div class="wz-step-label">实验目的</div></div>
+        <div class="wz-step" data-s="3"><div class="wz-step-num"><span>3</span></div><div class="wz-step-label">步骤与数据</div></div>
+        <div class="wz-step" data-s="4"><div class="wz-step-num"><span>4</span></div><div class="wz-step-label">分析与结论</div></div>
+        <div class="wz-step" data-s="5"><div class="wz-step-num"><span>5</span></div><div class="wz-step-label">预览导出</div></div>
+      </div>
+    </div>
+    <div class="wz-body">
+      <div class="wz-panel" data-step="1">
+        <div class="rm-section-title">基本信息</div>
+        <div class="rm-row">
+          <div class="rm-field"><div class="rm-label">姓名 <span class="req">*</span></div><input class="rm-input" id="rName" placeholder="请输入姓名"></div>
+          <div class="rm-field"><div class="rm-label">学号 <span class="req">*</span></div><input class="rm-input" id="rStuId" placeholder="请输入学号"></div>
+        </div>
+        <div class="rm-row">
+          <div class="rm-field"><div class="rm-label">实验日期</div><input class="rm-input" id="rDate" type="date"></div>
+          <div class="rm-field"><div class="rm-label">实验伙伴</div><input class="rm-input" id="rPartner" placeholder="可选"></div>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="2">
+        <div class="rm-field">
+          <div class="rm-label">实验目的 <button class="ai-btn" onclick="suggestFill('rPurpose')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rPurpose"></div>
+          <textarea class="rm-textarea" id="rPurpose" placeholder="描述本次实验的目的和预期目标……" style="min-height:200px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="3">
+        <div class="rm-field">
+          <div class="rm-label">实验步骤与观察 <button class="ai-btn" onclick="suggestFill('rProcess')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rProcess"></div>
+          <textarea class="rm-textarea" id="rProcess" placeholder="描述操作步骤和实验观察……" style="min-height:120px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">实验数据记录 <button class="ai-btn" onclick="suggestFill('rData')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rData"></div>
+          <textarea class="rm-textarea" id="rData" placeholder="记录关键数据、参数和仿真结果……" style="min-height:120px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="4">
+        <div class="rm-field">
+          <div class="rm-label">结果分析 <button class="ai-btn" onclick="suggestFill('rAnalysis')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rAnalysis"></div>
+          <textarea class="rm-textarea" id="rAnalysis" placeholder="对实验现象和数据进行分析……" style="min-height:100px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">误差分析与思考 <button class="ai-btn" onclick="suggestFill('rError')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rError"></div>
+          <textarea class="rm-textarea" id="rError" placeholder="分析误差来源……" style="min-height:90px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">实验结论 <button class="ai-btn" onclick="suggestFill('rConclusion')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rConclusion"></div>
+          <textarea class="rm-textarea" id="rConclusion" placeholder="总结本次实验的结论……" style="min-height:90px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="5">
+        <div class="rm-section-title">报告预览</div>
+        <div class="wz-preview" id="wzPreview"></div>
+        <div class="wz-export-row">
+          <button class="rm-btn rm-btn-copy" onclick="exportTxt(this)">复制TXT</button>
+          <button class="rm-btn rm-btn-pdf" onclick="exportPdf()">打印PDF</button>
+          <button class="rm-btn rm-btn-png" onclick="exportPng()">保存PNG</button>
+        </div>
+      </div>
+    </div>
+    <div class="rm-footer">
+      <div class="rm-footer-left"><button class="rm-btn rm-btn-cancel" onclick="closeReport()">关闭</button></div>
+      <div class="rm-footer-right">
+        <button class="rm-btn rm-btn-prev" id="wzPrev" onclick="wzPrev()">← 上一步</button>
+        <button class="rm-btn rm-btn-next" id="wzNext" onclick="wzNext()">下一步 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="printReport"></div>
+
+<script>
+(function(){
+  var EXP_NAME = '自感和互感';
+  var EXP_SEC  = '§4-3';
+  var STORE_KEY = 'phy26_report_4-3';
+
+  var _d = {
+    rPurpose:    '研究自感和互感现象，验证RL电路的充放电规律I(t)=（ε/R）(1−e^{−t/τ})，理解自感的"电磁惯性"，测量互感系数M，分析顺接和反接时的等效自感。',
+    rProcess:    '构建RL电路，改变L、R、ε，观察充放电时电流I(t)的指数变化；测量时间常数τ=L/R，验证τ∝L和τ∝1/R；设置两个耦合线圈，改变线圈1的电流，观察线圈2的感应电动势；测量顺接（L₊=L₁+L₂+2M）和反接（L₋=L₁+L₂−2M）时的等效自感，计算M=(L₊−L₋)/4。',
+    rData:       'RL电路（L=1H，R=2Ω，ε=10V）：τ=L/R=0.5s，I_max=ε/R=5A；t=τ时：I=5(1−e⁻¹)=3.16A；L增大2倍：τ=1s（τ∝L）；R增大2倍：τ=0.25s（τ∝1/R）；互感（L₁=L₂=1H，k=0.5）：M=k√(L₁L₂)=0.5H；L₊=3H，L₋=1H，M=(3−1)/4=0.5H（验证）。',
+    rAnalysis:   '自感电动势ε_L=−L·dI/dt，阻碍电流变化（电磁惯性）。RL电路充电时间常数τ=L/R，L越大惯性越大，R越大阻尼越强。互感M=k√(L₁L₂)，k为耦合系数（0≤k≤1）。顺接时磁通量叠加（L₊=L₁+L₂+2M），反接时磁通量抵消（L₋=L₁+L₂−2M），通过测量L₊和L₋可以确定M。',
+    rError:      '仿真中使用理想电感（无电阻），实际线圈有绕线电阻；互感系数随线圈相对位置变化，仿真使用固定k值；高频时需考虑分布电容和集肤效应。',
+    rConclusion: '验证了RL电路充放电规律I(t)=(ε/R)(1−e^{−t/τ})，时间常数τ=L/R；自感具有电磁惯性，阻碍电流变化；互感系数M=(L₊−L₋)/4，可通过顺接反接实验测量；自感和互感是变压器、电动机等电磁装置的工作基础。',
+  };
+
+  window.suggestFill = function(id) {
+    var el = document.getElementById(id);
+    if (el && _d[id] && !el.value.trim()) { el.value = _d[id]; saveDraft(); }
+    else if (el && _d[id]) {
+      if (confirm('覆盖当前内容？')) { el.value = _d[id]; saveDraft(); }
+    }
+  };
+
+  var _reportText = '';
+  var curStep = 1;
+  var TOTAL = 5;
+  var _symsBuilt = false;
+
+  var SYMS = [
+    ['α','α'],['β','β'],['γ','γ'],['θ','θ'],['φ','φ'],['Φ','Φ'],['λ','λ'],['ω','ω'],['Ω','Ω'],
+    ['ε','ε'],['ε₀','ε₀'],['μ₀','μ₀'],['σ','σ'],['ρ','ρ'],['∂','∂'],['∇','∇'],['∆','∆'],
+    ['∫','∫'],['∮','∮'],['∯','∯'],['→','→'],['×','×'],['·','·'],['√','√'],['∞','∞'],['±','±'],
+    ['²','²'],['³','³'],['₁','₁'],['₂','₂'],['₃','₃']
+  ];
+
+  function buildSymBars() {
+    if (_symsBuilt) return; _symsBuilt = true;
+    document.querySelectorAll('.sym-bar').forEach(function(bar) {
+      var taId = bar.getAttribute('data-for');
+      SYMS.forEach(function(s) {
+        var btn = document.createElement('button');
+        btn.className = 'sym-btn'; btn.type = 'button'; btn.textContent = s[0]; btn.title = s[1];
+        btn.addEventListener('click', function(){ insertSym(taId, s[1]); });
+        bar.appendChild(btn);
+      });
+    });
+  }
+
+  function insertSym(taId, sym) {
+    var ta = document.getElementById(taId); if (!ta) return;
+    var s = ta.selectionStart, e = ta.selectionEnd;
+    ta.value = ta.value.slice(0,s) + sym + ta.value.slice(e);
+    ta.selectionStart = ta.selectionEnd = s + sym.length;
+    ta.focus(); saveDraft();
+  }
+
+  function showStep(n) {
+    curStep = n;
+    document.querySelectorAll('.wz-panel').forEach(function(p){
+      p.classList.toggle('active', parseInt(p.getAttribute('data-step')) === n);
+    });
+    document.querySelectorAll('.wz-step').forEach(function(s){
+      var sn = parseInt(s.getAttribute('data-s'));
+      s.classList.toggle('active', sn === n);
+      s.classList.toggle('done', sn < n);
+    });
+    var prev = document.getElementById('wzPrev');
+    var next = document.getElementById('wzNext');
+    prev.style.visibility = (n === 1) ? 'hidden' : 'visible';
+    if (n === TOTAL) { next.style.display = 'none'; }
+    else { next.style.display = ''; next.textContent = (n === 4) ? '生成预览 →' : '下一步 →'; }
+  }
+
+  window.wzPrev = function() { if (curStep > 1) showStep(curStep - 1); };
+
+  window.wzNext = function() {
+    if (curStep === 1 && (!document.getElementById('rName').value.trim() || !document.getElementById('rStuId').value.trim())) {
+      alert('请填写姓名和学号'); return;
+    }
+    saveDraft();
+    if (curStep === 4) buildPreview();
+    if (curStep < TOTAL) showStep(curStep + 1);
+  };
+
+  function buildPreview() {
+    var g = function(id){ return (document.getElementById(id).value.trim() || '（未填写）'); };
+    var name = document.getElementById('rName').value.trim();
+    var stuId = document.getElementById('rStuId').value.trim();
+    var date = document.getElementById('rDate').value || '—';
+    var partner = document.getElementById('rPartner').value.trim() || '—';
+    var div = '─'.repeat(40);
+    _reportText = [
+      '普通物理（卓越班）下册 · 电磁学',
+      '实验报告：' + EXP_NAME + '（' + EXP_SEC + '）',
+      div,
+      '姓　　名：' + name + '　　　学　　号：' + stuId,
+      '实验日期：' + date + '　　　实验伙伴：' + partner,
+      div, '',
+      '一、实验目的', g('rPurpose'), '',
+      '二、实验步骤与观察', g('rProcess'), '',
+      '三、实验数据记录', g('rData'), '',
+      '四、结果分析', g('rAnalysis'), '',
+      '五、误差分析与思考', g('rError'), '',
+      '六、实验结论', g('rConclusion'), '',
+      div,
+      '生成时间：' + new Date().toLocaleString('zh-CN'),
+      '本报告由 NUSEP26 普通物理（卓越班）实验仿真平台生成',
+    ].join('\n');
+    document.getElementById('wzPreview').textContent = _reportText;
+  }
+
+  window.exportTxt = function(btn) {
+    navigator.clipboard.writeText(_reportText).then(function(){
+      var orig = btn.textContent; btn.textContent = '✓ 已复制';
+      setTimeout(function(){ btn.textContent = orig; }, 2000);
+    }).catch(function(){
+      var ta = document.createElement('textarea');
+      ta.value = _reportText; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    });
+  };
+
+  window.exportPdf = function() {
+    document.getElementById('printReport').textContent = _reportText;
+    window.print();
+  };
+
+  window.exportPng = function() {
+    var lines = _reportText.split('\n');
+    var W = 820, pad = 40, lh = 30, fs = 14;
+    var H = pad * 2 + lines.length * lh + 20;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#111111'; ctx.font = fs + 'px "Microsoft YaHei",serif';
+    lines.forEach(function(line, i){ ctx.fillText(line, pad, pad + (i + 1) * lh); });
+    var a = document.createElement('a');
+    a.download = EXP_NAME + '_实验报告.png';
+    a.href = cv.toDataURL('image/png'); a.click();
+  };
+
+  function loadSaved() {
+    var d = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+      .forEach(function(id){
+        var key = id.replace(/^r/,''); key = key.charAt(0).toLowerCase() + key.slice(1);
+        if (d[key]) document.getElementById(id).value = d[key];
+      });
+  }
+
+  function saveDraft() {
+    var d = {};
+    ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+      .forEach(function(id){
+        var key = id.replace(/^r/,''); key = key.charAt(0).toLowerCase() + key.slice(1);
+        d[key] = document.getElementById(id).value;
+      });
+    localStorage.setItem(STORE_KEY, JSON.stringify(d));
+  }
+
+  window.openReport = function() {
+    document.getElementById('reportOverlay').classList.add('open');
+    var dateEl = document.getElementById('rDate');
+    if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0,10);
+    loadSaved();
+    showStep(1);
+    buildSymBars();
+  };
+
+  window.closeReport = function() {
+    saveDraft();
+    document.getElementById('reportOverlay').classList.remove('open');
+  };
+
+  window.overlayClick = function(e) {
+    if (e.target === document.getElementById('reportOverlay')) closeReport();
+  };
+
+  ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+    .forEach(function(id){ document.getElementById(id).addEventListener('input', saveDraft); });
+})();
+</script>
+
+
+
+<script>
+
+// ── Inquiry panel runtime ──
+function inqSave(key){
+  var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');
+  localStorage.setItem('inq_t_'+key,JSON.stringify(Array.from(cbs).map(function(c){return c.checked;})));
+  inqBadge(key);
+  cbs.forEach(function(cb){var l=cb.closest('.inquiry-task');if(l)l.classList.toggle('done',cb.checked);});
+}
+function inqBadge(key){
+  var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');
+  var done=Array.from(cbs).filter(function(c){return c.checked;}).length;
+  var b=document.getElementById('inq-badge-'+key);if(b)b.textContent=done+'/'+cbs.length;
+}
+function inqAnswer(key,idx,correct){
+  var opts=document.querySelectorAll('#inq-opts-'+key+' .inquiry-opt');
+  opts.forEach(function(el,i){
+    el.classList.remove('correct','wrong');
+    if(i===correct)el.classList.add('correct');
+    else if(i===idx)el.classList.add('wrong');
+    el.onclick=null;
+  });
+  var a=document.getElementById('inq-ans-'+key);if(a)a.classList.add('show');
+  localStorage.setItem('inq_a_'+key,idx);
+}
+function inqLoad(key,correct){
+  var saved=localStorage.getItem('inq_t_'+key);
+  if(saved){try{var st=JSON.parse(saved);var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');cbs.forEach(function(cb,i){if(st[i]){cb.checked=true;var l=cb.closest('.inquiry-task');if(l)l.classList.add('done');}});}catch(e){}}
+  inqBadge(key);
+  var sa=localStorage.getItem('inq_a_'+key);
+  if(sa!==null)inqAnswer(key,parseInt(sa),correct);
+}
+
+document.addEventListener('DOMContentLoaded',function(){inqLoad('em_lab_4-3',1);});
+</script>
+</body>
+</html>

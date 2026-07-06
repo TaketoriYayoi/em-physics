@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>实验：高斯定理 — 1-3</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);height: 100vh;color:#fff;overflow: hidden}
+    .topbar{display:flex;align-items:center;gap:14px;padding:16px 28px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(15,12,41,0.7);backdrop-filter:blur(12px)}
+    .back-btn{color:rgba(255,255,255,0.55);font-size:14px;cursor:pointer;text-decoration:none;transition:color .2s}
+    .back-btn:hover{color:#818cf8}
+    .topbar-title-wrap{display:flex;flex-direction:column;gap:2px}
+    .topbar-title{font-size:16px;font-weight:700}
+    .topbar-course{font-size:11px;color:rgba(255,255,255,0.38);letter-spacing:1px}
+    .topbar-sub{margin-left:auto;font-size:12px;color:rgba(255,255,255,0.3)}
+    .layout{display:flex;height:calc(100vh - 57px);
+  overflow: hidden;
+}
+    .sidebar{
+    display: block;
+width:250px;flex-shrink:0;background:rgba(255,255,255,0.03);border-right:1px solid rgba(255,255,255,0.07);padding:20px 16px;overflow-y:auto
+  }
+  .sidebar > * { margin-bottom: 16px; }
+  .sidebar > *:last-child { margin-bottom: 0; }
+    .ctrl-group h3{font-size:11px;color:rgba(255,255,255,0.38);letter-spacing:1px;margin-bottom:10px;text-transform:uppercase}
+    .slider-row{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+    .slider-row label{font-size:12.5px;color:rgba(255,255,255,0.6);display:flex;justify-content:space-between}
+    .slider-row label span{color:#818cf8;font-weight:600}
+    input[type=range]{width:100%;accent-color:#818cf8}
+    .divider{height:1px;background:rgba(255,255,255,0.07)}
+    .result-panel{background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+    .result-panel h3{font-size:11px;color:rgba(99,102,241,0.7);letter-spacing:1px}
+    .result-row{display:flex;justify-content:space-between;align-items:baseline}
+    .result-label{font-size:12px;color:rgba(255,255,255,0.45)}
+    .result-value{font-size:15px;font-weight:700;color:#818cf8}
+    .result-unit{font-size:11px;color:rgba(255,255,255,0.3);margin-left:3px}
+    .match-box{border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;text-align:center;margin-top:4px}
+    .match-box.yes{background:rgba(52,211,153,0.15);border:1px solid rgba(52,211,153,0.3);color:#34d399}
+    .match-box.no{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#f87171}
+    .surface-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .surface-btn{padding:7px 4px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);font-size:12px;cursor:pointer;text-align:center;color:rgba(255,255,255,0.45);transition:all .18s;font-family:"Microsoft YaHei",sans-serif}
+    .surface-btn.active{background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);color:#818cf8}
+    .surface-btn:hover:not(.active){background:rgba(255,255,255,0.05)}
+    .info-box{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:12px;font-size:12px;color:rgba(255,255,255,0.4);line-height:1.8}
+    .canvas-wrap{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:10px;gap:8px}
+    canvas{background:rgba(0,0,0,0.3);display:block;flex:1;width:100%}
+    /* ── 数据工具 ── */
+    .dt-btn{padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#94a3b8;font-size:0.7rem;cursor:pointer;transition:all 0.2s;}
+    .dt-btn:hover{background:rgba(129,140,248,0.18);border-color:#818cf8;color:#818cf8;}
+    .dt-btn.active{background:rgba(129,140,248,0.25);border-color:#6366f1;color:#a5b4fc;}
+    .dt-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+    .dt-scroll{max-height:90px;overflow-y:auto;margin-top:6px;}
+    .dt-table{width:100%;border-collapse:collapse;font-size:0.65rem;}
+    .dt-table th{color:#64748b;font-weight:600;padding:2px 4px;border-bottom:1px solid rgba(255,255,255,0.08);text-align:left;}
+    .dt-table td{color:#cbd5e1;padding:2px 4px;border-bottom:1px solid rgba(255,255,255,0.04);}
+    .dt-select{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:5px;color:#94a3b8;font-size:0.68rem;padding:2px 4px;width:100%;margin-bottom:6px;}
+    #dt-sweep-canvas-13{display:block;width:100%;height:80px;border-radius:6px;border:1px solid rgba(255,255,255,0.08);background:#0a0818;margin-top:4px;}
+    .formula-bar{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 20px;font-size:13px;color:rgba(255,255,255,0.55);text-align:center;width:100%;flex-shrink:0}
+    /* ── 改进三：理论公式联动 ── */
+    .formula-panel{border:1px solid rgba(255,255,255,0.08);border-radius:10px;overflow:hidden}
+    .formula-panel details summary{padding:9px 12px;font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.45);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.03)}
+    .formula-panel details summary::after{content:'▾';transition:transform .25s}
+    .formula-panel details[open] summary::after{transform:rotate(180deg)}
+    .formula-panel .fp-body{padding:10px 12px;font-size:12px;color:rgba(255,255,255,0.5);line-height:2.2;border-top:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02)}
+    .fp-var{font-weight:700;border-radius:3px;padding:0 2px}
+    @keyframes fpFlash{0%,100%{color:var(--fp-ac,#818cf8);background:transparent}45%{color:#fff;background:rgba(255,255,255,0.15)}}
+    .fp-var.hi{animation:fpFlash 0.6s ease both}
+  
+    .sidebar::-webkit-scrollbar, #sidebar::-webkit-scrollbar { width: 5px; }
+    .sidebar::-webkit-scrollbar-track, #sidebar::-webkit-scrollbar-track { background: transparent; }
+    .sidebar::-webkit-scrollbar-thumb, #sidebar::-webkit-scrollbar-thumb { background: rgba(129,140,248,0.35); border-radius: 3px; }
+    .sidebar::-webkit-scrollbar-thumb:hover, #sidebar::-webkit-scrollbar-thumb:hover { background: rgba(129,140,248,0.6); }
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-btn" href="em.html">← 电磁学</a>
+  <div class="topbar-title-wrap">
+    <div class="topbar-title">⚡ 实验：高斯定理</div>
+    <span class="topbar-course">普通物理（卓越班）下册 · 电磁学</span>
+  </div>
+  <div class="topbar-sub">§1-3 高斯定理及其应用
+  <a class="note-back-link" href="em_1-3.html" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;border:1px solid rgba(129,140,248,0.3);background:rgba(99,102,241,0.1);color:#a5b4fc;text-decoration:none;font-size:12px;transition:all 0.18s;font-family:'Microsoft YaHei',sans-serif;">&#128214; 笔记§1-3 高斯定理</a>
+</div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <!-- inquiry-panel:em_lab_1-3 -->
+    <div class="inquiry-panel" id="inq-panel-em_lab_1-3">
+      <div class="inquiry-header"><span class="inquiry-header-icon">&#128300;</span><span class="inquiry-header-text">探究引导</span><span class="inquiry-badge" id="inq-badge-em_lab_1-3">0/3</span></div>
+      <div class="inquiry-hook">验钞机内的匀强电场检测钞票——无论外壳形状，内部场只取决于内部电荷，这正是高斯定理的核心。</div>
+      <div class="inquiry-tasks">
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_1-3')"><span>选球形高斯面放入一个正电荷记录通量Φ；换成正方体面，Φ变了吗？</span></label>
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_1-3')"><span>将电荷从面内拖到面外，Φ如何变化？说明了什么？</span></label>
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_1-3')"><span>在面内放一正一负等量电荷，Φ等于多少？</span></label>
+      </div>
+      <details class="inquiry-verify">
+        <summary>&#9654; 验证题</summary>
+        <div class="inquiry-q">高斯面内有+3μC和−1μC，面外有+5μC。穿过该面的总电通量正比于？</div>
+        <div class="inquiry-opts" id="inq-opts-em_lab_1-3">
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_1-3',0,2)">A. 7μC</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_1-3',1,2)">B. 3μC</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_1-3',2,2)">C. 2μC</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_1-3',3,2)">D. 5μC</div>
+        </div>
+        <div class="inquiry-answer" id="inq-ans-em_lab_1-3">Φ=Q_enc/ε₀，只与面内净电荷有关。面内净电荷=+3−1=+2μC（C）。面外+5μC对通量无贡献。</div>
+      </details>
+    </div>
+
+    <div class="ctrl-group">
+      <h3>闭合曲面形状</h3>
+      <div class="surface-btns">
+        <div class="surface-btn active" onclick="setSurface(this,'sphere')">球面</div>
+        <div class="surface-btn" onclick="setSurface(this,'cube')">正方体</div>
+        <div class="surface-btn" onclick="setSurface(this,'cylinder')">柱面</div>
+        <div class="surface-btn" onclick="setSurface(this,'ellipse')">椭球面</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="ctrl-group">
+      <h3>电荷配置</h3>
+      <div class="slider-row">
+        <label>q₁ (位置中心) = <span id="q1v">+2</span> μC</label>
+        <input type="range" id="q1s" min="-5" max="5" step="1" value="2" oninput="update()">
+      </div>
+      <div class="slider-row">
+        <label>q₂ (位置中心) = <span id="q2v">0</span> μC</label>
+        <input type="range" id="q2s" min="-5" max="5" step="1" value="0" oninput="update()">
+      </div>
+      <div class="slider-row">
+        <label>q₃ (曲面外) = <span id="q3v">+3</span> μC</label>
+        <input type="range" id="q3s" min="-5" max="5" step="1" value="3" oninput="update()">
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="slider-row">
+      <label>曲面半径 R = <span id="rVal">1.5</span></label>
+      <input type="range" id="rSlider" min="1" max="3" step="0.5" value="1.5" oninput="update()">
+    </div>
+    <div class="divider"></div>
+    <div class="result-panel">
+      <h3>计算结果</h3>
+      <div class="result-row">
+        <span class="result-label">面内总电荷 ΣQ_in</span>
+        <span><span class="result-value" id="resQin">—</span><span class="result-unit">μC</span></span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">电通量 Φ = ΣQ/ε₀</span>
+        <span><span class="result-value" id="resPhi">—</span><span class="result-unit">×10⁵ V·m</span></span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">面外电荷对Φ贡献</span>
+        <span><span class="result-value" id="resOuter">0</span><span class="result-unit">（恒为零）</span></span>
+      </div>
+      <div class="match-box yes" id="matchBox">✓ 高斯定理成立</div>
+    </div>
+    <div class="info-box">
+      q₁, q₂ 在曲面内部<br>
+      q₃ 在曲面外部<br>
+      电通量只与面内电荷有关
+    </div>
+    <!-- 理论公式 -->
+    <div class="formula-panel" style="--fp-ac:#818cf8">
+      <details open>
+        <summary>理论公式</summary>
+        <div class="fp-body">
+          ∯ <span class="fp-var" id="fpv_E3" style="color:#818cf8">E</span>·dA = <span class="fp-var" id="fpv_Qin" style="color:#818cf8">Q<sub>in</sub></span>/ε₀<br>
+          <span class="fp-var" id="fpv_Phi" style="color:#818cf8">Φ</span> = <span class="fp-var" id="fpv_Qin2" style="color:#818cf8">ΣQ<sub>in</sub></span>/ε₀
+        </div>
+      </details>
+    </div>
+    <div class="report-fab" style="padding-top:12px">
+      <button class="report-fab-btn" onclick="openReport()">
+        <span class="rfb-icon">📄</span> 生成实验报告
+      </button>
+    </div>
+
+    <!-- 数据工具 -->
+    <div class="ctrl-group" style="margin-top:8px">
+      <h3>数据工具</h3>
+      <div class="dt-row">
+        <button class="dt-btn" onclick="dt_record()">记录</button>
+        <button class="dt-btn" onclick="dt_clear()">清空</button>
+        <button class="dt-btn" onclick="dt_csv()">CSV</button>
+      </div>
+      <div class="dt-scroll">
+        <table class="dt-table">
+          <thead><tr><th>面型</th><th>Qin(μC)</th><th>Φ(×10⁵)</th></tr></thead>
+          <tbody id="dt-tbody-13"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:11px;color:rgba(255,255,255,0.38);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase">参数扫描</div>
+        <select class="dt-select" id="dt-sweep-param-13">
+          <option value="q1">q₁ → Φ</option>
+          <option value="R">R → Φ</option>
+        </select>
+        <button class="dt-btn" style="width:100%;margin-bottom:4px" onclick="dt_sweep()">扫描</button>
+        <canvas id="dt-sweep-canvas-13"></canvas>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:11px;color:rgba(255,255,255,0.38);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase">对比模式</div>
+        <div class="dt-row">
+          <button class="dt-btn" id="dt-sA-13" onclick="dt_saveA()">存A</button>
+          <button class="dt-btn" id="dt-sB-13" onclick="dt_saveB()">存B</button>
+          <button class="dt-btn" id="dt-cmp-13" onclick="dt_compare()">对比</button>
+        </div>
+        <div id="dt-cmp-info-13" style="font-size:0.65rem;color:#64748b;margin-top:2px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="gaussCanvas"></canvas>
+    <div class="formula-bar">
+      ∯ E·dA = ΣQ_in / ε₀ &nbsp;（与曲面形状、面外电荷无关）
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('gaussCanvas');
+const ctx = canvas.getContext('2d');
+const eps0 = 8.854e-12;
+let surfaceType = 'sphere';
+let simT = 0; // animation time counter
+
+// flux counter animation state
+let _phiDisplayed = null, _phiTarget = 0, _phiAnimStart = 0, _phiAnimDur = 500;
+
+function plasmaColor(t) {
+  const stops = [
+    [13,8,135],[84,2,163],[139,10,165],[185,50,137],
+    [219,92,104],[244,136,73],[254,188,43],[240,249,33]
+  ];
+  const s = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+  const i = Math.min(Math.floor(s), stops.length - 2);
+  const f = s - i;
+  return [
+    Math.round(stops[i][0] + f * (stops[i+1][0] - stops[i][0])),
+    Math.round(stops[i][1] + f * (stops[i+1][1] - stops[i][1])),
+    Math.round(stops[i][2] + f * (stops[i+1][2] - stops[i][2]))
+  ];
+}
+
+function setSurface(el, type) {
+  document.querySelectorAll('.surface-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  surfaceType = type;
+  update();
+}
+
+function update() {
+  const q1 = parseFloat(document.getElementById('q1s').value)*1e-6;
+  const q2 = parseFloat(document.getElementById('q2s').value)*1e-6;
+  const q3 = parseFloat(document.getElementById('q3s').value)*1e-6;
+  const R  = parseFloat(document.getElementById('rSlider').value);
+  document.getElementById('q1v').textContent = (q1*1e6>0?'+':'')+q1*1e6;
+  document.getElementById('q2v').textContent = (q2*1e6>0?'+':'')+q2*1e6;
+  document.getElementById('q3v').textContent = (q3*1e6>0?'+':'')+q3*1e6;
+  document.getElementById('rVal').textContent = R.toFixed(1);
+
+  const Qin = q1+q2;
+  const Phi = Qin/eps0;
+
+  document.getElementById('resQin').textContent = (Qin*1e6>0?'+':'')+(Qin*1e6).toFixed(1);
+  document.getElementById('resPhi').textContent = (Phi/1e5>0?'+':'')+(Phi/1e5).toFixed(2);
+
+  // animate flux counter if value changed
+  if (_phiDisplayed === null || Math.abs(Phi - _phiTarget) > 1) {
+    if (_phiDisplayed === null) _phiDisplayed = Phi;
+    _phiTarget = Phi;
+    _phiAnimStart = simT;
+  }
+}
+
+// RAF-based main loop
+let _lastTs13 = 0;
+function redraw(ts) {
+  const dt = Math.min((ts - (_lastTs13 || ts)) / 1000, 0.05);
+  _lastTs13 = ts;
+  simT += dt;
+  const q1 = parseFloat(document.getElementById('q1s').value)*1e-6;
+  const q2 = parseFloat(document.getElementById('q2s').value)*1e-6;
+  const q3 = parseFloat(document.getElementById('q3s').value)*1e-6;
+  const R  = parseFloat(document.getElementById('rSlider').value);
+  const Qin = q1+q2;
+  const Phi = Qin/eps0;
+  // animate phi display
+  const elapsed = (simT - _phiAnimStart) * 1000;
+  if (_phiDisplayed !== null && elapsed < _phiAnimDur) {
+    const frac = elapsed / _phiAnimDur;
+    _phiDisplayed = _phiDisplayed + (_phiTarget - _phiDisplayed) * frac;
+  } else {
+    _phiDisplayed = _phiTarget;
+  }
+  draw(q1, q2, q3, R, Qin, Phi);
+  requestAnimationFrame(redraw);
+}
+
+function draw(q1, q2, q3, R, Qin, Phi) {
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const cx=W/2-60, cy=H/2;
+  const pxR = 60+R*30; // radius in pixels
+
+  // per-pixel E-field magnitude background
+  const k=8.99e9;
+  const step=5;
+  const cols=Math.ceil(W/step), rows=Math.ceil(H/step);
+  const vals=new Float32Array(cols*rows);
+  let maxE=0;
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const px=c*step+step/2, py=r*step+step/2;
+    let ex=0,ey=0;
+    const charges2=[{x:cx-20,y:cy,q:q1},{x:cx+20,y:cy,q:q2},{x:cx+pxR+80,y:cy,q:q3}];
+    for(const ch of charges2){
+      const dx=(px-ch.x)/200, dy=(py-ch.y)/200;
+      const r2=dx*dx+dy*dy; if(r2<1e-6||ch.q===0)continue;
+      const rm=Math.sqrt(r2);
+      const e=k*Math.abs(ch.q*1e-6)/r2;
+      ex+=e*(dx/rm)*Math.sign(ch.q); ey+=e*(dy/rm)*Math.sign(ch.q);
+    }
+    const mag=Math.sqrt(ex*ex+ey*ey);
+    vals[r*cols+c]=mag;
+    if(mag>maxE)maxE=mag;
+  }
+  const logMax=Math.log1p(maxE);
+  const img=ctx.createImageData(W,H);
+  for(let py=0;py<H;py++) for(let px=0;px<W;px++){
+    const fc=px/step,fr=py/step;
+    const c0=Math.floor(fc),r0=Math.floor(fr);
+    const c1c=Math.min(c0+1,cols-1),r1r=Math.min(r0+1,rows-1);
+    const wc=fc-c0,wr=fr-r0;
+    const v=vals[r0*cols+c0]*(1-wc)*(1-wr)+vals[r0*cols+c1c]*wc*(1-wr)
+           +vals[r1r*cols+c0]*(1-wc)*wr+vals[r1r*cols+c1c]*wc*wr;
+    const t=logMax>0?Math.log1p(v)/logMax:0;
+    const[rr,g,b]=plasmaColor(t);
+    const idx=(py*W+px)*4;
+    img.data[idx]=rr;img.data[idx+1]=g;img.data[idx+2]=b;
+    img.data[idx+3]=Math.round(t*120);
+  }
+  ctx.putImageData(img,0,0);
+
+  // draw surface
+  ctx.save();
+  ctx.strokeStyle='rgba(99,102,241,0.8)';
+  ctx.lineWidth=2;
+  ctx.setLineDash([6,4]);
+  if(surfaceType==='sphere') {
+    ctx.beginPath(); ctx.arc(cx,cy,pxR,0,Math.PI*2); ctx.stroke();
+  } else if(surfaceType==='cube') {
+    const s=pxR*1.3;
+    ctx.strokeRect(cx-s/2,cy-s/2,s,s);
+  } else if(surfaceType==='cylinder') {
+    const rr=pxR*0.75, hh=pxR*1.3;
+    ctx.beginPath(); ctx.ellipse(cx,cy-hh/2,rr,rr*0.28,0,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx,cy+hh/2,rr,rr*0.28,0,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-rr,cy-hh/2); ctx.lineTo(cx-rr,cy+hh/2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+rr,cy-hh/2); ctx.lineTo(cx+rr,cy+hh/2); ctx.stroke();
+  } else if(surfaceType==='ellipse') {
+    ctx.beginPath(); ctx.ellipse(cx,cy,pxR*1.3,pxR*0.75,0,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+
+  // pulsing flux arrows on the Gaussian surface boundary
+  if (Qin !== 0) {
+    const nFluxArrows = 12;
+    const sign = Qin > 0 ? 1 : -1;
+    for (let i = 0; i < nFluxArrows; i++) {
+      const ang = (2 * Math.PI * i) / nFluxArrows + simT * 0.4;
+      const alpha = 0.4 + 0.3 * Math.sin(simT * 2 + i * 0.5);
+      // surface point depends on shape
+      let sx, sy, nx, ny; // surface position and outward normal
+      if (surfaceType === 'sphere') {
+        sx = cx + pxR * Math.cos(ang);
+        sy = cy + pxR * Math.sin(ang);
+        nx = Math.cos(ang); ny = Math.sin(ang);
+      } else if (surfaceType === 'cube') {
+        const s = pxR * 1.3 / 2;
+        const t4 = (ang / (Math.PI * 2) * 4) % 4;
+        if (t4 < 1)      { sx = cx - s + t4 * 2 * s; sy = cy - s; nx = 0; ny = -1; }
+        else if (t4 < 2) { sx = cx + s; sy = cy - s + (t4 - 1) * 2 * s; nx = 1; ny = 0; }
+        else if (t4 < 3) { sx = cx + s - (t4 - 2) * 2 * s; sy = cy + s; nx = 0; ny = 1; }
+        else             { sx = cx - s; sy = cy + s - (t4 - 3) * 2 * s; nx = -1; ny = 0; }
+      } else if (surfaceType === 'cylinder') {
+        const rr = pxR * 0.75, hh = pxR * 1.3;
+        sx = cx + rr * Math.cos(ang);
+        sy = cy + (hh / 2) * Math.sin(ang) * 0.28;
+        nx = Math.cos(ang); ny = Math.sin(ang);
+      } else { // ellipse
+        sx = cx + pxR * 1.3 * Math.cos(ang);
+        sy = cy + pxR * 0.75 * Math.sin(ang);
+        nx = Math.cos(ang); ny = Math.sin(ang);
+      }
+      const arrowLen = 14;
+      const ax = sx + sign * nx * arrowLen;
+      const ay = sy + sign * ny * arrowLen;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ax, ay); ctx.stroke();
+      const arrowAng = Math.atan2(sign * ny, sign * nx);
+      const as = 5;
+      ctx.fillStyle = '#818cf8';
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax - as * Math.cos(arrowAng - 0.4), ay - as * Math.sin(arrowAng - 0.4));
+      ctx.lineTo(ax - as * Math.cos(arrowAng + 0.4), ay - as * Math.sin(arrowAng + 0.4));
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+  const nLines = 8;
+  const maxLen = pxR * 1.5;
+  const animLen = maxLen * ((simT * 0.3) % 1); // continuously re-emerge
+  for(let i=0;i<nLines;i++) {
+    const ang = (2*Math.PI*i)/nLines;
+    const ex=Math.cos(ang), ey=Math.sin(ang);
+    if(Qin===0) continue;
+    const sign = Qin>0 ? 1 : -1;
+    const startR = 8;
+    const endR = startR + animLen;
+    const x1=cx+startR*ex*sign, y1=cy+startR*ey*sign;
+    const x2=cx+endR*ex*sign,   y2=cy+endR*ey*sign;
+    ctx.save();
+    ctx.shadowColor='rgba(255,210,60,0.6)';ctx.shadowBlur=5+3*Math.sin(simT*2+i*0.4);
+    ctx.strokeStyle='rgba(255,210,60,0.55)'; ctx.lineWidth=1.2; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();ctx.restore();
+    // arrow at tip
+    const ax=x2, ay=y2;
+    ctx.fillStyle='rgba(255,210,60,0.55)';
+    const as=6;
+    ctx.beginPath();
+    ctx.moveTo(ax,ay);
+    ctx.lineTo(ax-as*Math.cos(ang-0.4)*sign,ay-as*Math.sin(ang-0.4)*sign);
+    ctx.lineTo(ax-as*Math.cos(ang+0.4)*sign,ay-as*Math.sin(ang+0.4)*sign);
+    ctx.closePath(); ctx.fill();
+  }
+
+  // draw q1 (inside, slightly offset)
+  drawCharge(ctx, cx-20, cy, q1, 'q₁');
+  // draw q2 (inside)
+  if(q2!==0) drawCharge(ctx, cx+20, cy, q2, 'q₂');
+  // draw q3 (outside)
+  drawCharge(ctx, cx+pxR+80, cy, q3, 'q₃ (面外)');
+
+  // q3 outside — show its field lines cancel
+  if(q3!==0) {
+    const q3x=cx+pxR+80, q3y=cy;
+    const n=6;
+    for(let i=0;i<n;i++){
+      const ang=(2*Math.PI*i)/n;
+      const sign=q3>0?1:-1;
+      const x1=q3x+(sign>0?12:50)*Math.cos(ang), y1=q3y+(sign>0?12:50)*Math.sin(ang);
+      const x2=q3x+(sign>0?50:12)*Math.cos(ang), y2=q3y+(sign>0?50:12)*Math.sin(ang);
+      ctx.strokeStyle='rgba(255,210,60,0.25)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    }
+  }
+
+  // Φ label — uses animated display value
+  ctx.fillStyle='rgba(99,102,241,0.8)'; ctx.font='bold 14px "Microsoft YaHei"';
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  const phiDisp = _phiDisplayed !== null ? _phiDisplayed : Phi;
+  const phiStr = (phiDisp/1e5).toFixed(2);
+  ctx.fillText(`Φ = ${phiStr}×10⁵ V·m`, cx, cy+pxR+16);
+
+  // label: surface type
+  ctx.fillStyle='rgba(99,102,241,0.5)'; ctx.font='12px "Microsoft YaHei"';
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  const stLabel={'sphere':'球形高斯面','cube':'正方体高斯面','cylinder':'柱形高斯面','ellipse':'椭球形高斯面'};
+  ctx.fillText(stLabel[surfaceType], cx, 16);
+
+  // zero label for outer
+  ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='12px "Microsoft YaHei"';
+  ctx.textAlign='center';
+  ctx.fillText('q₃ 不影响总电通量', cx+pxR+80, cy+40);
+}
+
+function drawCharge(ctx, x, y, q, label) {
+  if(q===0){
+    ctx.fillStyle='rgba(255,255,255,0.2)';
+    ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='10px sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillText(label,x,y-12);
+    return;
+  }
+  const color=q>0?'#f87171':'#38bdf8';
+  const r=10+Math.min(Math.abs(q)*1e5,6);
+  ctx.save();
+  ctx.shadowColor=color;
+  ctx.shadowBlur=15+8*Math.sin(simT*3);
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=color+'33';ctx.fill();
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(q>0?'+':'−',x,y+1);
+  ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='11px "Microsoft YaHei"';
+  ctx.textBaseline='bottom';
+  ctx.fillText(`${label}=${(q*1e6>0?'+':'')}${(q*1e6).toFixed(0)}μC`,x,y-r-2);
+}
+
+function resizeCanvas(){canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;update();}
+window.addEventListener('resize',resizeCanvas);
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => { resizeCanvas(); requestAnimationFrame(redraw); }, 80);
+});
+
+(function(){
+const DT_KEY='phy26_dt_13';
+let dtRows=JSON.parse(localStorage.getItem(DT_KEY)||'[]');
+let dtSetA=null, dtSetB=null;
+
+function getPhi(){
+  const q1=parseFloat(document.getElementById('q1s').value)*1e-6;
+  const q2=parseFloat(document.getElementById('q2s').value)*1e-6;
+  const R=parseFloat(document.getElementById('rSlider').value);
+  const eps0=8.854e-12;
+  const Qin=q1+q2;
+  return {surf:surfaceType.substring(0,4), Qin:(Qin*1e6).toFixed(1), Phi:(Qin/eps0/1e5).toFixed(2)};
+}
+function renderTable(){
+  const tb=document.getElementById('dt-tbody-13');
+  tb.innerHTML='';
+  dtRows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${r.surf}</td><td>${r.Qin}</td><td>${r.Phi}</td>`;
+    tb.appendChild(tr);
+  });
+}
+window.dt_record=function(){
+  dtRows.push(getPhi());
+  localStorage.setItem(DT_KEY,JSON.stringify(dtRows));
+  renderTable();
+};
+window.dt_clear=function(){dtRows=[];localStorage.removeItem(DT_KEY);renderTable();};
+window.dt_csv=function(){
+  if(!dtRows.length)return;
+  const h='面型,Qin(μC),Φ(×10⁵)\n';
+  const body=dtRows.map(r=>`${r.surf},${r.Qin},${r.Phi}`).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(h+body);
+  a.download='gauss_data.csv'; a.click();
+};
+window.dt_sweep=function(){
+  const param=document.getElementById('dt-sweep-param-13').value;
+  const cvs=document.getElementById('dt-sweep-canvas-13');
+  cvs.width=cvs.offsetWidth; cvs.height=80;
+  const ctx2=cvs.getContext('2d');
+  const W=cvs.width, H=80, pad=10, N=50;
+  const pts=[];
+  const eps0=8.854e-12;
+  const savedQ1=document.getElementById('q1s').value;
+  const savedR=document.getElementById('rSlider').value;
+
+  if(param==='q1'){
+    for(let i=0;i<=N;i++){
+      const v=-5+10*i/N;
+      document.getElementById('q1s').value=v;
+      const q1=v*1e-6, q2=parseFloat(document.getElementById('q2s').value)*1e-6;
+      pts.push({x:v, y:(q1+q2)/eps0/1e5});
+    }
+    document.getElementById('q1s').value=savedQ1; update();
+  } else {
+    for(let i=1;i<=N;i++){
+      const v=1+2*i/N;
+      document.getElementById('rSlider').value=v;
+      const q1=parseFloat(document.getElementById('q1s').value)*1e-6;
+      const q2=parseFloat(document.getElementById('q2s').value)*1e-6;
+      pts.push({x:v, y:(q1+q2)/eps0/1e5});
+    }
+    document.getElementById('rSlider').value=savedR; update();
+  }
+
+  const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
+  const xMin=Math.min(...xs),xMax=Math.max(...xs),xRange=xMax-xMin||1;
+  const yMin=Math.min(...ys),yMax=Math.max(...ys),yRange=yMax-yMin||1;
+  ctx2.clearRect(0,0,W,H);
+  ctx2.strokeStyle='rgba(255,255,255,0.05)'; ctx2.lineWidth=1;
+  ctx2.beginPath(); ctx2.moveTo(pad,H/2); ctx2.lineTo(W-pad,H/2); ctx2.stroke();
+  ctx2.strokeStyle='#818cf8'; ctx2.lineWidth=1.5;
+  ctx2.beginPath();
+  pts.forEach((p,i)=>{
+    const px=pad+(p.x-xMin)/xRange*(W-2*pad);
+    const py=(H-pad)-(p.y-yMin)/yRange*(H-2*pad);
+    i===0?ctx2.moveTo(px,py):ctx2.lineTo(px,py);
+  });
+  ctx2.stroke();
+  ctx2.fillStyle='#64748b'; ctx2.font='9px sans-serif'; ctx2.textAlign='left';
+  ctx2.fillText(param+'→Φ',pad+2,H-2);
+};
+window.dt_saveA=function(){
+  dtSetA={q1:document.getElementById('q1s').value, q2:document.getElementById('q2s').value,
+          q3:document.getElementById('q3s').value, R:document.getElementById('rSlider').value, surf:surfaceType};
+  document.getElementById('dt-sA-13').classList.add('active');
+  document.getElementById('dt-cmp-info-13').textContent=`A: ${surfaceType} Φ=${getPhi().Phi}`;
+};
+window.dt_saveB=function(){
+  dtSetB={q1:document.getElementById('q1s').value, q2:document.getElementById('q2s').value,
+          q3:document.getElementById('q3s').value, R:document.getElementById('rSlider').value, surf:surfaceType};
+  document.getElementById('dt-sB-13').classList.add('active');
+  const el=document.getElementById('dt-cmp-info-13');
+  el.textContent=(el.textContent.split('\n')[0]||'')+`\nB: ${surfaceType} Φ=${getPhi().Phi}`;
+};
+window.dt_compare=function(){
+  if(!dtSetA||!dtSetB)return;
+  const cvs=document.getElementById('dt-sweep-canvas-13');
+  cvs.width=cvs.offsetWidth; cvs.height=80;
+  const ctx2=cvs.getContext('2d');
+  const W=cvs.width, Ht=80, pad=10, N=50;
+  const eps0=8.854e-12;
+  const savedQ1=document.getElementById('q1s').value;
+  const savedQ2=document.getElementById('q2s').value;
+
+  function sweepQ1(set){
+    document.getElementById('q2s').value=set.q2;
+    const q2=parseFloat(set.q2)*1e-6;
+    const pts=[];
+    for(let i=0;i<=N;i++){
+      const v=-5+10*i/N;
+      const q1=v*1e-6;
+      pts.push({x:v, y:(q1+q2)/eps0/1e5});
+    }
+    return pts;
+  }
+  const ptsA=sweepQ1(dtSetA), ptsB=sweepQ1(dtSetB);
+  document.getElementById('q1s').value=savedQ1;
+  document.getElementById('q2s').value=savedQ2; update();
+
+  const all=[...ptsA,...ptsB];
+  const ys=all.map(p=>p.y);
+  const yMin=Math.min(...ys),yMax=Math.max(...ys),yRange=yMax-yMin||1;
+  const xMin=-5,xMax=5,xRange=10;
+  ctx2.clearRect(0,0,W,Ht);
+  [[ptsA,'#60a5fa'],[ptsB,'#f97316']].forEach(([pts,col])=>{
+    ctx2.strokeStyle=col; ctx2.lineWidth=1.5;
+    ctx2.beginPath();
+    pts.forEach((p,i)=>{
+      const px=pad+(p.x-xMin)/xRange*(W-2*pad);
+      const py=(Ht-pad)-(p.y-yMin)/yRange*(Ht-2*pad);
+      i===0?ctx2.moveTo(px,py):ctx2.lineTo(px,py);
+    });
+    ctx2.stroke();
+  });
+  ctx2.fillStyle='#60a5fa'; ctx2.font='8px sans-serif'; ctx2.textAlign='left';
+  ctx2.fillText('A:'+dtSetA.surf,pad+2,Ht-10);
+  ctx2.fillStyle='#f97316';
+  ctx2.fillText('B:'+dtSetB.surf,pad+40,Ht-10);
+  document.getElementById('dt-cmp-13').classList.add('active');
+};
+
+// Tooltip on gaussCanvas
+const tip=document.createElement('div');
+tip.style.cssText='position:fixed;background:rgba(10,8,24,0.92);border:1px solid rgba(129,140,248,0.4);border-radius:7px;padding:5px 10px;font-size:0.72rem;color:#e2e8f0;pointer-events:none;display:none;z-index:900;line-height:1.7;white-space:nowrap;';
+document.body.appendChild(tip);
+canvas.addEventListener('mousemove',e=>{
+  const rect=canvas.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)*canvas.width/rect.width;
+  const my=(e.clientY-rect.top)*canvas.height/rect.height;
+  const q1=parseFloat(document.getElementById('q1s').value)*1e-6;
+  const q2=parseFloat(document.getElementById('q2s').value)*1e-6;
+  const q3=parseFloat(document.getElementById('q3s').value)*1e-6;
+  const k=8.99e9;
+  const cx2=canvas.width/2-60, cy2=canvas.height/2;
+  const R=parseFloat(document.getElementById('rSlider').value);
+  const pxR=60+R*30;
+  const chs=[{x:cx2-20,y:cy2,q:q1},{x:cx2+20,y:cy2,q:q2},{x:cx2+pxR+80,y:cy2,q:q3}];
+  let ex=0,ey=0;
+  for(const c of chs){
+    const dx2=(mx-c.x)/200, dy2=(my-c.y)/200;
+    const r2=dx2*dx2+dy2*dy2;
+    if(r2<1e-6||c.q===0)continue;
+    const rm=Math.sqrt(r2),e=k*Math.abs(c.q)/r2;
+    ex+=e*(dx2/rm)*Math.sign(c.q);
+    ey+=e*(dy2/rm)*Math.sign(c.q);
+  }
+  const mag=Math.sqrt(ex*ex+ey*ey);
+  tip.style.display='block';
+  tip.style.left=(e.clientX+12)+'px';
+  tip.style.top=(e.clientY-10)+'px';
+  tip.innerHTML=`<b style="color:#818cf8">E 场</b><br>|E| = ${mag.toFixed(0)} V/m<br>Φ_in = ${getPhi().Phi}×10⁵ V·m`;
+});
+canvas.addEventListener('mouseleave',()=>{tip.style.display='none';});
+
+renderTable();
+})();
+
+(function(){
+  function flashVars(){
+    [].forEach.call(arguments,function(id){
+      var el=document.getElementById(id);if(!el)return;
+      el.classList.remove('hi');void el.offsetWidth;el.classList.add('hi');
+      setTimeout(function(){el.classList.remove('hi');},650);
+    });
+  }
+  var _orig=window.update;
+  window.update=function(){
+    _orig.apply(this,arguments);
+    flashVars('fpv_E3','fpv_Qin','fpv_Qin2','fpv_Phi');
+  };
+})();
+</script>
+<!-- ── 实验报告生成器 ── -->
+<style>
+.report-fab { }
+.report-fab-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #10b981, #34d399);
+  border: none; border-radius: 12px; padding: 10px 14px; width: 100%;
+  color: #fff; font-size: 13px; font-weight: 700;
+  font-family: "Microsoft YaHei", sans-serif;
+  cursor: pointer; letter-spacing: 0.5px;
+  box-shadow: 0 4px 20px rgba(52,211,153,0.4); transition: box-shadow 0.2s;
+}
+.report-fab-btn:hover { box-shadow: 0 8px 28px rgba(52,211,153,0.55); }
+.report-fab-btn .rfb-icon { font-size: 17px; }
+.report-overlay { position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:20px; }
+.report-overlay.open { display:flex; }
+.report-modal { background:#0e0c24; border:1px solid rgba(255,255,255,0.1); border-radius:20px; width:min(780px,100%); max-height:92vh; overflow-y:auto; box-shadow:0 24px 80px rgba(0,0,0,0.7); animation:slideUp 0.3s cubic-bezier(0.4,0,0.2,1) both; display:flex; flex-direction:column; }
+@keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.rm-header { padding:20px 28px 0; border-bottom:1px solid rgba(255,255,255,0.07); flex-shrink:0; }
+.rm-header-top { display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; }
+.rm-title { font-size:17px; font-weight:700; color:#fff; font-family:"Microsoft YaHei",sans-serif; }
+.rm-title span { color:#34d399; }
+.rm-close { font-size:22px; color:rgba(255,255,255,0.4); cursor:pointer; line-height:1; transition:color 0.2s; }
+.rm-close:hover { color:#fff; }
+.wz-steps { display:flex; align-items:flex-start; padding-bottom:18px; }
+.wz-step { display:flex; flex-direction:column; align-items:center; flex:1; position:relative; }
+.wz-step::before { content:''; position:absolute; top:13px; left:50%; width:100%; height:2px; background:rgba(255,255,255,0.1); z-index:0; }
+.wz-step:last-child::before { display:none; }
+.wz-step-num { width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:rgba(255,255,255,0.35); background:#0e0c24; z-index:1; position:relative; transition:all 0.3s; }
+.wz-step.active .wz-step-num { border-color:#34d399; color:#34d399; background:rgba(52,211,153,0.1); }
+.wz-step.done .wz-step-num { border-color:#34d399; color:#0e0c24; background:#34d399; font-size:0; }
+.wz-step.done .wz-step-num::after { content:'✓'; font-size:11px; }
+.wz-step-label { font-size:10px; color:rgba(255,255,255,0.3); margin-top:5px; font-family:"Microsoft YaHei",sans-serif; transition:color 0.3s; text-align:center; }
+.wz-step.active .wz-step-label { color:#34d399; }
+.wz-step.done .wz-step-label { color:rgba(52,211,153,0.6); }
+.wz-body { padding:24px 28px; display:flex; flex-direction:column; gap:16px; flex:1; overflow-y:auto; }
+.wz-panel { display:none; flex-direction:column; gap:16px; }
+.wz-panel.active { display:flex; }
+.rm-field { display:flex; flex-direction:column; gap:6px; }
+.rm-label { font-size:12px; color:rgba(255,255,255,0.45); font-family:"Microsoft YaHei",sans-serif; letter-spacing:0.5px; display:flex; align-items:center; gap:8px; }
+.rm-label .req { color:#f87171; }
+.ai-btn { padding:2px 8px; border-radius:6px; border:1px solid rgba(52,211,153,0.4); background:rgba(52,211,153,0.07); color:rgba(52,211,153,0.8); font-size:10px; cursor:pointer; font-family:"Microsoft YaHei",sans-serif; transition:all 0.2s; margin-left:auto; }
+.ai-btn:hover { background:rgba(52,211,153,0.15); color:#34d399; }
+.rm-input, .rm-textarea { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px 14px; color:#fff; font-size:14px; font-family:"Microsoft YaHei",sans-serif; outline:none; transition:border-color 0.2s; width:100%; box-sizing:border-box; }
+.rm-input:focus, .rm-textarea:focus { border-color:rgba(52,211,153,0.5); }
+.rm-textarea { resize:vertical; min-height:90px; line-height:1.8; }
+.rm-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.rm-section-title { font-size:12px; font-weight:700; color:rgba(52,211,153,0.8); letter-spacing:1px; text-transform:uppercase; border-bottom:1px solid rgba(52,211,153,0.15); padding-bottom:8px; font-family:"Microsoft YaHei",sans-serif; }
+.sym-bar { display:flex; flex-wrap:wrap; gap:3px; padding:5px 7px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:7px; }
+.sym-btn { padding:2px 6px; border-radius:4px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.7); font-size:12px; cursor:pointer; line-height:1.5; transition:all 0.15s; font-family:"Times New Roman","Microsoft YaHei",serif; }
+.sym-btn:hover { background:rgba(52,211,153,0.15); border-color:rgba(52,211,153,0.4); color:#34d399; }
+.wz-preview { background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:20px 24px; font-family:"Microsoft YaHei","Times New Roman",serif; font-size:13px; color:rgba(255,255,255,0.85); line-height:2; white-space:pre-wrap; max-height:300px; overflow-y:auto; }
+.wz-export-row { display:flex; gap:10px; flex-wrap:wrap; }
+.rm-footer { padding:14px 28px 20px; display:flex; gap:12px; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.07); flex-shrink:0; }
+.rm-footer-left, .rm-footer-right { display:flex; gap:10px; }
+.rm-btn { padding:9px 20px; border-radius:11px; border:none; cursor:pointer; font-size:13px; font-weight:700; font-family:"Microsoft YaHei",sans-serif; transition:opacity 0.2s,transform 0.15s; white-space:nowrap; }
+.rm-btn:hover { opacity:0.88; transform:translateY(-1px); }
+.rm-btn-cancel { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.6); }
+.rm-btn-prev   { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.7); }
+.rm-btn-next   { background:linear-gradient(135deg,#10b981,#34d399); color:#fff; }
+.rm-btn-copy   { background:linear-gradient(135deg,#6366f1,#818cf8); color:#fff; }
+.rm-btn-pdf    { background:linear-gradient(135deg,#ef4444,#f87171); color:#fff; }
+.rm-btn-png    { background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#111; }
+@media print { body > *:not(#printReport){display:none!important} #printReport{display:block!important} }
+#printReport { display:none; font-family:"Microsoft YaHei","Times New Roman",serif; font-size:14px; line-height:2; color:#000; white-space:pre-wrap; padding:40px; }
+</style>
+<style>
+/* ── Inquiry Panel ── */
+.inquiry-panel{background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:12px;margin-bottom:10px;}
+.inquiry-header{display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+.inquiry-header-icon{font-size:14px;}
+.inquiry-header-text{font-size:11px;font-weight:700;color:#34d399;letter-spacing:1px;text-transform:uppercase;}
+.inquiry-badge{margin-left:auto;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.4);border-radius:20px;font-size:10px;color:#6ee7b7;padding:1px 7px;}
+.inquiry-hook{font-size:12px;color:rgba(255,255,255,0.65);line-height:1.6;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.inquiry-tasks{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.inquiry-task{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:rgba(255,255,255,0.55);line-height:1.5;cursor:pointer;transition:color .2s;}
+.inquiry-task:hover{color:rgba(255,255,255,0.8);}
+.inquiry-task.done{color:#34d399;text-decoration:line-through;}
+.inquiry-task input[type=checkbox]{accent-color:#10b981;flex-shrink:0;margin-top:2px;cursor:pointer;}
+.inquiry-verify{border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;}
+.inquiry-verify summary{font-size:11px;color:#34d399;cursor:pointer;user-select:none;letter-spacing:0.5px;}
+.inquiry-verify summary:hover{color:#6ee7b7;}
+.inquiry-q{font-size:12px;color:rgba(255,255,255,0.7);line-height:1.55;margin:8px 0;}
+.inquiry-opts{display:flex;flex-direction:column;gap:5px;margin-bottom:8px;}
+.inquiry-opt{font-size:12px;padding:5px 9px;border-radius:7px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);cursor:pointer;transition:all .18s;color:rgba(255,255,255,0.65);}
+.inquiry-opt:hover{border-color:rgba(52,211,153,0.4);color:#fff;}
+.inquiry-opt.correct{background:rgba(16,185,129,0.18);border-color:#10b981;color:#34d399;}
+.inquiry-opt.wrong{background:rgba(239,68,68,0.12);border-color:#ef4444;color:#f87171;}
+.inquiry-answer{display:none;font-size:11.5px;color:rgba(255,255,255,0.5);line-height:1.6;background:rgba(255,255,255,0.04);border-radius:8px;padding:8px 10px;margin-top:6px;}
+.inquiry-answer.show{display:block;}
+</style>
+
+
+
+<div class="report-overlay" id="reportOverlay" onclick="overlayClick(event)">
+  <div class="report-modal">
+    <div class="rm-header">
+      <div class="rm-header-top">
+        <div class="rm-title">实验报告 · <span>高斯定理</span></div>
+        <div class="rm-close" onclick="closeReport()">×</div>
+      </div>
+      <div class="wz-steps" id="wzSteps">
+        <div class="wz-step" data-s="1"><div class="wz-step-num"><span>1</span></div><div class="wz-step-label">基本信息</div></div>
+        <div class="wz-step" data-s="2"><div class="wz-step-num"><span>2</span></div><div class="wz-step-label">实验目的</div></div>
+        <div class="wz-step" data-s="3"><div class="wz-step-num"><span>3</span></div><div class="wz-step-label">步骤与数据</div></div>
+        <div class="wz-step" data-s="4"><div class="wz-step-num"><span>4</span></div><div class="wz-step-label">分析与结论</div></div>
+        <div class="wz-step" data-s="5"><div class="wz-step-num"><span>5</span></div><div class="wz-step-label">预览导出</div></div>
+      </div>
+    </div>
+    <div class="wz-body">
+      <div class="wz-panel" data-step="1">
+        <div class="rm-section-title">基本信息</div>
+        <div class="rm-row">
+          <div class="rm-field"><div class="rm-label">姓名 <span class="req">*</span></div><input class="rm-input" id="rName" placeholder="请输入姓名"></div>
+          <div class="rm-field"><div class="rm-label">学号 <span class="req">*</span></div><input class="rm-input" id="rStuId" placeholder="请输入学号"></div>
+        </div>
+        <div class="rm-row">
+          <div class="rm-field"><div class="rm-label">实验日期</div><input class="rm-input" id="rDate" type="date"></div>
+          <div class="rm-field"><div class="rm-label">实验伙伴</div><input class="rm-input" id="rPartner" placeholder="可选"></div>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="2">
+        <div class="rm-field">
+          <div class="rm-label">实验目的 <button class="ai-btn" onclick="suggestFill('rPurpose')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rPurpose"></div>
+          <textarea class="rm-textarea" id="rPurpose" placeholder="描述本次实验的目的和预期目标……" style="min-height:200px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="3">
+        <div class="rm-field">
+          <div class="rm-label">实验步骤与观察 <button class="ai-btn" onclick="suggestFill('rProcess')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rProcess"></div>
+          <textarea class="rm-textarea" id="rProcess" placeholder="描述操作步骤和实验观察……" style="min-height:120px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">实验数据记录 <button class="ai-btn" onclick="suggestFill('rData')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rData"></div>
+          <textarea class="rm-textarea" id="rData" placeholder="记录关键数据、参数和仿真结果……" style="min-height:120px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="4">
+        <div class="rm-field">
+          <div class="rm-label">结果分析 <button class="ai-btn" onclick="suggestFill('rAnalysis')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rAnalysis"></div>
+          <textarea class="rm-textarea" id="rAnalysis" placeholder="对实验现象和数据进行分析……" style="min-height:100px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">误差分析与思考 <button class="ai-btn" onclick="suggestFill('rError')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rError"></div>
+          <textarea class="rm-textarea" id="rError" placeholder="分析误差来源……" style="min-height:90px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">实验结论 <button class="ai-btn" onclick="suggestFill('rConclusion')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rConclusion"></div>
+          <textarea class="rm-textarea" id="rConclusion" placeholder="总结本次实验的结论……" style="min-height:90px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="5">
+        <div class="rm-section-title">报告预览</div>
+        <div class="wz-preview" id="wzPreview"></div>
+        <div class="wz-export-row">
+          <button class="rm-btn rm-btn-copy" onclick="exportTxt(this)">复制TXT</button>
+          <button class="rm-btn rm-btn-pdf" onclick="exportPdf()">打印PDF</button>
+          <button class="rm-btn rm-btn-png" onclick="exportPng()">保存PNG</button>
+        </div>
+      </div>
+    </div>
+    <div class="rm-footer">
+      <div class="rm-footer-left"><button class="rm-btn rm-btn-cancel" onclick="closeReport()">关闭</button></div>
+      <div class="rm-footer-right">
+        <button class="rm-btn rm-btn-prev" id="wzPrev" onclick="wzPrev()">← 上一步</button>
+        <button class="rm-btn rm-btn-next" id="wzNext" onclick="wzNext()">下一步 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="printReport"></div>
+
+<script>
+(function(){
+  var EXP_NAME = '高斯定理';
+  var EXP_SEC  = '§1-3';
+  var STORE_KEY = 'phy26_report_1-3';
+
+  var _d = {
+    rPurpose:    '验证高斯定理，研究不同形状高斯面上的电通量与内部电荷量的关系，理解高斯定理的物理意义及其在计算对称电场中的应用。',
+    rProcess:    '选取球形、柱形等不同形状的高斯面，分别包围不同数量的点电荷；计算穿过高斯面的电通量Φ=∮E·dA；改变高斯面大小和形状，观察电通量是否改变；将电荷置于高斯面外，验证其贡献为零。',
+    rData:       '单个点电荷q=1μC，球形高斯面（r=0.5m）：Φ=q/ε₀=1.13×10⁵V·m；同一电荷，高斯面扩大至r=1.0m：Φ不变，仍为1.13×10⁵V·m；高斯面外有电荷时：Φ不变，外部电荷贡献为零；两个等量异号电荷，高斯面包围两者：Φ=0。',
+    rAnalysis:   '高斯定理表明穿过任意闭合曲面的电通量只与面内自由电荷总量有关，与高斯面的形状、大小及面外电荷无关。这是库仑定律和叠加原理的直接推论，适用于计算具有高度对称性的电场分布（球对称、柱对称、平面对称）。',
+    rError:      '仿真中高斯面的数值积分存在离散化误差；实际实验中难以精确测量曲面上各点的电场强度，通常只能在高对称情形下应用高斯定理。',
+    rConclusion: '验证了高斯定理：穿过任意闭合曲面的电通量Φ=Q_enc/ε₀，与高斯面的形状和大小无关，为计算对称电场提供了有效工具。',
+  };
+
+  window.suggestFill = function(id) {
+    var el = document.getElementById(id);
+    if (el && _d[id] && !el.value.trim()) { el.value = _d[id]; saveDraft(); }
+    else if (el && _d[id]) {
+      if (confirm('覆盖当前内容？')) { el.value = _d[id]; saveDraft(); }
+    }
+  };
+
+  var _reportText = '';
+  var curStep = 1;
+  var TOTAL = 5;
+  var _symsBuilt = false;
+
+  var SYMS = [
+    ['α','α'],['β','β'],['γ','γ'],['θ','θ'],['φ','φ'],['Φ','Φ'],['λ','λ'],['ω','ω'],['Ω','Ω'],
+    ['ε','ε'],['ε₀','ε₀'],['μ₀','μ₀'],['σ','σ'],['ρ','ρ'],['∂','∂'],['∇','∇'],['∆','∆'],
+    ['∫','∫'],['∮','∮'],['∯','∯'],['→','→'],['×','×'],['·','·'],['√','√'],['∞','∞'],['±','±'],
+    ['²','²'],['³','³'],['₁','₁'],['₂','₂'],['₃','₃']
+  ];
+
+  function buildSymBars() {
+    if (_symsBuilt) return; _symsBuilt = true;
+    document.querySelectorAll('.sym-bar').forEach(function(bar) {
+      var taId = bar.getAttribute('data-for');
+      SYMS.forEach(function(s) {
+        var btn = document.createElement('button');
+        btn.className = 'sym-btn'; btn.type = 'button'; btn.textContent = s[0]; btn.title = s[1];
+        btn.addEventListener('click', function(){ insertSym(taId, s[1]); });
+        bar.appendChild(btn);
+      });
+    });
+  }
+
+  function insertSym(taId, sym) {
+    var ta = document.getElementById(taId); if (!ta) return;
+    var s = ta.selectionStart, e = ta.selectionEnd;
+    ta.value = ta.value.slice(0,s) + sym + ta.value.slice(e);
+    ta.selectionStart = ta.selectionEnd = s + sym.length;
+    ta.focus(); saveDraft();
+  }
+
+  function showStep(n) {
+    curStep = n;
+    document.querySelectorAll('.wz-panel').forEach(function(p){
+      p.classList.toggle('active', parseInt(p.getAttribute('data-step')) === n);
+    });
+    document.querySelectorAll('.wz-step').forEach(function(s){
+      var sn = parseInt(s.getAttribute('data-s'));
+      s.classList.toggle('active', sn === n);
+      s.classList.toggle('done', sn < n);
+    });
+    var prev = document.getElementById('wzPrev');
+    var next = document.getElementById('wzNext');
+    prev.style.visibility = (n === 1) ? 'hidden' : 'visible';
+    if (n === TOTAL) { next.style.display = 'none'; }
+    else { next.style.display = ''; next.textContent = (n === 4) ? '生成预览 →' : '下一步 →'; }
+  }
+
+  window.wzPrev = function() { if (curStep > 1) showStep(curStep - 1); };
+
+  window.wzNext = function() {
+    if (curStep === 1 && (!document.getElementById('rName').value.trim() || !document.getElementById('rStuId').value.trim())) {
+      alert('请填写姓名和学号'); return;
+    }
+    saveDraft();
+    if (curStep === 4) buildPreview();
+    if (curStep < TOTAL) showStep(curStep + 1);
+  };
+
+  function buildPreview() {
+    var g = function(id){ return (document.getElementById(id).value.trim() || '（未填写）'); };
+    var name = document.getElementById('rName').value.trim();
+    var stuId = document.getElementById('rStuId').value.trim();
+    var date = document.getElementById('rDate').value || '—';
+    var partner = document.getElementById('rPartner').value.trim() || '—';
+    var div = '─'.repeat(40);
+    _reportText = [
+      '普通物理（卓越班）下册 · 电磁学',
+      '实验报告：' + EXP_NAME + '（' + EXP_SEC + '）',
+      div,
+      '姓　　名：' + name + '　　　学　　号：' + stuId,
+      '实验日期：' + date + '　　　实验伙伴：' + partner,
+      div, '',
+      '一、实验目的', g('rPurpose'), '',
+      '二、实验步骤与观察', g('rProcess'), '',
+      '三、实验数据记录', g('rData'), '',
+      '四、结果分析', g('rAnalysis'), '',
+      '五、误差分析与思考', g('rError'), '',
+      '六、实验结论', g('rConclusion'), '',
+      div,
+      '生成时间：' + new Date().toLocaleString('zh-CN'),
+      '本报告由 NUSEP26 普通物理（卓越班）实验仿真平台生成',
+    ].join('\n');
+    document.getElementById('wzPreview').textContent = _reportText;
+  }
+
+  window.exportTxt = function(btn) {
+    navigator.clipboard.writeText(_reportText).then(function(){
+      var orig = btn.textContent; btn.textContent = '✓ 已复制';
+      setTimeout(function(){ btn.textContent = orig; }, 2000);
+    }).catch(function(){
+      var ta = document.createElement('textarea');
+      ta.value = _reportText; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    });
+  };
+
+  window.exportPdf = function() {
+    document.getElementById('printReport').textContent = _reportText;
+    window.print();
+  };
+
+  window.exportPng = function() {
+    var lines = _reportText.split('\n');
+    var W = 820, pad = 40, lh = 30, fs = 14;
+    var H = pad * 2 + lines.length * lh + 20;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#111111'; ctx.font = fs + 'px "Microsoft YaHei",serif';
+    lines.forEach(function(line, i){ ctx.fillText(line, pad, pad + (i + 1) * lh); });
+    var a = document.createElement('a');
+    a.download = EXP_NAME + '_实验报告.png';
+    a.href = cv.toDataURL('image/png'); a.click();
+  };
+
+  function loadSaved() {
+    var d = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+      .forEach(function(id){
+        var key = id.replace(/^r/,''); key = key.charAt(0).toLowerCase() + key.slice(1);
+        if (d[key]) document.getElementById(id).value = d[key];
+      });
+  }
+
+  function saveDraft() {
+    var d = {};
+    ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+      .forEach(function(id){
+        var key = id.replace(/^r/,''); key = key.charAt(0).toLowerCase() + key.slice(1);
+        d[key] = document.getElementById(id).value;
+      });
+    localStorage.setItem(STORE_KEY, JSON.stringify(d));
+  }
+
+  window.openReport = function() {
+    document.getElementById('reportOverlay').classList.add('open');
+    var dateEl = document.getElementById('rDate');
+    if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0,10);
+    loadSaved();
+    showStep(1);
+    buildSymBars();
+  };
+
+  window.closeReport = function() {
+    saveDraft();
+    document.getElementById('reportOverlay').classList.remove('open');
+  };
+
+  window.overlayClick = function(e) {
+    if (e.target === document.getElementById('reportOverlay')) closeReport();
+  };
+
+  ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+    .forEach(function(id){ document.getElementById(id).addEventListener('input', saveDraft); });
+})();
+</script>
+
+
+
+
+<script>
+
+// ── Inquiry panel runtime ──
+function inqSave(key){
+  var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');
+  localStorage.setItem('inq_t_'+key,JSON.stringify(Array.from(cbs).map(function(c){return c.checked;})));
+  inqBadge(key);
+  cbs.forEach(function(cb){var l=cb.closest('.inquiry-task');if(l)l.classList.toggle('done',cb.checked);});
+}
+function inqBadge(key){
+  var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');
+  var done=Array.from(cbs).filter(function(c){return c.checked;}).length;
+  var b=document.getElementById('inq-badge-'+key);if(b)b.textContent=done+'/'+cbs.length;
+}
+function inqAnswer(key,idx,correct){
+  var opts=document.querySelectorAll('#inq-opts-'+key+' .inquiry-opt');
+  opts.forEach(function(el,i){
+    el.classList.remove('correct','wrong');
+    if(i===correct)el.classList.add('correct');
+    else if(i===idx)el.classList.add('wrong');
+    el.onclick=null;
+  });
+  var a=document.getElementById('inq-ans-'+key);if(a)a.classList.add('show');
+  localStorage.setItem('inq_a_'+key,idx);
+}
+function inqLoad(key,correct){
+  var saved=localStorage.getItem('inq_t_'+key);
+  if(saved){try{var st=JSON.parse(saved);var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');cbs.forEach(function(cb,i){if(st[i]){cb.checked=true;var l=cb.closest('.inquiry-task');if(l)l.classList.add('done');}});}catch(e){}}
+  inqBadge(key);
+  var sa=localStorage.getItem('inq_a_'+key);
+  if(sa!==null)inqAnswer(key,parseInt(sa),correct);
+}
+
+document.addEventListener('DOMContentLoaded',function(){inqLoad('em_lab_1-3',2);});
+</script>
+</body>
+</html>

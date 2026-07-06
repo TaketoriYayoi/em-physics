@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实验：安培力 §3-7</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    height: 100vh;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  /* Topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 28px;
+    background: rgba(16,185,129,0.08);
+    border-bottom: 1px solid rgba(16,185,129,0.25);
+    backdrop-filter: blur(10px);
+    flex-shrink: 0;
+  }
+  .back-btn {
+    text-decoration: none;
+    color: #34d399;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border: 1px solid rgba(52,211,153,0.4);
+    border-radius: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .back-btn:hover { background: rgba(52,211,153,0.15); border-color: #34d399; }
+  .topbar-title-wrap { display: flex; flex-direction: column; gap: 2px; }
+  .topbar-title { font-size: 16px; font-weight: 700; color: #fff; }
+  .topbar-course { font-size: 11px; color: rgba(255,255,255,0.38); letter-spacing: 1px; }
+  .topbar-sub { margin-left: auto; font-size: 12px; color: rgba(255,255,255,0.3); }
+  /* Main layout */
+  .main {
+    display: flex;
+    flex: 1;
+    gap: 0;
+    overflow: hidden;
+  }
+  /* Sidebar */
+  .sidebar{
+    display: block;
+    width: 250px;
+    min-width: 250px;
+    background: rgba(255,255,255,0.04);
+    border-right: 1px solid rgba(16,185,129,0.15);
+    padding: 18px 14px;
+    overflow-y: auto;
+    overflow-y: auto;
+  }
+  .sidebar > * { margin-bottom: 14px; }
+  .sidebar > *:last-child { margin-bottom: 0; }
+  .sidebar-section { display: flex; flex-direction: column; gap: 8px; }
+  .sidebar-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #64748b;
+  }
+  /* Mode selector */
+  .mode-btns { display: flex; flex-direction: column; gap: 6px; }
+  .mode-btn {
+    padding: 8px 12px;
+    border: 1px solid rgba(52,211,153,0.25);
+    border-radius: 8px;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .mode-btn:hover { border-color: rgba(52,211,153,0.5); color: #34d399; }
+  .mode-btn.active {
+    background: rgba(16,185,129,0.18);
+    border-color: #10b981;
+    color: #34d399;
+  }
+  /* Sliders */
+  .slider-row { display: flex; flex-direction: column; gap: 4px; }
+  .slider-row-header { display: flex; justify-content: space-between; align-items: center; }
+  .slider-name { font-size: 12px; color: #cbd5e1; }
+  .slider-val {
+    font-size: 12px;
+    font-weight: 700;
+    color: #34d399;
+    min-width: 45px;
+    text-align: right;
+  }
+  input[type=range] {
+    width: 100%;
+    height: 4px;
+    -webkit-appearance: none;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 6px rgba(16,185,129,0.6);
+    cursor: pointer;
+  }
+  /* Toggles */
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; }
+  .toggle-label { font-size: 12px; color: #cbd5e1; }
+  .toggle {
+    position: relative;
+    width: 34px;
+    height: 18px;
+    cursor: pointer;
+  }
+  .toggle input { display: none; }
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.12);
+    border-radius: 9px;
+    transition: background 0.2s;
+  }
+  .toggle input:checked + .toggle-track { background: #10b981; }
+  .toggle-thumb {
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: white;
+    transition: left 0.2s;
+  }
+  .toggle input:checked ~ .toggle-thumb { left: 18px; }
+  /* Results panel */
+  .results-panel {
+    background: rgba(16,185,129,0.07);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .result-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .result-key { font-size: 11px; color: #64748b; }
+  .result-val { font-size: 13px; font-weight: 700; color: #34d399; text-align: right; }
+  .result-val.red { color: #f87171; }
+  .result-val.blue { color: #60a5fa; }
+  /* Canvas area */
+  .canvas-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    gap: 8px;
+    overflow: hidden;
+  }
+  canvas {
+    border: 1px solid rgba(16,185,129,0.2);
+    background: #0d0d1a;
+    box-shadow: 0 0 40px rgba(16,185,129,0.08);
+    display: block; flex: 1; width: 100%;
+  }
+  /* Formula bar */
+  .formula-bar {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(16,185,129,0.18);
+    border-radius: 8px;
+    padding: 10px 18px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 620px;
+  }
+  .formula-item {
+    font-size: 13px;
+    color: #94a3b8;
+    font-family: 'Courier New', monospace;
+  }
+  .formula-item span { color: #34d399; font-weight: 700; }
+  /* Mode-specific controls */
+  .mode-ctrl { display: none; }
+  .mode-ctrl.visible { display: flex; flex-direction: column; gap: 8px; }
+  .dt-btn{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:3px 8px;color:rgba(255,255,255,0.7);font-size:11px;cursor:pointer;font-family:inherit;transition:background .15s}
+  .dt-btn:hover{background:rgba(52,211,153,0.18);border-color:#10b981;color:#34d399}
+  .dt-btn.active{background:rgba(52,211,153,0.25);border-color:#10b981;color:#34d399}
+  .dt-table{width:100%;border-collapse:collapse;font-size:10px;color:rgba(255,255,255,0.6)}
+  .dt-table th{color:rgba(52,211,153,0.6);font-weight:600;padding:2px 3px;border-bottom:1px solid rgba(255,255,255,0.08);text-align:center}
+  .dt-table td{padding:2px 3px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.04)}
+  .dt-scroll{max-height:80px;overflow-y:auto;margin-top:4px}
+  .dt-select{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:rgba(255,255,255,0.7);font-size:11px;padding:3px 6px;width:100%;outline:none;font-family:inherit}
+  /* Divider */
+  .divider { height: 1px; background: rgba(255,255,255,0.06); margin: 2px 0; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(52,211,153,0.3); border-radius: 2px; }
+  .formula-panel{border:1px solid rgba(255,255,255,0.08);border-radius:10px;overflow:hidden}
+  .formula-panel details summary{padding:9px 12px;font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.45);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.03)}
+  .formula-panel details summary::after{content:'▾';transition:transform .25s}
+  .formula-panel details[open] summary::after{transform:rotate(180deg)}
+  .formula-panel .fp-body{padding:10px 12px;font-size:12px;color:rgba(255,255,255,0.5);line-height:2.2;border-top:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02)}
+  .fp-var{font-weight:700;border-radius:3px;padding:0 2px}
+  @keyframes fpFlash{0%,100%{color:var(--fp-ac,#34d399);background:transparent}45%{color:#fff;background:rgba(255,255,255,0.15)}}
+  .fp-var.hi{animation:fpFlash 0.6s ease both}
+
+    .sidebar::-webkit-scrollbar, #sidebar::-webkit-scrollbar { width: 5px; }
+    .sidebar::-webkit-scrollbar-track, #sidebar::-webkit-scrollbar-track { background: transparent; }
+    .sidebar::-webkit-scrollbar-thumb, #sidebar::-webkit-scrollbar-thumb { background: rgba(129,140,248,0.35); border-radius: 3px; }
+    .sidebar::-webkit-scrollbar-thumb:hover, #sidebar::-webkit-scrollbar-thumb:hover { background: rgba(129,140,248,0.6); }
+  </style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <a class="back-btn" href="em.html">← 电磁学</a>
+  <div class="topbar-title-wrap">
+    <div class="topbar-title">⚡ 实验：安培力</div>
+    <span class="topbar-course">普通物理（卓越班）下册 · 电磁学</span>
+  </div>
+  <div class="topbar-sub">§3-7 磁场对载流导线的作用
+  <a class="note-back-link" href="em_3-6.html" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;border:1px solid rgba(129,140,248,0.3);background:rgba(99,102,241,0.1);color:#a5b4fc;text-decoration:none;font-size:12px;transition:all 0.18s;font-family:'Microsoft YaHei',sans-serif;">&#128214; 笔记§3-6 安培力</a>
+</div>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- inquiry-panel:em_lab_3-7 -->
+    <div class="inquiry-panel" id="inq-panel-em_lab_3-7">
+      <div class="inquiry-header"><span class="inquiry-header-icon">&#128300;</span><span class="inquiry-header-text">探究引导</span><span class="inquiry-badge" id="inq-badge-em_lab_3-7">0/3</span></div>
+      <div class="inquiry-hook">电动机的核心是载流线圈在磁场中受安培力产生力矩——改变电流方向或磁场方向能控制转动方向。</div>
+      <div class="inquiry-tasks">
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_3-7')"><span>单导线模式，分别反转电流方向和B方向各一次，观察力的方向变化。</span></label>
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_3-7')"><span>矩形线圈模式，将线圈转到与B平行，此时力矩最大还是最小？</span></label>
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_3-7')"><span>找到线圈的稳定平衡位置——线圈平面与B是平行还是垂直？</span></label>
+      </div>
+      <details class="inquiry-verify">
+        <summary>&#9654; 验证题</summary>
+        <div class="inquiry-q">矩形线圈（面积A，匝数N，电流I）在匀强磁场B中，线圈平面与B成60°角，力矩为？</div>
+        <div class="inquiry-opts" id="inq-opts-em_lab_3-7">
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_3-7',0,2)">A. NIAB</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_3-7',1,2)">B. NIAB√3/2</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_3-7',2,2)">C. NIAB/2</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_3-7',3,2)">D. 0</div>
+        </div>
+        <div class="inquiry-answer" id="inq-ans-em_lab_3-7">M=NIABsinθ，θ是法线与B的夹角。平面与B成60°→法线与B成30°→M=NIABsin30°=NIAB/2（C）。</div>
+      </details>
+    </div>
+
+    <!-- Mode selector -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">模式选择</div>
+      <div class="mode-btns">
+        <button class="mode-btn active" onclick="setMode(1)">① 直导线 · 匀强磁场</button>
+        <button class="mode-btn" onclick="setMode(2)">② 双平行导线</button>
+        <button class="mode-btn" onclick="setMode(3)">③ 矩形线圈（电动机）</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Common controls -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">公共参数</div>
+      <div class="slider-row">
+        <div class="slider-row-header">
+          <span class="slider-name">电流 I₁ (A)</span>
+          <span class="slider-val" id="val-I1">5.0</span>
+        </div>
+        <input type="range" id="sl-I1" min="1" max="10" step="0.5" value="5" oninput="updateSlider('I1',this.value)">
+      </div>
+      <div class="slider-row">
+        <div class="slider-row-header">
+          <span class="slider-name">磁场强度 B (T)</span>
+          <span class="slider-val" id="val-B">1.0</span>
+        </div>
+        <input type="range" id="sl-B" min="0.1" max="3" step="0.1" value="1" oninput="updateSlider('B',this.value)">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Mode 1 controls -->
+    <div class="mode-ctrl visible" id="ctrl-m1">
+      <div class="sidebar-label">模式①参数</div>
+      <div class="slider-row">
+        <div class="slider-row-header">
+          <span class="slider-name">导线长度 L (m)</span>
+          <span class="slider-val" id="val-L">1.0</span>
+        </div>
+        <input type="range" id="sl-L" min="0.2" max="2" step="0.1" value="1" oninput="updateSlider('L',this.value)">
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">B 场向里 (⊗)</span>
+        <label class="toggle">
+          <input type="checkbox" id="tog-Bdir" onchange="draw()">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Mode 2 controls -->
+    <div class="mode-ctrl" id="ctrl-m2">
+      <div class="sidebar-label">模式②参数</div>
+      <div class="slider-row">
+        <div class="slider-row-header">
+          <span class="slider-name">电流 I₂ (A) <span style="font-size:10px;color:#64748b">(负=反向)</span></span>
+          <span class="slider-val" id="val-I2">5.0</span>
+        </div>
+        <input type="range" id="sl-I2" min="-10" max="10" step="0.5" value="5" oninput="updateSlider('I2',this.value)">
+      </div>
+      <div class="slider-row">
+        <div class="slider-row-header">
+          <span class="slider-name">导线间距 d (cm)</span>
+          <span class="slider-val" id="val-d">10</span>
+        </div>
+        <input type="range" id="sl-d" min="3" max="25" step="1" value="10" oninput="updateSlider('d',this.value)">
+      </div>
+    </div>
+
+    <!-- Mode 3 controls -->
+    <div class="mode-ctrl" id="ctrl-m3">
+      <div class="sidebar-label">模式③参数</div>
+      <div class="slider-row">
+        <div class="slider-row-header">
+          <span class="slider-name">线圈匝数 N</span>
+          <span class="slider-val" id="val-N">100</span>
+        </div>
+        <input type="range" id="sl-N" min="1" max="200" step="1" value="100" oninput="updateSlider('N',this.value)">
+      </div>
+      <div class="slider-row">
+        <div class="slider-row-header">
+          <span class="slider-name">线圈角度 θ (°)</span>
+          <span class="slider-val" id="val-theta">30</span>
+        </div>
+        <input type="range" id="sl-theta" min="0" max="180" step="1" value="30" oninput="updateSlider('theta',this.value)">
+      </div>
+      <div class="slider-row">
+        <div class="slider-row-header">
+          <span class="slider-name">线圈面积 A (cm²)</span>
+          <span class="slider-val" id="val-A">50</span>
+        </div>
+        <input type="range" id="sl-A" min="10" max="200" step="5" value="50" oninput="updateSlider('A',this.value)">
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">自动旋转</span>
+        <label class="toggle">
+          <input type="checkbox" id="tog-autorot" onchange="toggleAutoRot()">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Display toggles -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">显示选项</div>
+      <div class="toggle-row">
+        <span class="toggle-label">显示力向量</span>
+        <label class="toggle">
+          <input type="checkbox" id="tog-force" checked onchange="draw()">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">显示磁场</span>
+        <label class="toggle">
+          <input type="checkbox" id="tog-Bfield" checked onchange="draw()">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Results panel -->
+    <div class="results-panel" id="results-panel">
+      <div class="sidebar-label" style="margin-bottom:2px">计算结果</div>
+      <div class="result-row">
+        <span class="result-key" id="res-label1">安培力 F</span>
+        <span class="result-val" id="res-val1">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-key" id="res-label2">方向</span>
+        <span class="result-val" id="res-val2">—</span>
+      </div>
+      <div class="result-row">
+        <span class="result-key" id="res-label3">—</span>
+        <span class="result-val" id="res-val3">—</span>
+      </div>
+    </div>
+  <div class="report-fab" style="padding-top:12px"><button class="report-fab-btn" onclick="openReport()"><span class="rfb-icon">📄</span> 生成实验报告</button></div>
+
+    <div class="divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">数据工具</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap">
+        <button class="dt-btn" onclick="dt_record()">● 记录</button>
+        <button class="dt-btn" onclick="dt_clear()">清空</button>
+        <button class="dt-btn" onclick="dt_csv()">↓ CSV</button>
+      </div>
+      <div class="dt-scroll">
+        <table class="dt-table">
+          <thead><tr><th>模式</th><th>I/B</th><th>F/τ</th></tr></thead>
+          <tbody id="dtBody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;margin-top:6px">
+        <select class="dt-select" id="dtSweepVar" style="flex:1">
+          <option value="I1">扫描：电流 I</option>
+          <option value="B">扫描：磁场 B</option>
+        </select>
+        <button class="dt-btn" onclick="dt_sweep()" style="flex-shrink:0">扫描</button>
+      </div>
+      <canvas id="dtSweepCanvas" width="218" height="80" style="width:100%;height:80px;border-radius:6px;margin-top:4px;display:block;background:rgba(0,0,0,0.25)"></canvas>
+      <div style="display:flex;gap:4px;margin-top:6px">
+        <button class="dt-btn" id="dtBtnA" onclick="dt_saveA()" style="flex:1">存 A</button>
+        <button class="dt-btn" id="dtBtnB" onclick="dt_saveB()" style="flex:1">存 B</button>
+        <button class="dt-btn" id="dtBtnCmp" onclick="dt_compare()" style="flex:1">对比</button>
+      </div>
+      <div id="dtCmpInfo" style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:3px;line-height:1.5"></div>
+    </div>
+    <div class="formula-panel" style="--fp-ac:#34d399;margin-top:8px">
+      <details open>
+        <summary>理论公式</summary>
+        <div class="fp-body">
+          <span class="fp-var" id="fpv_F37" style="color:#34d399">F</span> = <span class="fp-var" id="fpv_I37" style="color:#34d399">I</span>L×<span class="fp-var" id="fpv_B37" style="color:#34d399">B</span><br>
+          τ = NIA<span class="fp-var" id="fpv_B37b" style="color:#34d399">B</span> sinθ
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Canvas area -->
+  <div class="canvas-area">
+    <canvas id="sim"></canvas>
+    <!-- Formula bar -->
+    <div class="formula-bar">
+      <div class="formula-item"><span>F</span> = IL × B</div>
+      <div class="formula-item"><span>f/L</span> = μ₀I₁I₂ / (2πd)</div>
+      <div class="formula-item"><span>τ</span> = m×B = NIAB sinθ</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ─────────────────────────────────────────────────────────────────
+function plasmaColor(t) {
+  const stops = [
+    [13,8,135],[84,2,163],[139,10,165],[185,50,137],
+    [219,92,104],[244,136,73],[254,188,43],[240,249,33]
+  ];
+  const s = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+  const i = Math.min(Math.floor(s), stops.length - 2);
+  const f = s - i;
+  return [
+    Math.round(stops[i][0] + f * (stops[i+1][0] - stops[i][0])),
+    Math.round(stops[i][1] + f * (stops[i+1][1] - stops[i][1])),
+    Math.round(stops[i][2] + f * (stops[i+1][2] - stops[i][2]))
+  ];
+}
+
+const S = {
+  mode: 1,
+  I1: 5, B: 1, L: 1,
+  I2: 5, d: 10,
+  N: 100, theta: 30, A: 50,
+  BdirIn: false,
+  showForce: true,
+  showB: true,
+  autoRot: false,
+};
+let animId = null;
+let wire1Y = 0, wire2Y = 0;
+let coilAngle = 30;
+let simT = 0, _lastTs = 0;
+
+// ─── Slider updates ─────────────────────────────────────────────────────────
+function updateSlider(key, val) {
+  const v = parseFloat(val);
+  S[key] = v;
+  const label = document.getElementById('val-' + key);
+  if (label) {
+    if (key === 'theta') label.textContent = v.toFixed(0);
+    else if (key === 'd' || key === 'N' || key === 'A') label.textContent = v.toFixed(0);
+    else label.textContent = v.toFixed(1);
+  }
+  if (key === 'theta') coilAngle = v;
+  draw();
+}
+
+function toggleAutoRot() {
+  S.autoRot = document.getElementById('tog-autorot').checked;
+  if (S.autoRot) { startAutoRot(); }
+  else { stopAutoRot(); draw(); }
+}
+
+// ─── Mode switching ──────────────────────────────────────────────────────────
+function setMode(m) {
+  S.mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i) => b.classList.toggle('active', i===m-1));
+  document.querySelectorAll('.mode-ctrl').forEach((c,i) => c.classList.toggle('visible', i===m-1));
+  stopAutoRot();
+  wire1Y = 0; wire2Y = 0;
+  coilAngle = S.theta;
+  draw();
+}
+
+// ─── Canvas helpers ──────────────────────────────────────────────────────────
+const cv = document.getElementById('sim');
+const ctx = cv.getContext('2d');
+let W = cv.width||600, H = cv.height||420;
+let cx = W/2, cy = H/2;
+
+function clr(c, a=1) {
+  if (a < 1) {
+    // parse hex
+    const r=parseInt(c.slice(1,3),16), g=parseInt(c.slice(3,5),16), b=parseInt(c.slice(5,7),16);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+  return c;
+}
+
+function arrow(x1,y1, x2,y2, color, lw=2, headLen=12) {
+  const dx=x2-x1, dy=y2-y1, angle=Math.atan2(dy,dx);
+  ctx.save();
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lw;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-headLen*Math.cos(angle-0.35), y2-headLen*Math.sin(angle-0.35));
+  ctx.lineTo(x2-headLen*Math.cos(angle+0.35), y2-headLen*Math.sin(angle+0.35));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawBdots(inward) {
+  const sym = inward ? '⊗' : '⊙';
+  const cols = 7, rows = 5;
+  const gx = W/cols, gy = H/rows;
+  ctx.save();
+  ctx.font = '16px serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
+    const alpha = 0.25 + 0.15*Math.sin(simT*2 + c*0.4 + r*0.6);
+    ctx.fillStyle = `rgba(100,149,237,${alpha})`;
+    ctx.fillText(sym, gx*(c+0.5), gy*(r+0.5));
+  }
+  ctx.restore();
+}
+
+function label(text, x, y, color='#94a3b8', size=12, align='center') {
+  ctx.save();
+  ctx.font = `${size}px 'Microsoft YaHei', sans-serif`;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+// ─── Mode 1: Straight wire ───────────────────────────────────────────────────
+function drawMode1() {
+  S.BdirIn = document.getElementById('tog-Bdir').checked;
+  S.showForce = document.getElementById('tog-force').checked;
+  S.showB = document.getElementById('tog-Bfield').checked;
+
+  // B field dots
+  if (S.showB) drawBdots(S.BdirIn);
+
+  // Wire half-length in px (L from 0.2..2 → 40..200 px)
+  const halfPx = S.L * 100;
+  const wy = cy; // wire center y — no animation for mode1 (force shown as arrow)
+  const I = S.I1;
+
+  // Draw wire with plasma color based on current magnitude
+  const IFrac = Math.min(1, Math.abs(I) / 10);
+  const [wr, wg, wb] = plasmaColor(IFrac);
+  ctx.save();
+  ctx.strokeStyle = `rgb(${wr},${wg},${wb})`; ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.shadowColor = `rgb(${wr},${wg},${wb})`; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.moveTo(cx-halfPx, wy); ctx.lineTo(cx+halfPx, wy); ctx.stroke();
+  ctx.restore();
+
+  // Current direction arrow
+  const iarrow = I >= 0 ? 1 : -1; // positive = rightward
+  arrow(cx - iarrow*30, wy, cx + iarrow*40, wy, '#fbbf24', 3, 14);
+  label('I = ' + Math.abs(I).toFixed(1)+'A  '+(I>=0?'→':'←'), cx, wy-20, '#fbbf24', 13);
+
+  // Force: F = BIL
+  // Current direction: rightward (+x) if I>0
+  // B direction: +z (out of page) if !BdirIn, -z if BdirIn
+  // F = I L × B
+  // If I>0 (+x), B out (+z): F = IL(x̂ × ẑ) = IL(-ŷ) → downward
+  // If I>0 (+x), B in (-z):  F = IL(x̂ × -ẑ) = IL(+ŷ) → upward
+  const F = Math.abs(S.B * I * S.L);
+  let Fdir; // +1 = up (canvas -y), -1 = down
+  if (I >= 0) Fdir = S.BdirIn ? -1 : 1;
+  else        Fdir = S.BdirIn ? 1 : -1;
+  // Fdir +1 means upward on screen (canvas y decreases upward)
+  const Fpx = Math.min(F * 35, 140);
+
+  if (S.showForce) {
+    const fColor = '#10b981';
+    const fSy = wy;
+    const fEy = wy - Fdir * Fpx;
+    arrow(cx, fSy, cx, fEy, fColor, 3, 16);
+    label('F = '+F.toFixed(2)+' N', cx+14, fEy + (Fdir<0?12:-12), fColor, 13);
+    label(Fdir>0 ? '↑ 向上' : '↓ 向下', cx+14, fEy + (Fdir<0?28:-28), fColor, 12);
+  }
+
+  // Labels
+  label('L = '+S.L.toFixed(1)+' m', cx-halfPx-5, wy, '#fb923c', 11, 'right');
+  label('B = '+S.B.toFixed(1)+' T  '+(S.BdirIn?'向里⊗':'向外⊙'), cx, H-20, '#93c5fd', 12);
+
+  // Update results
+  document.getElementById('res-label1').textContent = '安培力 F';
+  document.getElementById('res-val1').textContent = F.toFixed(3) + ' N';
+  document.getElementById('res-label2').textContent = '方向';
+  document.getElementById('res-val2').textContent = Fdir>0 ? '↑ 向上' : '↓ 向下';
+  document.getElementById('res-label3').textContent = '公式';
+  document.getElementById('res-val3').textContent = 'F = BIL';
+}
+
+// ─── Mode 2: Two parallel wires ──────────────────────────────────────────────
+function drawMode2() {
+  S.showForce = document.getElementById('tog-force').checked;
+  S.showB = document.getElementById('tog-Bfield').checked;
+
+  const I1 = S.I1, I2 = S.I2;
+  const d = S.d; // cm
+  const dPx = d * 5; // 1 cm = 5 px (max 25cm → 125px each side)
+  const x1 = cx - dPx/2;
+  const x2 = cx + dPx/2;
+  const wireTop = 60, wireBot = H - 60;
+  const wireLen = wireBot - wireTop;
+
+  // Force per unit length
+  const mu0 = 4*Math.PI*1e-7;
+  const fPerL = mu0 * Math.abs(I1) * Math.abs(I2) / (2*Math.PI*(d/100));
+  const attract = (I1 * I2) > 0;
+
+  // Animation offset
+  const maxOff = Math.min(fPerL * 2e5, 30);
+  if (attract) {
+    wire1Y = Math.min(wire1Y + (maxOff - wire1Y)*0.05, maxOff);
+  } else {
+    wire1Y = Math.max(wire1Y + (-maxOff - wire1Y)*0.05, -maxOff);
+  }
+  wire2Y = -wire1Y;
+  const x1a = x1 + wire1Y, x2a = x2 + wire2Y;
+
+  // Draw B field circles for each wire
+  if (S.showB) {
+    const drawCircles = (xw, current) => {
+      for (let r = 25; r <= 90; r += 25) {
+        const alpha = (0.12 + (1/r)*3) * (0.7 + 0.3*Math.sin(simT*2.5 + r*0.04));
+        ctx.save();
+        ctx.strokeStyle = `rgba(96,165,250,${Math.min(alpha,0.35)})`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3,4]);
+        ctx.beginPath();
+        ctx.arc(xw, cy, r, 0, 2*Math.PI);
+        ctx.stroke();
+        ctx.restore();
+        // direction arrows on circles
+        const ang = current >= 0 ? -Math.PI/2 : Math.PI/2;
+        const rx = xw + r*Math.cos(ang);
+        const ry = cy + r*Math.sin(ang);
+        const dang = current >= 0 ? 0.4 : -0.4;
+        ctx.save();
+        ctx.strokeStyle = `rgba(96,165,250,0.5)`;
+        ctx.lineWidth=1;
+        ctx.beginPath();
+        ctx.moveTo(rx,ry);
+        ctx.lineTo(rx+8*Math.cos(ang+Math.PI+dang), ry+8*Math.sin(ang+Math.PI+dang));
+        ctx.stroke();
+        ctx.restore();
+      }
+    };
+    drawCircles(x1a, I1);
+    drawCircles(x2a, I2);
+  }
+
+  // Draw wires
+  const drawWire = (xw, I, lbl) => {
+    const IFrac2 = Math.min(1, Math.abs(I) / 10);
+    const [wr2, wg2, wb2] = plasmaColor(IFrac2);
+    const wCol = `rgb(${wr2},${wg2},${wb2})`;
+    ctx.save();
+    ctx.strokeStyle = wCol;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = wCol; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.moveTo(xw, wireTop); ctx.lineTo(xw, wireBot); ctx.stroke();
+    ctx.restore();
+    // Current arrows along wire
+    const dir = I>=0?1:-1;
+    for (let y=wireTop+25; y<wireBot-20; y+=40) {
+      arrow(xw, y, xw, y+dir*22, I>=0?'#fbbf24':'#c4b5fd', 2, 8);
+    }
+    label(lbl, xw, wireTop-14, '#e2e8f0', 11);
+    label((I>=0?'↑':'↓')+'  '+(Math.abs(I)).toFixed(1)+' A', xw, wireBot+16, I>=0?'#fb923c':'#a78bfa', 11);
+  };
+  drawWire(x1a, I1, 'Wire 1');
+  drawWire(x2a, I2, 'Wire 2');
+
+  // Force arrows
+  if (S.showForce) {
+    const fScale = Math.min(fPerL * 3e6, 60);
+    const fc = attract ? '#10b981' : '#f87171';
+    const dir1 = attract ? 1 : -1; // +1 = toward wire2
+    const dir2 = attract ? -1 : 1;
+    arrow(x1a, cy, x1a + dir1*fScale, cy, fc, 3, 14);
+    arrow(x2a, cy, x2a + dir2*fScale, cy, fc, 3, 14);
+    const fLabel = attract ? '相互吸引' : '相互排斥';
+    label(fLabel, cx, cy + 40, fc, 13);
+  }
+
+  // separation label
+  ctx.save();
+  ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(x1a, wireTop+5); ctx.lineTo(x2a, wireTop+5); ctx.stroke();
+  ctx.restore();
+  label('d = '+d+' cm', cx, wireTop-2, '#94a3b8', 11);
+
+  // Results
+  document.getElementById('res-label1').textContent = 'f/L (N/m)';
+  document.getElementById('res-val1').textContent = fPerL.toExponential(3);
+  document.getElementById('res-label2').textContent = '相互作用';
+  const r2 = document.getElementById('res-val2');
+  r2.textContent = attract ? '吸引力 ←→' : '排斥力 →←';
+  r2.className = 'result-val ' + (attract ? '' : 'red');
+  document.getElementById('res-label3').textContent = 'μ₀ (H/m)';
+  document.getElementById('res-val3').textContent = '4π×10⁻⁷';
+}
+
+// ─── Mode 3: Rectangular coil ────────────────────────────────────────────────
+function drawMode3() {
+  S.showForce = document.getElementById('tog-force').checked;
+  S.showB = document.getElementById('tog-Bfield').checked;
+
+  const I = S.I1, B = S.B, N = S.N;
+  const A = S.A * 1e-4; // cm² → m²
+  const thRad = coilAngle * Math.PI / 180;
+  const tau = N * I * A * B * Math.sin(thRad);
+
+  // Background B field (horizontal, left to right)
+  if (S.showB) {
+    for (let y = 50; y < H; y += 50) {
+      const bAlpha = (0.1 + 0.08*Math.sin(simT*2 + y*0.03)).toFixed(3);
+      arrow(20, y, W-20, y, `rgba(96,165,250,${bAlpha})`, 1.5, 8);
+    }
+    label('B →', W-30, 30, 'rgba(96,165,250,0.6)', 12);
+  }
+
+  // Draw coil as a 3D-projected rectangle
+  // Coil dimensions in px
+  const cw = 110, ch = 140; // half-width and half-height
+
+  // The coil rotates around vertical axis (z-axis in 3D → horizontal axis on screen)
+  // theta = angle between coil plane and B field
+  // projected width = cw * cos(theta) (foreshortening)
+  const projW = cw * Math.cos(thRad);
+
+  const tlx = cx - Math.abs(projW), tly = cy - ch;
+  const trx = cx + Math.abs(projW), try_ = cy - ch;
+  const blx = cx - Math.abs(projW), bly = cy + ch;
+  const brx = cx + Math.abs(projW), bry = cy + ch;
+
+  const sideCol = '#f97316';
+  const tbCol = '#34d399';
+
+  // Fill interior
+  ctx.save();
+  ctx.fillStyle = 'rgba(16,185,129,0.08)';
+  ctx.beginPath();
+  ctx.moveTo(tlx, tly); ctx.lineTo(trx, try_);
+  ctx.lineTo(brx, bry); ctx.lineTo(blx, bly);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  // Top and bottom sides (parallel to B) — no Ampere force component along B
+  const drawSide = (x1,y1,x2,y2,col,lw=4) => {
+    ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lw;
+    ctx.shadowColor=col; ctx.shadowBlur=8;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.restore();
+  };
+  drawSide(tlx, tly, trx, try_, tbCol, 3);
+  drawSide(blx, bly, brx, bry, tbCol, 3);
+  drawSide(tlx, tly, blx, bly, sideCol, 5);
+  drawSide(trx, try_, brx, bry, sideCol, 5);
+
+  // Current direction on sides
+  const cdir = I >= 0 ? 1 : -1;
+  // Left side: upward if I>0, downward if I<0
+  arrow(tlx+(blx-tlx)*0.3, tly+(bly-tly)*0.3, tlx+(blx-tlx)*0.5+cdir*0, tly+(bly-tly)*0.5, '#fbbf24', 2, 10);
+  // Right side: opposite
+  arrow(trx+(brx-trx)*0.5, try_+(bry-try_)*0.5, trx+(brx-trx)*0.3-cdir*0, try_+(bry-try_)*0.3, '#fbbf24', 2, 10);
+
+  // Ampere forces on left and right sides
+  if (S.showForce) {
+    const Fside = I * (ch*2/100) * B; // IL × B on each side
+    const FpxMax = Math.min(Math.abs(Fside)*40, 70);
+    // Force on left side: F = I L × B
+    // If I upward (+y), B rightward (+x): F = I L(ŷ × x̂) = I L(-ẑ) → into screen, shown as outward/inward symbol
+    // In 2D projection: left side force is in -z (into screen) or +z
+    // For visualization: show vertical forces (simplified for side view)
+    // Actually for a horizontal B field and vertical current:
+    // Left side current direction (assuming I>0) is upward: F_left = IL(ŷ × x̂) = IL(-ẑ) (into page)
+    // Right side current downward: F_right = IL(-ŷ × x̂) = IL(+ẑ) (out of page)
+    // This creates torque. Show it as horizontal arrows perpendicular to B × coil normal
+    // For display, show the net force arrows as in/out indicators
+    const lx = (tlx+blx)/2, ly = cy;
+    const rx = (trx+brx)/2, ry = cy;
+
+    // torque direction indicator
+    const tauDir = tau > 0 ? '逆时针 ↺' : tau < 0 ? '顺时针 ↻' : '平衡';
+    label(tauDir, cx, cy+ch+30, '#10b981', 13);
+
+    // Draw force arrows on left/right sides
+    const fCol = '#10b981';
+    // Left side force direction based on theta
+    const outDir = Math.cos(thRad) >= 0 ? -1 : 1; // left side pushes left if theta<90
+    arrow(lx, ly, lx + outDir*FpxMax, ly, fCol, 3, 12);
+    arrow(rx, ry, rx - outDir*FpxMax, ry, fCol, 3, 12);
+    label('F', lx + outDir*(FpxMax+12), ly, fCol, 12);
+    label('F', rx - outDir*(FpxMax+12), ry, fCol, 12);
+  }
+
+  // Angle indicator
+  ctx.save();
+  ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+90,cy); ctx.stroke();
+  ctx.restore();
+  // arc for angle
+  ctx.save();
+  ctx.strokeStyle='rgba(255,200,0,0.5)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, 50, -thRad/2, thRad/2); ctx.stroke();
+  ctx.restore();
+  label('θ='+coilAngle.toFixed(0)+'°', cx+60, cy-10, '#fcd34d', 11);
+
+  // Labels
+  label('矩形线圈', cx, tly-18, '#34d399', 12);
+  label('B 场', 40, 20, '#93c5fd', 12);
+  label('N='+N+'匝  I='+I.toFixed(1)+'A  B='+B.toFixed(1)+'T  A='+S.A+'cm²', cx, H-18, '#94a3b8', 11);
+
+  // Results
+  document.getElementById('res-label1').textContent = '力矩 τ (N·m)';
+  document.getElementById('res-val1').textContent = tau.toFixed(4);
+  document.getElementById('res-label2').textContent = '最大力矩';
+  document.getElementById('res-val2').textContent = (N*I*A*B).toFixed(4)+' N·m';
+  document.getElementById('res-label3').textContent = '转向';
+  document.getElementById('res-val3').textContent = tau>0.001 ? '逆时针 ↺' : tau<-0.001 ? '顺时针 ↻' : '平衡';
+}
+
+// ─── Draw dispatcher ─────────────────────────────────────────────────────────
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  // Grid overlay
+  ctx.save();
+  ctx.strokeStyle='rgba(255,255,255,0.03)'; ctx.lineWidth=1;
+  for (let x=0;x<W;x+=40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y=0;y<H;y+=40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  ctx.restore();
+
+  if (S.mode===1) drawMode1();
+  else if (S.mode===2) drawMode2();
+  else drawMode3();
+}
+
+// ─── Mode 2 animation ─────────────────────────────────────────────────────────
+let m2animId = null;
+function startM2Anim() {
+  if (m2animId) return;
+  const step = () => { draw(); m2animId = requestAnimationFrame(step); };
+  m2animId = requestAnimationFrame(step);
+}
+function stopM2Anim() {
+  if (m2animId) { cancelAnimationFrame(m2animId); m2animId = null; }
+}
+
+// ─── Mode 3 auto-rotate ───────────────────────────────────────────────────────
+let m3animId = null;
+function startAutoRot() {
+  if (m3animId) return;
+  const step = () => {
+    coilAngle = (coilAngle + 0.8) % 360;
+    // sync slider
+    const sl = document.getElementById('sl-theta');
+    sl.value = coilAngle % 180;
+    document.getElementById('val-theta').textContent = (coilAngle % 180).toFixed(0);
+    draw();
+    m3animId = requestAnimationFrame(step);
+  };
+  m3animId = requestAnimationFrame(step);
+}
+function stopAutoRot() {
+  if (m3animId) { cancelAnimationFrame(m3animId); m3animId = null; }
+  S.autoRot = false;
+  const tog = document.getElementById('tog-autorot');
+  if (tog) tog.checked = false;
+}
+
+// Watch mode changes for animation
+const _origSetMode = setMode;
+// Augment setMode to manage animations
+window.setMode = function(m) {
+  stopM2Anim();
+  stopAutoRot();
+  S.mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i) => b.classList.toggle('active', i===m-1));
+  document.querySelectorAll('.mode-ctrl').forEach((c,i) => c.classList.toggle('visible', i===m-1));
+  wire1Y = 0; wire2Y = 0;
+  coilAngle = S.theta;
+  if (m===2) startM2Anim();
+  else draw();
+};
+
+// Also toggle-based sync
+document.getElementById('tog-force').addEventListener('change', () => { S.showForce = document.getElementById('tog-force').checked; draw(); });
+document.getElementById('tog-Bfield').addEventListener('change', () => { S.showB = document.getElementById('tog-Bfield').checked; draw(); });
+
+// ─── Init ────────────────────────────────────────────────────────────────────
+function resizeCanvas(){cv.width=cv.offsetWidth;cv.height=cv.offsetHeight;W=cv.width||600;H=cv.height||420;cx=W/2;cy=H/2;draw();}
+window.addEventListener('resize',resizeCanvas);
+
+let _rafId37 = null;
+function _rafStep37(ts) {
+  const dt = Math.min((ts - (_lastTs||ts))/1000, 0.05);
+  simT += dt; _lastTs = ts;
+  if (S.mode === 1 || (!m2animId && !m3animId)) draw();
+  _rafId37 = requestAnimationFrame(_rafStep37);
+}
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => { resizeCanvas(); _rafId37 = requestAnimationFrame(_rafStep37); }, 80);
+});
+
+/* ===== 改进二：数据工具 ===== */
+(function(){
+  const DT_KEY='phy26_dt_37';
+  let dtRows=JSON.parse(localStorage.getItem(DT_KEY)||'[]');
+  let dtSetA=null,dtSetB=null;
+  function getResF(){return document.getElementById('res-val1').textContent||'—';}
+
+  function dt_renderLog(){
+    const tb=document.getElementById('dtBody');
+    tb.innerHTML='';
+    dtRows.forEach(row=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${row.mode}</td><td>${row.ib}</td><td>${row.F}</td>`;
+      tb.appendChild(tr);
+    });
+    if(tb.parentElement)tb.parentElement.scrollTop=tb.parentElement.scrollHeight;
+  }
+  dt_renderLog();
+
+  window.dt_record=function(){
+    dtRows.push({mode:'M'+S.mode,ib:S.B.toFixed(1),F:getResF()});
+    localStorage.setItem(DT_KEY,JSON.stringify(dtRows));
+    dt_renderLog();
+  };
+  window.dt_clear=function(){dtRows=[];localStorage.setItem(DT_KEY,JSON.stringify(dtRows));dt_renderLog();};
+  window.dt_csv=function(){
+    if(!dtRows.length){alert('暂无数据');return;}
+    const hdr='模式,B,F/τ';
+    const body=dtRows.map(r=>`${r.mode},${r.ib},${r.F}`).join('\n');
+    const blob=new Blob([hdr+'\n'+body],{type:'text/csv'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='em_lab_3-7_data.csv';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+
+  window.dt_sweep=function(){
+    const varName=document.getElementById('dtSweepVar').value;
+    const c=document.getElementById('dtSweepCanvas');
+    const cx2=c.getContext('2d');
+    const W2=c.width,H2=c.height;
+    const PAX=22,PAY=8,PBX=W2-6,PBY=H2-14;
+    const gw=PBX-PAX,gh=PBY-PAY;
+    cx2.clearRect(0,0,W2,H2);
+    cx2.fillStyle='rgba(0,0,0,0.3)';cx2.fillRect(0,0,W2,H2);
+    cx2.strokeStyle='rgba(255,255,255,0.12)';cx2.lineWidth=1;
+    cx2.beginPath();cx2.moveTo(PAX,PAY);cx2.lineTo(PAX,PBY);cx2.lineTo(PBX,PBY);cx2.stroke();
+
+    const savedS={...S};
+    const pts=[];let maxF=0;
+    let curFrac=0;
+    if(varName==='I1'){
+      for(let v=1;v<=10;v+=0.5){
+        S.I1=v;S.I2=v;draw();
+        const fv=Math.abs(parseFloat(getResF())||0);
+        pts.push({x:(v-1)/9,y:fv});if(fv>maxF)maxF=fv;
+      }
+      curFrac=(S.I1-1)/9;
+    } else {
+      for(let v=0.5;v<=5;v+=0.25){
+        S.B=v;draw();
+        const fv=Math.abs(parseFloat(getResF())||0);
+        pts.push({x:(v-0.5)/4.5,y:fv});if(fv>maxF)maxF=fv;
+      }
+      curFrac=(S.B-0.5)/4.5;
+    }
+    Object.assign(S,savedS);draw();
+
+    cx2.beginPath();
+    pts.forEach((p,i)=>{const px=PAX+p.x*gw,py=PAY+(1-(maxF>0?p.y/maxF:0))*gh;i===0?cx2.moveTo(px,py):cx2.lineTo(px,py);});
+    const[sr,sg,sb]=plasmaColor(0.65);
+    cx2.strokeStyle=`rgb(${sr},${sg},${sb})`;cx2.lineWidth=1.5;cx2.stroke();
+    const curY=pts[Math.round(curFrac*(pts.length-1))]?.y||0;
+    cx2.beginPath();cx2.arc(PAX+curFrac*gw,PAY+(1-(maxF>0?curY/maxF:0))*gh,3.5,0,Math.PI*2);
+    cx2.fillStyle='#f59e0b';cx2.fill();
+    cx2.font='9px sans-serif';cx2.fillStyle='rgba(255,255,255,0.45)';cx2.textAlign='center';
+    cx2.fillText((varName==='I1'?'I':'B')+' → F',W2/2,H2-2);
+  };
+
+  window.dt_saveA=function(){
+    dtSetA={...S};
+    document.getElementById('dtBtnA').classList.add('active');
+    document.getElementById('dtBtnB').classList.remove('active');
+    document.getElementById('dtBtnCmp').classList.remove('active');
+    document.getElementById('dtCmpInfo').textContent=`A: M${S.mode} B=${S.B.toFixed(1)} I=${S.I1}`;
+  };
+  window.dt_saveB=function(){
+    dtSetB={...S};
+    document.getElementById('dtBtnB').classList.add('active');
+    document.getElementById('dtBtnCmp').classList.remove('active');
+    document.getElementById('dtCmpInfo').textContent=
+      (dtSetA?`A:M${dtSetA.mode} B=${dtSetA.B.toFixed(1)} | `:'')+`B:M${S.mode} B=${S.B.toFixed(1)}`;
+  };
+  window.dt_compare=function(){
+    if(!dtSetA||!dtSetB){alert('请先存储 A 和 B 参数组');return;}
+    const c=document.getElementById('dtSweepCanvas');
+    const cx2=c.getContext('2d');
+    const W2=c.width,H2=c.height;
+    const PAX=22,PAY=8,PBX=W2-6,PBY=H2-14;
+    const gw=PBX-PAX,gh=PBY-PAY;
+    cx2.clearRect(0,0,W2,H2);
+    cx2.fillStyle='rgba(0,0,0,0.3)';cx2.fillRect(0,0,W2,H2);
+    cx2.strokeStyle='rgba(255,255,255,0.12)';cx2.lineWidth=1;
+    cx2.beginPath();cx2.moveTo(PAX,PAY);cx2.lineTo(PAX,PBY);cx2.lineTo(PBX,PBY);cx2.stroke();
+    const savedS={...S};
+    [[dtSetA,'rgba(96,165,250,0.85)','A'],[dtSetB,'rgba(251,146,60,0.85)','B']].forEach(([set,col,lbl])=>{
+      Object.assign(S,set);
+      const pts=[];let maxF=0;
+      for(let v=0.5;v<=5;v+=0.25){S.B=v;draw();const fv=Math.abs(parseFloat(getResF())||0);pts.push({x:(v-0.5)/4.5,y:fv});if(fv>maxF)maxF=fv;}
+      cx2.beginPath();
+      pts.forEach((p,i)=>{const px=PAX+p.x*gw,py=PAY+(1-(maxF>0?p.y/maxF:0))*gh;i===0?cx2.moveTo(px,py):cx2.lineTo(px,py);});
+      cx2.strokeStyle=col;cx2.lineWidth=1.5;cx2.stroke();
+      cx2.font='9px sans-serif';cx2.fillStyle=col;cx2.textAlign='left';
+      cx2.fillText(lbl,PAX+2+(lbl==='B'?10:0),PAY+10);
+    });
+    Object.assign(S,savedS);draw();
+    cx2.font='9px sans-serif';cx2.fillStyle='rgba(255,255,255,0.45)';cx2.textAlign='center';
+    cx2.fillText('B → F 对比',W2/2,H2-2);
+    document.getElementById('dtBtnCmp').classList.add('active');
+  };
+
+  // Tooltip on sim canvas
+  const simC=document.getElementById('sim');
+  const tt=document.createElement('div');
+  tt.style.cssText='position:fixed;pointer-events:none;display:none;background:rgba(10,10,30,0.93);border:1px solid rgba(52,211,153,0.35);border-radius:8px;padding:6px 10px;font-size:11px;color:#d1fae5;line-height:1.7;z-index:999';
+  document.body.appendChild(tt);
+  simC.addEventListener('mousemove',e=>{
+    const r=simC.getBoundingClientRect();
+    tt.style.display='block';
+    tt.style.left=(e.clientX+14)+'px';
+    tt.style.top=(e.clientY-10)+'px';
+    tt.innerHTML=`<b style="color:#34d399">安培力</b><br>F=${getResF()}<br>B=${S.B.toFixed(1)} T<br>I=${S.I1} A`;
+  });
+  simC.addEventListener('mouseleave',()=>{tt.style.display='none';});
+})();
+
+(function(){
+  function flashVars(){
+    [].forEach.call(arguments,function(id){
+      var el=document.getElementById(id);if(!el)return;
+      el.classList.remove('hi');void el.offsetWidth;el.classList.add('hi');
+      setTimeout(function(){el.classList.remove('hi');},650);
+    });
+  }
+  var _orig=window.updateSlider;
+  window.updateSlider=function(){
+    _orig.apply(this,arguments);
+    flashVars('fpv_F37','fpv_I37','fpv_B37','fpv_B37b');
+  };
+})();
+</script>
+<!-- ── 实验报告生成器 ── -->
+<style>
+.report-fab { }
+.report-fab-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #10b981, #34d399);
+  border: none; border-radius: 12px; padding: 10px 14px; width: 100%;
+  color: #fff; font-size: 13px; font-weight: 700;
+  font-family: "Microsoft YaHei", sans-serif;
+  cursor: pointer; letter-spacing: 0.5px;
+  box-shadow: 0 4px 20px rgba(52,211,153,0.4); transition: box-shadow 0.2s;
+}
+.report-fab-btn:hover { box-shadow: 0 8px 28px rgba(52,211,153,0.55); }
+.report-fab-btn .rfb-icon { font-size: 17px; }
+.report-overlay { position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:20px; }
+.report-overlay.open { display:flex; }
+.report-modal { background:#0e0c24; border:1px solid rgba(255,255,255,0.1); border-radius:20px; width:min(780px,100%); max-height:92vh; overflow-y:auto; box-shadow:0 24px 80px rgba(0,0,0,0.7); animation:slideUp 0.3s cubic-bezier(0.4,0,0.2,1) both; display:flex; flex-direction:column; }
+@keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.rm-header { padding:20px 28px 0; border-bottom:1px solid rgba(255,255,255,0.07); flex-shrink:0; }
+.rm-header-top { display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; }
+.rm-title { font-size:17px; font-weight:700; color:#fff; font-family:"Microsoft YaHei",sans-serif; }
+.rm-title span { color:#34d399; }
+.rm-close { font-size:22px; color:rgba(255,255,255,0.4); cursor:pointer; line-height:1; transition:color 0.2s; }
+.rm-close:hover { color:#fff; }
+.wz-steps { display:flex; align-items:flex-start; padding-bottom:18px; }
+.wz-step { display:flex; flex-direction:column; align-items:center; flex:1; position:relative; }
+.wz-step::before { content:''; position:absolute; top:13px; left:50%; width:100%; height:2px; background:rgba(255,255,255,0.1); z-index:0; }
+.wz-step:last-child::before { display:none; }
+.wz-step-num { width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:rgba(255,255,255,0.35); background:#0e0c24; z-index:1; position:relative; transition:all 0.3s; }
+.wz-step.active .wz-step-num { border-color:#34d399; color:#34d399; background:rgba(52,211,153,0.1); }
+.wz-step.done .wz-step-num { border-color:#34d399; color:#0e0c24; background:#34d399; font-size:0; }
+.wz-step.done .wz-step-num::after { content:'✓'; font-size:11px; }
+.wz-step-label { font-size:10px; color:rgba(255,255,255,0.3); margin-top:5px; font-family:"Microsoft YaHei",sans-serif; transition:color 0.3s; text-align:center; }
+.wz-step.active .wz-step-label { color:#34d399; }
+.wz-step.done .wz-step-label { color:rgba(52,211,153,0.6); }
+.wz-body { padding:24px 28px; display:flex; flex-direction:column; gap:16px; flex:1; overflow-y:auto; }
+.wz-panel { display:none; flex-direction:column; gap:16px; }
+.wz-panel.active { display:flex; }
+.rm-field { display:flex; flex-direction:column; gap:6px; }
+.rm-label { font-size:12px; color:rgba(255,255,255,0.45); font-family:"Microsoft YaHei",sans-serif; letter-spacing:0.5px; display:flex; align-items:center; gap:8px; }
+.rm-label .req { color:#f87171; }
+.ai-btn { padding:2px 8px; border-radius:6px; border:1px solid rgba(52,211,153,0.4); background:rgba(52,211,153,0.07); color:rgba(52,211,153,0.8); font-size:10px; cursor:pointer; font-family:"Microsoft YaHei",sans-serif; transition:all 0.2s; margin-left:auto; }
+.ai-btn:hover { background:rgba(52,211,153,0.15); color:#34d399; }
+.rm-input, .rm-textarea { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px 14px; color:#fff; font-size:14px; font-family:"Microsoft YaHei",sans-serif; outline:none; transition:border-color 0.2s; width:100%; box-sizing:border-box; }
+.rm-input:focus, .rm-textarea:focus { border-color:rgba(52,211,153,0.5); }
+.rm-textarea { resize:vertical; min-height:90px; line-height:1.8; }
+.rm-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.rm-section-title { font-size:12px; font-weight:700; color:rgba(52,211,153,0.8); letter-spacing:1px; text-transform:uppercase; border-bottom:1px solid rgba(52,211,153,0.15); padding-bottom:8px; font-family:"Microsoft YaHei",sans-serif; }
+.sym-bar { display:flex; flex-wrap:wrap; gap:3px; padding:5px 7px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:7px; }
+.sym-btn { padding:2px 6px; border-radius:4px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.7); font-size:12px; cursor:pointer; line-height:1.5; transition:all 0.15s; font-family:"Times New Roman","Microsoft YaHei",serif; }
+.sym-btn:hover { background:rgba(52,211,153,0.15); border-color:rgba(52,211,153,0.4); color:#34d399; }
+.wz-preview { background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:20px 24px; font-family:"Microsoft YaHei","Times New Roman",serif; font-size:13px; color:rgba(255,255,255,0.85); line-height:2; white-space:pre-wrap; max-height:300px; overflow-y:auto; }
+.wz-export-row { display:flex; gap:10px; flex-wrap:wrap; }
+.rm-footer { padding:14px 28px 20px; display:flex; gap:12px; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.07); flex-shrink:0; }
+.rm-footer-left, .rm-footer-right { display:flex; gap:10px; }
+.rm-btn { padding:9px 20px; border-radius:11px; border:none; cursor:pointer; font-size:13px; font-weight:700; font-family:"Microsoft YaHei",sans-serif; transition:opacity 0.2s,transform 0.15s; white-space:nowrap; }
+.rm-btn:hover { opacity:0.88; transform:translateY(-1px); }
+.rm-btn-cancel { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.6); }
+.rm-btn-prev   { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.7); }
+.rm-btn-next   { background:linear-gradient(135deg,#10b981,#34d399); color:#fff; }
+.rm-btn-copy   { background:linear-gradient(135deg,#6366f1,#818cf8); color:#fff; }
+.rm-btn-pdf    { background:linear-gradient(135deg,#ef4444,#f87171); color:#fff; }
+.rm-btn-png    { background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#111; }
+@media print { body > *:not(#printReport){display:none!important} #printReport{display:block!important} }
+#printReport { display:none; font-family:"Microsoft YaHei","Times New Roman",serif; font-size:14px; line-height:2; color:#000; white-space:pre-wrap; padding:40px; }
+</style>
+<style>
+/* ── Inquiry Panel ── */
+.inquiry-panel{background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:12px;margin-bottom:10px;}
+.inquiry-header{display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+.inquiry-header-icon{font-size:14px;}
+.inquiry-header-text{font-size:11px;font-weight:700;color:#34d399;letter-spacing:1px;text-transform:uppercase;}
+.inquiry-badge{margin-left:auto;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.4);border-radius:20px;font-size:10px;color:#6ee7b7;padding:1px 7px;}
+.inquiry-hook{font-size:12px;color:rgba(255,255,255,0.65);line-height:1.6;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.inquiry-tasks{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.inquiry-task{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:rgba(255,255,255,0.55);line-height:1.5;cursor:pointer;transition:color .2s;}
+.inquiry-task:hover{color:rgba(255,255,255,0.8);}
+.inquiry-task.done{color:#34d399;text-decoration:line-through;}
+.inquiry-task input[type=checkbox]{accent-color:#10b981;flex-shrink:0;margin-top:2px;cursor:pointer;}
+.inquiry-verify{border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;}
+.inquiry-verify summary{font-size:11px;color:#34d399;cursor:pointer;user-select:none;letter-spacing:0.5px;}
+.inquiry-verify summary:hover{color:#6ee7b7;}
+.inquiry-q{font-size:12px;color:rgba(255,255,255,0.7);line-height:1.55;margin:8px 0;}
+.inquiry-opts{display:flex;flex-direction:column;gap:5px;margin-bottom:8px;}
+.inquiry-opt{font-size:12px;padding:5px 9px;border-radius:7px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);cursor:pointer;transition:all .18s;color:rgba(255,255,255,0.65);}
+.inquiry-opt:hover{border-color:rgba(52,211,153,0.4);color:#fff;}
+.inquiry-opt.correct{background:rgba(16,185,129,0.18);border-color:#10b981;color:#34d399;}
+.inquiry-opt.wrong{background:rgba(239,68,68,0.12);border-color:#ef4444;color:#f87171;}
+.inquiry-answer{display:none;font-size:11.5px;color:rgba(255,255,255,0.5);line-height:1.6;background:rgba(255,255,255,0.04);border-radius:8px;padding:8px 10px;margin-top:6px;}
+.inquiry-answer.show{display:block;}
+</style>
+
+
+
+<div class="report-overlay" id="reportOverlay" onclick="overlayClick(event)">
+  <div class="report-modal">
+    <div class="rm-header">
+      <div class="rm-header-top">
+        <div class="rm-title">实验报告 · <span>磁场对载流导线</span></div>
+        <div class="rm-close" onclick="closeReport()">×</div>
+      </div>
+      <div class="wz-steps" id="wzSteps">
+        <div class="wz-step" data-s="1"><div class="wz-step-num"><span>1</span></div><div class="wz-step-label">基本信息</div></div>
+        <div class="wz-step" data-s="2"><div class="wz-step-num"><span>2</span></div><div class="wz-step-label">实验目的</div></div>
+        <div class="wz-step" data-s="3"><div class="wz-step-num"><span>3</span></div><div class="wz-step-label">步骤与数据</div></div>
+        <div class="wz-step" data-s="4"><div class="wz-step-num"><span>4</span></div><div class="wz-step-label">分析与结论</div></div>
+        <div class="wz-step" data-s="5"><div class="wz-step-num"><span>5</span></div><div class="wz-step-label">预览导出</div></div>
+      </div>
+    </div>
+    <div class="wz-body">
+      <div class="wz-panel" data-step="1">
+        <div class="rm-section-title">基本信息</div>
+        <div class="rm-row">
+          <div class="rm-field"><div class="rm-label">姓名 <span class="req">*</span></div><input class="rm-input" id="rName" placeholder="请输入姓名"></div>
+          <div class="rm-field"><div class="rm-label">学号 <span class="req">*</span></div><input class="rm-input" id="rStuId" placeholder="请输入学号"></div>
+        </div>
+        <div class="rm-row">
+          <div class="rm-field"><div class="rm-label">实验日期</div><input class="rm-input" id="rDate" type="date"></div>
+          <div class="rm-field"><div class="rm-label">实验伙伴</div><input class="rm-input" id="rPartner" placeholder="可选"></div>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="2">
+        <div class="rm-field">
+          <div class="rm-label">实验目的 <button class="ai-btn" onclick="suggestFill('rPurpose')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rPurpose"></div>
+          <textarea class="rm-textarea" id="rPurpose" placeholder="描述本次实验的目的和预期目标……" style="min-height:200px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="3">
+        <div class="rm-field">
+          <div class="rm-label">实验步骤与观察 <button class="ai-btn" onclick="suggestFill('rProcess')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rProcess"></div>
+          <textarea class="rm-textarea" id="rProcess" placeholder="描述操作步骤和实验观察……" style="min-height:120px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">实验数据记录 <button class="ai-btn" onclick="suggestFill('rData')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rData"></div>
+          <textarea class="rm-textarea" id="rData" placeholder="记录关键数据、参数和仿真结果……" style="min-height:120px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="4">
+        <div class="rm-field">
+          <div class="rm-label">结果分析 <button class="ai-btn" onclick="suggestFill('rAnalysis')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rAnalysis"></div>
+          <textarea class="rm-textarea" id="rAnalysis" placeholder="对实验现象和数据进行分析……" style="min-height:100px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">误差分析与思考 <button class="ai-btn" onclick="suggestFill('rError')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rError"></div>
+          <textarea class="rm-textarea" id="rError" placeholder="分析误差来源……" style="min-height:90px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">实验结论 <button class="ai-btn" onclick="suggestFill('rConclusion')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rConclusion"></div>
+          <textarea class="rm-textarea" id="rConclusion" placeholder="总结本次实验的结论……" style="min-height:90px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="5">
+        <div class="rm-section-title">报告预览</div>
+        <div class="wz-preview" id="wzPreview"></div>
+        <div class="wz-export-row">
+          <button class="rm-btn rm-btn-copy" onclick="exportTxt(this)">复制TXT</button>
+          <button class="rm-btn rm-btn-pdf" onclick="exportPdf()">打印PDF</button>
+          <button class="rm-btn rm-btn-png" onclick="exportPng()">保存PNG</button>
+        </div>
+      </div>
+    </div>
+    <div class="rm-footer">
+      <div class="rm-footer-left"><button class="rm-btn rm-btn-cancel" onclick="closeReport()">关闭</button></div>
+      <div class="rm-footer-right">
+        <button class="rm-btn rm-btn-prev" id="wzPrev" onclick="wzPrev()">← 上一步</button>
+        <button class="rm-btn rm-btn-next" id="wzNext" onclick="wzNext()">下一步 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="printReport"></div>
+
+<script>
+(function(){
+  var EXP_NAME = '磁场对载流导线';
+  var EXP_SEC  = '§3-7';
+  var STORE_KEY = 'phy26_report_3-7';
+
+  var _d = {
+    rPurpose:    '研究载流导线在磁场中受到的安培力，验证安培力公式F=IL×B，理解安培力的方向（左手定则），分析安培力在电动机等装置中的应用。',
+    rProcess:    '设置匀强磁场B，将载流导线（电流I，长度L）置于磁场中，测量安培力F；改变I、L、B和导线与磁场的夹角θ，验证F=BILsinθ；观察安培力的方向随电流方向和磁场方向的变化；分析矩形线圈在匀强磁场中受到的力矩。',
+    rData:       '导线（L=0.1m，I=1A），B=0.1T，θ=90°：F=BIL=0.01N；θ=30°：F=BILsin30°=0.005N；I增大2倍：F=0.02N（F∝I）；B增大2倍：F=0.02N（F∝B）；矩形线圈（面积A=0.01m²，N=100匝，I=0.1A，B=0.1T）：最大力矩M=NIAB=0.01N·m。',
+    rAnalysis:   '安培力F=IL×B，大小F=BILsinθ，方向由左手定则（或F=IL×B的叉积方向）确定。安培力是洛伦兹力对导线中所有运动电荷的宏观合力。矩形线圈在匀强磁场中受到力矩M=NIAB·sinα（α为线圈平面法线与B的夹角），这是电动机工作的基本原理。',
+    rError:      '仿真中使用无限长均匀磁场，实际磁场有边界效应；导线的质量和刚度会影响实际偏转量；电流的测量误差和磁场的不均匀性是主要误差来源。',
+    rConclusion: '验证了安培力公式F=BILsinθ；安培力与电流、磁场强度和导线长度成正比，与导线和磁场夹角的正弦成正比；方向由左手定则确定；矩形线圈在匀强磁场中受到力矩，是电动机工作的物理基础。',
+  };
+
+  window.suggestFill = function(id) {
+    var el = document.getElementById(id);
+    if (el && _d[id] && !el.value.trim()) { el.value = _d[id]; saveDraft(); }
+    else if (el && _d[id]) {
+      if (confirm('覆盖当前内容？')) { el.value = _d[id]; saveDraft(); }
+    }
+  };
+
+  var _reportText = '';
+  var curStep = 1;
+  var TOTAL = 5;
+  var _symsBuilt = false;
+
+  var SYMS = [
+    ['α','α'],['β','β'],['γ','γ'],['θ','θ'],['φ','φ'],['Φ','Φ'],['λ','λ'],['ω','ω'],['Ω','Ω'],
+    ['ε','ε'],['ε₀','ε₀'],['μ₀','μ₀'],['σ','σ'],['ρ','ρ'],['∂','∂'],['∇','∇'],['∆','∆'],
+    ['∫','∫'],['∮','∮'],['∯','∯'],['→','→'],['×','×'],['·','·'],['√','√'],['∞','∞'],['±','±'],
+    ['²','²'],['³','³'],['₁','₁'],['₂','₂'],['₃','₃']
+  ];
+
+  function buildSymBars() {
+    if (_symsBuilt) return; _symsBuilt = true;
+    document.querySelectorAll('.sym-bar').forEach(function(bar) {
+      var taId = bar.getAttribute('data-for');
+      SYMS.forEach(function(s) {
+        var btn = document.createElement('button');
+        btn.className = 'sym-btn'; btn.type = 'button'; btn.textContent = s[0]; btn.title = s[1];
+        btn.addEventListener('click', function(){ insertSym(taId, s[1]); });
+        bar.appendChild(btn);
+      });
+    });
+  }
+
+  function insertSym(taId, sym) {
+    var ta = document.getElementById(taId); if (!ta) return;
+    var s = ta.selectionStart, e = ta.selectionEnd;
+    ta.value = ta.value.slice(0,s) + sym + ta.value.slice(e);
+    ta.selectionStart = ta.selectionEnd = s + sym.length;
+    ta.focus(); saveDraft();
+  }
+
+  function showStep(n) {
+    curStep = n;
+    document.querySelectorAll('.wz-panel').forEach(function(p){
+      p.classList.toggle('active', parseInt(p.getAttribute('data-step')) === n);
+    });
+    document.querySelectorAll('.wz-step').forEach(function(s){
+      var sn = parseInt(s.getAttribute('data-s'));
+      s.classList.toggle('active', sn === n);
+      s.classList.toggle('done', sn < n);
+    });
+    var prev = document.getElementById('wzPrev');
+    var next = document.getElementById('wzNext');
+    prev.style.visibility = (n === 1) ? 'hidden' : 'visible';
+    if (n === TOTAL) { next.style.display = 'none'; }
+    else { next.style.display = ''; next.textContent = (n === 4) ? '生成预览 →' : '下一步 →'; }
+  }
+
+  window.wzPrev = function() { if (curStep > 1) showStep(curStep - 1); };
+
+  window.wzNext = function() {
+    if (curStep === 1 && (!document.getElementById('rName').value.trim() || !document.getElementById('rStuId').value.trim())) {
+      alert('请填写姓名和学号'); return;
+    }
+    saveDraft();
+    if (curStep === 4) buildPreview();
+    if (curStep < TOTAL) showStep(curStep + 1);
+  };
+
+  function buildPreview() {
+    var g = function(id){ return (document.getElementById(id).value.trim() || '（未填写）'); };
+    var name = document.getElementById('rName').value.trim();
+    var stuId = document.getElementById('rStuId').value.trim();
+    var date = document.getElementById('rDate').value || '—';
+    var partner = document.getElementById('rPartner').value.trim() || '—';
+    var div = '─'.repeat(40);
+    _reportText = [
+      '普通物理（卓越班）下册 · 电磁学',
+      '实验报告：' + EXP_NAME + '（' + EXP_SEC + '）',
+      div,
+      '姓　　名：' + name + '　　　学　　号：' + stuId,
+      '实验日期：' + date + '　　　实验伙伴：' + partner,
+      div, '',
+      '一、实验目的', g('rPurpose'), '',
+      '二、实验步骤与观察', g('rProcess'), '',
+      '三、实验数据记录', g('rData'), '',
+      '四、结果分析', g('rAnalysis'), '',
+      '五、误差分析与思考', g('rError'), '',
+      '六、实验结论', g('rConclusion'), '',
+      div,
+      '生成时间：' + new Date().toLocaleString('zh-CN'),
+      '本报告由 NUSEP26 普通物理（卓越班）实验仿真平台生成',
+    ].join('\n');
+    document.getElementById('wzPreview').textContent = _reportText;
+  }
+
+  window.exportTxt = function(btn) {
+    navigator.clipboard.writeText(_reportText).then(function(){
+      var orig = btn.textContent; btn.textContent = '✓ 已复制';
+      setTimeout(function(){ btn.textContent = orig; }, 2000);
+    }).catch(function(){
+      var ta = document.createElement('textarea');
+      ta.value = _reportText; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    });
+  };
+
+  window.exportPdf = function() {
+    document.getElementById('printReport').textContent = _reportText;
+    window.print();
+  };
+
+  window.exportPng = function() {
+    var lines = _reportText.split('\n');
+    var W = 820, pad = 40, lh = 30, fs = 14;
+    var H = pad * 2 + lines.length * lh + 20;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#111111'; ctx.font = fs + 'px "Microsoft YaHei",serif';
+    lines.forEach(function(line, i){ ctx.fillText(line, pad, pad + (i + 1) * lh); });
+    var a = document.createElement('a');
+    a.download = EXP_NAME + '_实验报告.png';
+    a.href = cv.toDataURL('image/png'); a.click();
+  };
+
+  function loadSaved() {
+    var d = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+      .forEach(function(id){
+        var key = id.replace(/^r/,''); key = key.charAt(0).toLowerCase() + key.slice(1);
+        if (d[key]) document.getElementById(id).value = d[key];
+      });
+  }
+
+  function saveDraft() {
+    var d = {};
+    ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+      .forEach(function(id){
+        var key = id.replace(/^r/,''); key = key.charAt(0).toLowerCase() + key.slice(1);
+        d[key] = document.getElementById(id).value;
+      });
+    localStorage.setItem(STORE_KEY, JSON.stringify(d));
+  }
+
+  window.openReport = function() {
+    document.getElementById('reportOverlay').classList.add('open');
+    var dateEl = document.getElementById('rDate');
+    if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0,10);
+    loadSaved();
+    showStep(1);
+    buildSymBars();
+  };
+
+  window.closeReport = function() {
+    saveDraft();
+    document.getElementById('reportOverlay').classList.remove('open');
+  };
+
+  window.overlayClick = function(e) {
+    if (e.target === document.getElementById('reportOverlay')) closeReport();
+  };
+
+  ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+    .forEach(function(id){ document.getElementById(id).addEventListener('input', saveDraft); });
+})();
+</script>
+
+
+
+
+<script>
+
+// ── Inquiry panel runtime ──
+function inqSave(key){
+  var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');
+  localStorage.setItem('inq_t_'+key,JSON.stringify(Array.from(cbs).map(function(c){return c.checked;})));
+  inqBadge(key);
+  cbs.forEach(function(cb){var l=cb.closest('.inquiry-task');if(l)l.classList.toggle('done',cb.checked);});
+}
+function inqBadge(key){
+  var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');
+  var done=Array.from(cbs).filter(function(c){return c.checked;}).length;
+  var b=document.getElementById('inq-badge-'+key);if(b)b.textContent=done+'/'+cbs.length;
+}
+function inqAnswer(key,idx,correct){
+  var opts=document.querySelectorAll('#inq-opts-'+key+' .inquiry-opt');
+  opts.forEach(function(el,i){
+    el.classList.remove('correct','wrong');
+    if(i===correct)el.classList.add('correct');
+    else if(i===idx)el.classList.add('wrong');
+    el.onclick=null;
+  });
+  var a=document.getElementById('inq-ans-'+key);if(a)a.classList.add('show');
+  localStorage.setItem('inq_a_'+key,idx);
+}
+function inqLoad(key,correct){
+  var saved=localStorage.getItem('inq_t_'+key);
+  if(saved){try{var st=JSON.parse(saved);var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');cbs.forEach(function(cb,i){if(st[i]){cb.checked=true;var l=cb.closest('.inquiry-task');if(l)l.classList.add('done');}});}catch(e){}}
+  inqBadge(key);
+  var sa=localStorage.getItem('inq_a_'+key);
+  if(sa!==null)inqAnswer(key,parseInt(sa),correct);
+}
+
+document.addEventListener('DOMContentLoaded',function(){inqLoad('em_lab_3-7',2);});
+</script>
+</body>
+</html>

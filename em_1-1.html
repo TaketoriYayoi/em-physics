@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1-1 电荷 库仑定律 — 电磁学</title>
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* 普通英文用 Times New Roman */
+    body {
+      font-family: "Times New Roman", "Microsoft YaHei", "PingFang SC", serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh; color: #fff;
+    }
+    /* 中文回退到雅黑 */
+    :lang(zh), .zh { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+
+    canvas#particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+    /* 顶栏 */
+    .topbar {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; gap: 14px;
+      padding: 18px 36px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      background: rgba(15,12,41,0.7); backdrop-filter: blur(12px);
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+    .back-btn { color: rgba(255,255,255,0.5); font-size: 14px; cursor: pointer; text-decoration: none; transition: color .2s; }
+    .back-btn:hover { color: #818cf8; }
+    .topbar-title-wrap { display: flex; flex-direction: column; gap: 2px; }
+    .topbar-title { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+    .topbar-course { font-size: 11px; color: rgba(255,255,255,0.38); letter-spacing: 1px; }
+    .topbar-sub { margin-left: auto; font-size: 12px; color: rgba(255,255,255,0.3); }
+
+    /* 主体 */
+    .page { position: relative; z-index: 10; max-width: 860px; margin: 0 auto; padding: 36px 24px 80px; }
+
+    /* 小节 tab */
+    .tabs { display: flex; gap: 10px; margin-bottom: 32px; font-family: "Microsoft YaHei", sans-serif; }
+    .tab {
+      padding: 9px 22px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.5);
+      transition: all .2s;
+    }
+    .tab.active {
+      background: linear-gradient(135deg,#6366f1,#818cf8);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.4);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* 知识卡片 */
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 16px; padding: 28px 32px; margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 16px; font-weight: 700; color: #818cf8;
+      margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+    .card-title::before {
+      content: ""; display: inline-block;
+      width: 4px; height: 18px; border-radius: 2px;
+      background: linear-gradient(#6366f1,#818cf8);
+    }
+    .card p { font-size: 15px; color: rgba(255,255,255,0.8); line-height: 2; }
+    .card p + p { margin-top: 10px; }
+    .hl  { color: #fbbf24; font-weight: 600; }
+    .hl-blue  { color: #38bdf8; font-weight: 600; }
+    .hl-green { color: #34d399; font-weight: 600; }
+    .hl-red   { color: #f87171; font-weight: 600; }
+
+    /* KaTeX 颜色适配深色背景 */
+    .katex { color: #e2e8f0; font-size: 1.05em; }
+    .katex-display { margin: 14px 0; }
+    .katex-display > .katex { color: #93c5fd; }
+
+    /* 性质列表 */
+    .prop-list { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 12px; }
+    .prop-item {
+      display: flex; gap: 14px; align-items: flex-start;
+      background: rgba(255,255,255,0.03); border-radius: 10px; padding: 14px 18px;
+      border-left: 3px solid #6366f1;
+    }
+    .prop-item:nth-child(2) { border-left-color: #38bdf8; }
+    .prop-item:nth-child(3) { border-left-color: #34d399; }
+    .prop-item:nth-child(4) { border-left-color: #f59e0b; }
+    .prop-num {
+      width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+      background: linear-gradient(135deg,#6366f1,#818cf8); color: #fff;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+    .prop-item:nth-child(2) .prop-num { background: linear-gradient(135deg,#0ea5e9,#38bdf8); }
+    .prop-item:nth-child(3) .prop-num { background: linear-gradient(135deg,#10b981,#34d399); }
+    .prop-item:nth-child(4) .prop-num { background: linear-gradient(135deg,#f59e0b,#fbbf24); }
+    .prop-body { font-size: 14.5px; color: rgba(255,255,255,0.78); line-height: 1.9; }
+    .prop-body strong { color: #fff; font-family: "Microsoft YaHei", sans-serif; }
+
+    /* 演示框 */
+    .demo-box {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 24px; margin-bottom: 20px;
+    }
+    .demo-title {
+      font-size: 15px; font-weight: 700; color: #c084fc; margin-bottom: 16px;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+    .rods { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+    .rod-wrap { text-align: center; }
+    .rod-label { font-size: 12px; color: rgba(255,255,255,0.45); margin-bottom: 8px; font-family: "Microsoft YaHei", sans-serif; }
+    canvas.rod-canvas { border-radius: 8px; display: block; margin: 0 auto; }
+    .rod-charge { font-size: 13px; margin-top: 8px; font-weight: 600; font-family: "Microsoft YaHei", sans-serif; }
+
+    .quant-wrap { text-align: center; }
+    .quant-wrap p { font-size: 13px; color: rgba(255,255,255,0.45); margin-bottom: 12px; font-family: "Microsoft YaHei", sans-serif; }
+    #quantCanvas { border-radius: 10px; max-width: 100%; }
+
+    .conserve-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .conserve-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; }
+    .sphere {
+      width: 70px; height: 70px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; cursor: default;
+      transition: all .4s; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      font-family: "Times New Roman", serif;
+    }
+    .arrow-label { font-size: 22px; color: rgba(255,255,255,0.4); }
+    .conserve-info { font-size: 13px; color: rgba(255,255,255,0.5); text-align: center; font-family: "Microsoft YaHei", sans-serif; }
+    #neutralizeBtn {
+      padding: 9px 24px; border-radius: 10px; border: none; cursor: pointer;
+      background: linear-gradient(135deg,#6366f1,#818cf8); color: #fff;
+      font-size: 14px; font-weight: 600; transition: opacity .2s;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+    #neutralizeBtn:hover { opacity: 0.85; }
+    #neutralizeBtn:disabled { opacity: 0.4; cursor: default; }
+  </style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<div class="topbar">
+  <a class="back-btn" href="em.html">← 电磁学</a>
+  <div class="topbar-title-wrap">
+    <div class="topbar-title">§1-1 &nbsp;电荷 &nbsp;库仑定律</div>
+    <span class="topbar-course">普通物理（卓越班）下册 · 电磁学</span>
+  </div>
+  <div class="topbar-sub">普通物理（卓）下</div>
+</div>
+
+<div class="page">
+  
+  <div class="lab-link-bar"><span class="llb-label">配套仿真</span><a href="em_lab_1-1.html">&#9883; 实验§1-1 库仑定律</a></div>
+
+  <details class="objectives-card">
+    <summary><span class="obj-header-text">&#127919; 本节学习目标</span><span class="obj-subtitle">点击展开 · 读完后逐条打勾</span><span class="obj-progress" style="margin-left:auto">0/3</span></summary>
+    <div class="objectives-body">
+      <div class="obj-item"><div class="obj-check"></div><span>理解电荷量子化与守恒定律，能计算给定电荷量中包含的基本电荷数</span></div>
+      <div class="obj-item"><div class="obj-check"></div><span>掌握库仑定律矢量形式，能判断两电荷间作用力的方向与大小</span></div>
+      <div class="obj-item"><div class="obj-check"></div><span>应用静电力叠加原理，计算点电荷系对试探电荷的合力</span></div>
+    </div>
+  </details>
+<div class="tabs">
+    <div class="tab active" onclick="switchTab(0)">1-1-1 &nbsp;电荷</div>
+    <div class="tab" onclick="switchTab(1)">1-1-2 &nbsp;库仑定律</div>
+    <div class="tab" onclick="switchTab(2)">1-1-3 &nbsp;叠加原理</div>
+  </div>
+
+  <!-- ══ 1-1-1 电荷 ══ -->
+  <div class="tab-panel active" id="panel-0">
+
+    <div class="card">
+      <div class="card-title">基本概念</div>
+      <p>被<span class="hl-red">毛皮摩擦过的硬橡胶棒</span>所带的电荷称为<span class="hl-red">负电荷</span>；被<span class="hl-blue">丝绸摩擦过的玻璃棒</span>所带的电荷称为<span class="hl-blue">正电荷</span>。自然界只有这两种电荷。</p>
+      <p>物体所带电荷的多少称为<span class="hl">电荷量</span>，用 $Q$ 或 $q$ 表示，单位为<span class="hl">库仑（C）</span>。</p>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-title">▶ 摩擦起电演示</div>
+      <div class="rods">
+        <div class="rod-wrap">
+          <div class="rod-label">毛皮摩擦硬橡胶棒</div>
+          <canvas class="rod-canvas" id="rodNeg" width="180" height="60"></canvas>
+          <div class="rod-charge hl-red">负电荷 (−)</div>
+        </div>
+        <div class="rod-wrap">
+          <div class="rod-label">丝绸摩擦玻璃棒</div>
+          <canvas class="rod-canvas" id="rodPos" width="180" height="60"></canvas>
+          <div class="rod-charge hl-blue">正电荷 (+)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">电荷的四个基本性质</div>
+      <ul class="prop-list">
+        <li class="prop-item">
+          <div class="prop-num">1</div>
+          <div class="prop-body"><strong>同种相斥，异种相吸</strong><br>同种电荷之间相互排斥，异种电荷之间相互吸引。</div>
+        </li>
+        <li class="prop-item">
+          <div class="prop-num">2</div>
+          <div class="prop-body">
+            <strong>电荷量子化</strong><br>
+            电荷量总是以一个基本单元的整数倍出现，而非连续变化。这个基本单元是电子所带电荷量的绝对值：
+            $$e = 1.602 \times 10^{-19}\ \mathrm{C}$$
+          </div>
+        </li>
+        <li class="prop-item">
+          <div class="prop-num">3</div>
+          <div class="prop-body">
+            <strong>电荷守恒原理</strong><br>
+            物体带电的本质是电荷的迁移与重新分配。在任何过程中，系统电荷的代数和守恒：
+            $$\sum q_i = \text{const}$$
+            特别地，两个带<span class="hl-green">等量异种电荷</span>的物体相互接触时，对外电效应相互抵消，即<span class="hl-green">电中和</span>。
+          </div>
+        </li>
+        <li class="prop-item">
+          <div class="prop-num">4</div>
+          <div class="prop-body"><strong>电荷量与参照系无关</strong><br>系统的电荷量不随参照系的选择而改变，是一个相对论不变量。</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-title">▶ 电荷量子化可视化</div>
+      <div class="quant-wrap">
+        <p>每个格子代表一个基本电荷 $e = 1.602\times10^{-19}\ \mathrm{C}$，电荷量只能取整数倍</p>
+        <canvas id="quantCanvas" width="600" height="120"></canvas>
+      </div>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-title">▶ 电中和演示</div>
+      <div class="conserve-wrap">
+        <div class="conserve-row">
+          <div class="sphere" id="sphA" style="background:linear-gradient(135deg,#ef4444,#f87171);">$+4e$</div>
+          <div class="arrow-label">+</div>
+          <div class="sphere" id="sphB" style="background:linear-gradient(135deg,#3b82f6,#60a5fa);">$-4e$</div>
+          <div class="arrow-label">→</div>
+          <div class="sphere" id="sphC" style="background:rgba(255,255,255,0.08);border:2px dashed rgba(255,255,255,0.2);">?</div>
+        </div>
+        <div class="conserve-info" id="conserveInfo">两个带等量异种电荷的导体球接触后……</div>
+        <button id="neutralizeBtn" onclick="doNeutralize()">接触 → 电中和</button>
+      </div>
+    </div>
+  <details class="thinking-section" open><summary>&#128270; 探究思考 &amp; 联系实际</summary>
+
+  
+  <div class="connection-box"><div class="cb-header">⚡ 联系实际</div>静电喷涂、激光打印机、空气净化器——都靠电荷的吸引与排斥工作。</div>
+  <div class="thinking-box"><div class="tb-header">&#128270; 探究思考</div>
+    <div class="tb-q" data-n="1">中子不带电，质子带正电，氢原子为何对外不显电性？这与电荷守恒有什么联系？</div>
+    <div class="tb-q" data-n="2">1 库仑包含多少个基本电荷 e？与阿伏加德罗常数相比哪个更大？</div>
+</div>
+</details>
+</div><!-- /panel-0 -->
+
+  <!-- ══ 1-1-2 库仑定律 ══ -->
+  <div class="tab-panel" id="panel-1">
+
+    <div class="card">
+      <div class="card-title">库仑定律</div>
+      <p>真空中两个静止<span class="hl">点电荷</span>之间的相互作用力 $F$ 的大小，与两电荷量 $q_1$、$q_2$ 的乘积成正比，与它们之间距离 $r$ 的平方成反比；作用力方向沿连线方向，<span class="hl-red">同种相斥，异种相吸</span>。</p>
+      <p>矢量形式：</p>
+      $$\vec{F} = k\,\frac{q_1 q_2}{r^2}\,\hat{e}_r$$
+      <p>其中 $\hat{e}_r$ 为由施力电荷指向受力电荷的单位矢量，$k$ 为库仑常量。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">库仑常量与真空介电常量</div>
+      <p>库仑常量 $k$ 可用<span class="hl">真空介电常量</span>（真空电容率）$\varepsilon_0$ 表示：</p>
+      $$k = \frac{1}{4\pi\varepsilon_0}$$
+      <p>其中</p>
+      $$\varepsilon_0 = 8.854\times10^{-12}\ \mathrm{C^2\cdot N^{-1}\cdot m^{-2}}$$
+      <p>因此库仑定律的完整矢量形式为：</p>
+      $$\vec{F} = \frac{q_1 q_2}{4\pi\varepsilon_0 r^2}\,\hat{e}_r = \frac{q_1 q_2}{4\pi\varepsilon_0 r^3}\,\vec{r}$$
+      <p>其中 $\vec{r}$ 为由施力电荷指向受力电荷的位移矢量，$r = |\vec{r}|$。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">符号约定与力的方向</div>
+      <ul class="prop-list">
+        <li class="prop-item">
+          <div class="prop-num">1</div>
+          <div class="prop-body"><strong>$q_1 q_2 > 0$（同种电荷）</strong><br>$\vec{F}$ 与 $\hat{e}_r$ 同向，即<span class="hl-red">斥力</span>，受力电荷被推离施力电荷。</div>
+        </li>
+        <li class="prop-item">
+          <div class="prop-num">2</div>
+          <div class="prop-body"><strong>$q_1 q_2 < 0$（异种电荷）</strong><br>$\vec{F}$ 与 $\hat{e}_r$ 反向，即<span class="hl-blue">引力</span>，受力电荷被拉向施力电荷。</div>
+        </li>
+        <li class="prop-item">
+          <div class="prop-num">3</div>
+          <div class="prop-body"><strong>牛顿第三定律</strong><br>两电荷间的作用力大小相等、方向相反：$\vec{F}_{12} = -\vec{F}_{21}$。</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-title">▶ 库仑力交互演示</div>
+      <canvas id="coulombCanvas" width="700" height="220" style="border-radius:10px;max-width:100%;display:block;margin:0 auto;"></canvas>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-top:16px;font-family:'Microsoft YaHei',sans-serif;font-size:13px;color:rgba(255,255,255,0.6);">
+        <label>$q_1$：<input id="slQ1" type="range" min="-5" max="5" step="1" value="3" style="vertical-align:middle;"> <span id="lblQ1">+3</span></label>
+        <label>$q_2$：<input id="slQ2" type="range" min="-5" max="5" step="1" value="-2" style="vertical-align:middle;"> <span id="lblQ2">−2</span></label>
+        <label>$r$：<input id="slR" type="range" min="1" max="9" step="0.5" value="4" style="vertical-align:middle;"> <span id="lblR">4</span> (单位距离)</label>
+      </div>
+      <div id="coulombResult" style="text-align:center;margin-top:12px;font-size:14px;color:#93c5fd;font-family:'Times New Roman',serif;"></div>
+    </div>
+
+    <div class="card" style="border-color:rgba(251,191,36,0.25);background:rgba(251,191,36,0.04);">
+      <div class="card-title" style="color:#fbbf24;">例 1-1</div>
+      <p><span class="hl">题目：</span>$\alpha$ 粒子（氦核）的质量 $m = 6.64\times10^{-27}\ \mathrm{kg}$，所带电荷量 $q = 2e = 3.2\times10^{-19}\ \mathrm{C}$，试比较两个 $\alpha$ 粒子间的静电斥力和万有引力。</p>
+      <p><span class="hl-green">解：</span>静电斥力为</p>
+      $$F_e = \frac{1}{4\pi\varepsilon_0}\frac{q^2}{r^2}$$
+      <p>万有引力为</p>
+      $$F_g = G\frac{m^2}{r^2}$$
+      <p>式中 $G = 6.67\times10^{-11}\ \mathrm{N\cdot m^2\cdot kg^{-2}}$ 为引力常量。二力之比为</p>
+      $$\frac{F_e}{F_g} = \frac{1}{4\pi\varepsilon_0 G}\cdot\frac{q^2}{m^2} = 3.1\times10^{35}$$
+      <p>由计算结果可以看出，$\alpha$ 粒子之间的静电斥力远比它们之间的万有引力大得多。这表明在<span class="hl-red">微观粒子</span>的相互作用中，与静电力相比较，万有引力完全可以忽略。但是在宏观领域内，尤其是<span class="hl-blue">大质量天体</span>之间的作用，万有引力则起主导作用。</p>
+    </div>
+  <details class="thinking-section" open><summary>&#128270; 探究思考 &amp; 联系实际</summary>
+
+  
+  <div class="connection-box"><div class="cb-header">⚡ 联系实际</div>库仑定律与万有引力定律数学结构相同，都是平方反比律——这背后是否暗示更深的统一？</div>
+  <div class="thinking-box"><div class="tb-header">&#128270; 探究思考</div>
+    <div class="tb-q" data-n="1">如果电荷在运动，两者之间的力还满足库仑定律吗？运动会带来什么修正？</div>
+    <div class="tb-q" data-n="2">试比较两个质子间的库仑斥力与万有引力，哪个更大？大多少倍？</div>
+</div>
+</details>
+</div><!-- /panel-1 -->
+
+  <!-- ══ 1-1-3 静电力叠加原理 ══ -->
+  <div class="tab-panel" id="panel-2">
+
+    <div class="card">
+      <div class="card-title">叠加原理</div>
+      <p>两点电荷之间的相互作用力<span class="hl">不因其它电荷的存在而改变</span>。点电荷系对某一点电荷 $q_0$ 的总作用力，等于系内各点电荷单独存在时对 $q_0$ 作用力的<span class="hl-blue">矢量和</span>。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">离散点电荷系</div>
+      <p>设点电荷系由 $n$ 个点电荷 $q_1, q_2, \ldots, q_n$ 组成，第 $i$ 个电荷到 $q_0$ 的位移矢量为 $\vec{r}_i$，则：</p>
+      $$\vec{F} = \sum_{i=1}^{n} \vec{F}_i = \sum_{i=1}^{n} \frac{q_0 q_i}{4\pi\varepsilon_0 r_i^3}\,\vec{r}_i$$
+    </div>
+
+    <div class="card">
+      <div class="card-title">连续带电体</div>
+      <p>对于连续分布的带电体 $Q$，将其分割为无穷多个电荷元 $\mathrm{d}q$，每个电荷元到 $q_0$ 的单位矢量为 $\hat{e}_r$，距离为 $r$，则总力为：</p>
+      $$\vec{F} = \frac{1}{4\pi\varepsilon_0}\int_Q \frac{q_0\,\mathrm{d}q}{r^2}\,\hat{e}_r$$
+      <p>电荷元 $\mathrm{d}q$ 根据带电体的几何形态取不同形式：</p>
+      <ul class="prop-list">
+        <li class="prop-item">
+          <div class="prop-num">线</div>
+          <div class="prop-body"><strong>线电荷分布</strong>（线电荷密度 $\lambda$）：$\mathrm{d}q = \lambda\,\mathrm{d}l$</div>
+        </li>
+        <li class="prop-item">
+          <div class="prop-num">面</div>
+          <div class="prop-body"><strong>面电荷分布</strong>（面电荷密度 $\sigma$）：$\mathrm{d}q = \sigma\,\mathrm{d}S$</div>
+        </li>
+        <li class="prop-item">
+          <div class="prop-num">体</div>
+          <div class="prop-body"><strong>体电荷分布</strong>（体电荷密度 $\rho$）：$\mathrm{d}q = \rho\,\mathrm{d}V$</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-title">▶ 叠加原理交互演示</div>
+      <canvas id="superCanvas" width="700" height="280" style="border-radius:10px;max-width:100%;display:block;margin:0 auto;"></canvas>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:14px;font-family:'Microsoft YaHei',sans-serif;font-size:13px;color:rgba(255,255,255,0.6);">
+        <label>$q_1$：<input id="spQ1" type="range" min="-4" max="4" step="1" value="3" style="vertical-align:middle;"> <span id="spLbl1">+3</span></label>
+        <label>$q_2$：<input id="spQ2" type="range" min="-4" max="4" step="1" value="2" style="vertical-align:middle;"> <span id="spLbl2">+2</span></label>
+        <label>$q_3$：<input id="spQ3" type="range" min="-4" max="4" step="1" value="-3" style="vertical-align:middle;"> <span id="spLbl3">−3</span></label>
+      </div>
+      <div id="superResult" style="text-align:center;margin-top:10px;font-size:13px;color:#a5b4fc;font-family:'Microsoft YaHei',sans-serif;"></div>
+    </div>
+  <details class="thinking-section" open><summary>&#128270; 探究思考 &amp; 联系实际</summary>
+
+  
+  <div class="connection-box"><div class="cb-header">⚡ 联系实际</div>GPS 卫星导航需要精确计算地球周围多颗卫星产生的合电场——正是叠加原理让这一计算可行。</div>
+  <div class="thinking-box"><div class="tb-header">&#128270; 探究思考</div>
+    <div class="tb-q" data-n="1">叠加原理意味着电荷间的相互作用不受第三个电荷影响——你能想到任何违反叠加原理的物理现象吗？</div>
+    <div class="tb-q" data-n="2">连续带电体为何可以分割成无穷小电荷元再积分？这背后的极限思想是什么？</div>
+</div>
+</details>
+</div><!-- /panel-2 -->
+
+
+<div class="page-nav"><span></span><a class="nav-btn nav-btn-next" href="em_1-2.html"><span class="nav-arrow">&#8594;</span><span><span class="nav-label">下一节</span><span class="nav-title">§1-2 电场强度</span></span></a></div>
+</div>
+
+<script>
+// 全局函数（供内联 onclick 调用）
+function switchTab(idx){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+
+let neutralized=false;
+function doNeutralize(){
+  if(neutralized)return;
+  neutralized=true;
+  document.getElementById('neutralizeBtn').disabled=true;
+  setTimeout(()=>{
+    const sphC=document.getElementById('sphC');
+    sphC.style.background='linear-gradient(135deg,#374151,#6b7280)';
+    sphC.style.border='none';
+    sphC.textContent='0';
+    const info=document.getElementById('conserveInfo');
+    info.innerHTML='接触后总电荷 = +4e + (−4e) = 0，电效应相互抵消，实现电中和 ✓';
+    info.style.color='#34d399';
+  },300);
+}
+
+// 粒子背景
+(function(){
+  const c=document.getElementById('particles'),ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  window.addEventListener('resize',resize);resize();
+  const COLS=['#818cf8','#38bdf8','#c084fc','#34d399'];
+  function sp(){return{x:Math.random()*W,y:H+10,r:Math.random()*2+0.5,s:Math.random()*0.4+0.1,col:COLS[Math.random()*4|0],op:Math.random()*0.12+0.03};}
+  for(let i=0;i<50;i++){const p=sp();p.y=Math.random()*H;pts.push(p);}
+  function draw(){ctx.clearRect(0,0,W,H);pts.forEach((p,i)=>{p.y-=p.s;if(p.y<-10)pts[i]=sp();ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.col;ctx.globalAlpha=p.op;ctx.fill();});ctx.globalAlpha=1;requestAnimationFrame(draw);}
+  draw();
+})();
+
+function rrect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+function drawRod(id, color, chargeColor, sign) {
+  const canvas=document.getElementById(id),ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const grad=ctx.createLinearGradient(20,0,W-20,0);
+  grad.addColorStop(0,color[0]);grad.addColorStop(1,color[1]);
+  rrect(ctx,20,H/2-12,W-40,24,8);ctx.fillStyle=grad;ctx.fill();
+  ctx.fillStyle=chargeColor;ctx.font='bold 14px Times New Roman';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const step=(W-60)/5;
+  for(let i=0;i<6;i++) ctx.fillText(sign,30+i*step,H/2);
+}
+drawRod('rodNeg',['#7f1d1d','#ef4444'],'#fca5a5','−');
+drawRod('rodPos',['#1e3a5f','#3b82f6'],'#93c5fd','+');
+
+(function(){
+  const canvas=document.getElementById('quantCanvas'),ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height,n=10,cellW=W/n;
+  const filled=[3,7],colors=[['#6366f1','#818cf8'],['#0ea5e9','#38bdf8']];
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<n;i++){ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.lineWidth=1;ctx.strokeRect(i*cellW+2,10,cellW-4,H-20);}
+  for(let i=0;i<filled[0];i++){
+    const g=ctx.createLinearGradient(i*cellW+4,12,(i+1)*cellW-4,H/2-4);
+    g.addColorStop(0,colors[0][0]);g.addColorStop(1,colors[0][1]);
+    ctx.fillStyle=g;rrect(ctx,i*cellW+4,12,cellW-8,H/2-16,4);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 11px Times New Roman';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('e',i*cellW+cellW/2,H/4);
+  }
+  for(let i=0;i<filled[1];i++){
+    const g=ctx.createLinearGradient(i*cellW+4,H/2+4,(i+1)*cellW-4,H-12);
+    g.addColorStop(0,colors[1][0]);g.addColorStop(1,colors[1][1]);
+    ctx.fillStyle=g;rrect(ctx,i*cellW+4,H/2+4,cellW-8,H/2-16,4);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 11px Times New Roman';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('e',i*cellW+cellW/2,H*3/4);
+  }
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='12px Microsoft YaHei';ctx.textAlign='left';
+  ctx.fillText('物体A: Q = 3e',filled[0]*cellW+8,H/4);
+  ctx.fillText('物体B: Q = 7e',filled[1]*cellW+8,H*3/4);
+})();
+
+// 库仑演示
+(function(){
+  const canvas = document.getElementById('coulombCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const k = 8.99e9;
+
+  function getVals(){
+    const q1 = parseFloat(document.getElementById('slQ1').value);
+    const q2 = parseFloat(document.getElementById('slQ2').value);
+    const r  = parseFloat(document.getElementById('slR').value);
+    return {q1, q2, r};
+  }
+
+  function draw(){
+    const {q1, q2, r} = getVals();
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+
+    // background
+    ctx.fillStyle='rgba(255,255,255,0.02)';
+    rrect(ctx,0,0,W,H,10); ctx.fill();
+
+    const cx = W/2, cy = H/2;
+    const spacing = r * 28;
+    const x1 = cx - spacing/2, x2 = cx + spacing/2;
+
+    // draw force arrows
+    const F = k * Math.abs(q1) * Math.abs(q2) / (r*r);
+    const arrowLen = Math.min(120, 45 + F/1e9 * 2);
+    const attract = q1*q2 < 0;
+    const col1 = q1 >= 0 ? '#f87171' : '#60a5fa';
+    const col2 = q2 >= 0 ? '#f87171' : '#60a5fa';
+
+    // arrow for q1
+    if(q1 !== 0 && q2 !== 0){
+      const dir1 = attract ? 1 : -1;
+      drawArrow(ctx, x1, cy, x1 + dir1*arrowLen, cy, '#fbbf24', 2.5);
+      // arrow for q2
+      const dir2 = attract ? -1 : 1;
+      drawArrow(ctx, x2, cy, x2 + dir2*arrowLen, cy, '#fbbf24', 2.5);
+    }
+
+    // distance line
+    ctx.setLineDash([4,4]);
+    ctx.strokeStyle='rgba(255,255,255,0.15)';
+    ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x1,cy+46); ctx.lineTo(x2,cy+46); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,255,255,0.4)';
+    ctx.font='12px Times New Roman';
+    ctx.textAlign='center';
+    ctx.fillText('r = '+r, cx, cy+60);
+
+    // charge circles
+    drawCharge(ctx, x1, cy, q1, col1);
+    drawCharge(ctx, x2, cy, q2, col2);
+
+    // result text
+    const sign = q1*q2 > 0 ? '斥力' : q1*q2 < 0 ? '引力' : '—';
+    const Fval = (k * q1 * 1e-6 * q2 * 1e-6 / (r*r)).toExponential(3);
+    const el = document.getElementById('coulombResult');
+    if(q1===0||q2===0){
+      el.textContent = 'F = 0（有一个电荷为零）';
+    } else {
+      el.innerHTML = sign + '　|F| = k·|q₁q₂|/r² （示意，取 q 单位 μC）　≈ ' + Fval + ' N';
+    }
+  }
+
+  function drawCharge(ctx, x, y, q, col){
+    const r = 28;
+    const grad = ctx.createRadialGradient(x-6,y-6,2,x,y,r);
+    grad.addColorStop(0,'rgba(255,255,255,0.3)');
+    grad.addColorStop(1,col);
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=grad; ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle='#fff';
+    ctx.font='bold 15px Times New Roman';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    const label = (q>0?'+':q<0?'−':'0') + (Math.abs(q)||'');
+    ctx.fillText(label, x, y);
+    ctx.textBaseline='alphabetic';
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, lw){
+    const angle = Math.atan2(y2-y1, x2-x1);
+    const headLen = 10;
+    ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lw;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-headLen*Math.cos(angle-0.4), y2-headLen*Math.sin(angle-0.4));
+    ctx.lineTo(x2-headLen*Math.cos(angle+0.4), y2-headLen*Math.sin(angle+0.4));
+    ctx.closePath(); ctx.fill();
+  }
+
+  ['slQ1','slQ2','slR'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener('input', ()=>{
+      const v = parseFloat(el.value);
+      const lbl = document.getElementById('lbl'+id.slice(2));
+      if(lbl) lbl.textContent = v > 0 ? '+'+v : v;
+      draw();
+    });
+  });
+
+  draw();
+})();
+
+// 叠加原理演示
+(function(){
+  const canvas = document.getElementById('superCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  // q0 固定在中心，q1/q2/q3 固定在三角形顶点
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2;
+  const positions = [
+    {x: cx - 200, y: cy - 90},
+    {x: cx + 200, y: cy - 90},
+    {x: cx,       y: cy + 110}
+  ];
+  const ids = ['spQ1','spQ2','spQ3'];
+  const lbls = ['spLbl1','spLbl2','spLbl3'];
+  const cols = ['#f87171','#60a5fa','#34d399'];
+
+  function getQs(){
+    return ids.map(id => parseFloat(document.getElementById(id).value));
+  }
+
+  function draw(){
+    const qs = getQs();
+    ctx.clearRect(0,0,W,H);
+
+    // compute forces on q0 (unit: arbitrary, scale for display)
+    const baseLen = 20;
+    let fx = 0, fy = 0;
+    const forces = positions.map((p,i) => {
+      const dx = cx - p.x, dy = cy - p.y;
+      const r = Math.sqrt(dx*dx + dy*dy);
+      const mag = qs[i] * baseLen; // direction + magnitude, fixed base scale
+      return {fx: mag*dx/r, fy: mag*dy/r};
+    });
+    forces.forEach(f => { fx += f.fx; fy += f.fy; });
+
+    // draw dashed lines from sources to q0
+    positions.forEach((p,i) => {
+      ctx.setLineDash([4,4]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(cx, cy); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // draw individual force arrows
+    forces.forEach((f,i) => {
+      if(qs[i] !== 0) drawArrow(ctx, cx, cy, cx+f.fx, cy+f.fy, cols[i], 2, 'F'+String.fromCharCode(0x2081+i));
+    });
+
+    // draw resultant
+    const rlen = Math.sqrt(fx*fx+fy*fy);
+    if(rlen > 2) drawArrow(ctx, cx, cy, cx+fx, cy+fy, '#fbbf24', 3, 'F');
+
+    // draw source charges
+    positions.forEach((p,i) => drawCharge(ctx, p.x, p.y, qs[i], cols[i], 'q'+(i+1)));
+
+    // draw q0
+    drawCharge(ctx, cx, cy, 1, '#c084fc', 'q₀');
+
+    // result
+    const el = document.getElementById('superResult');
+    el.textContent = '合力方向如黄色箭头所示，各分力（彩色箭头）矢量叠加';
+  }
+
+  function drawCharge(ctx, x, y, q, col, label){
+    const r = 24;
+    const grad = ctx.createRadialGradient(x-5,y-5,2,x,y,r);
+    grad.addColorStop(0,'rgba(255,255,255,0.25)'); grad.addColorStop(1,col);
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=grad; ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='bold 12px Times New Roman';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(label, x, y);
+    ctx.textBaseline='alphabetic';
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, lw, label){
+    const angle = Math.atan2(y2-y1, x2-x1);
+    const headLen = 10;
+    ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lw;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-headLen*Math.cos(angle-0.4), y2-headLen*Math.sin(angle-0.4));
+    ctx.lineTo(x2-headLen*Math.cos(angle+0.4), y2-headLen*Math.sin(angle+0.4));
+    ctx.closePath(); ctx.fill();
+    if(label){
+      ctx.font='italic 12px Times New Roman';
+      ctx.fillStyle=color;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      const mx=(x1+x2)/2, my=(y1+y2)/2;
+      ctx.fillText(label, mx+10*Math.sin(angle), my-10*Math.cos(angle));
+      ctx.textBaseline='alphabetic';
+    }
+  }
+
+  ids.forEach((id,i) => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener('input', () => {
+      const v = parseFloat(el.value);
+      const lbl = document.getElementById(lbls[i]);
+      if(lbl) lbl.textContent = v > 0 ? '+'+v : v;
+      draw();
+    });
+  });
+
+  draw();
+})();
+</script>
+
+<!-- ── 笔记工具栏 ── -->
+<style>
+.note-fab {
+  position: fixed; bottom: 28px; right: 28px; z-index: 1000;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+}
+.fab-main {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #818cf8);
+  border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; box-shadow: 0 4px 20px rgba(99,102,241,0.5);
+  transition: transform 0.2s, box-shadow 0.2s;
+  color: #fff;
+}
+.fab-main:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(99,102,241,0.65); }
+.fab-main.active { background: linear-gradient(135deg, #7c3aed, #a78bfa); transform: rotate(45deg); }
+.fab-menu {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  opacity: 0; pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.fab-menu.open { opacity: 1; pointer-events: all; transform: translateY(0); }
+.fab-item {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(15,12,41,0.92); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px; padding: 9px 16px 9px 12px;
+  cursor: pointer; white-space: nowrap;
+  backdrop-filter: blur(12px);
+  transition: border-color 0.2s, background 0.2s;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.fab-item:hover { border-color: rgba(129,140,248,0.4); background: rgba(99,102,241,0.15); }
+.fab-item .fi-icon { font-size: 17px; }
+.fab-item .fi-label { font-size: 13px; color: rgba(255,255,255,0.8); }
+.fab-item.starred .fi-label { color: #fbbf24; }
+.fab-item.starred { border-color: rgba(251,191,36,0.35); }
+.fab-item.read-done .fi-label { color: #34d399; }
+.fab-item.read-done { border-color: rgba(52,211,153,0.35); }
+
+/* 备注抽屉 */
+.note-drawer {
+  position: fixed; bottom: 0; right: 0; left: 0; z-index: 999;
+  background: rgba(10,8,30,0.96);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
+  padding: 20px 28px 28px;
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+}
+.note-drawer.open { transform: translateY(0); }
+.drawer-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.drawer-title { font-size: 14px; font-weight: 700; color: #a5b4fc; font-family: "Microsoft YaHei",sans-serif; letter-spacing: 1px; }
+.drawer-close { font-size: 20px; color: rgba(255,255,255,0.4); cursor: pointer; transition: color 0.2s; line-height: 1; }
+.drawer-close:hover { color: #fff; }
+.drawer-textarea {
+  width: 100%; height: 120px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 12px 16px;
+  color: #fff; font-size: 14px; font-family: "Microsoft YaHei",sans-serif;
+  resize: vertical; outline: none; line-height: 1.8;
+  transition: border-color 0.2s;
+}
+.drawer-textarea:focus { border-color: rgba(129,140,248,0.5); }
+.drawer-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.drawer-hint { font-size: 11px; color: rgba(255,255,255,0.25); font-family: "Microsoft YaHei",sans-serif; }
+.drawer-save {
+  background: linear-gradient(135deg, #6366f1, #818cf8); border: none;
+  color: #fff; font-size: 13px; font-weight: 600; padding: 8px 22px; border-radius: 10px;
+  cursor: pointer; font-family: "Microsoft YaHei",sans-serif; transition: opacity 0.2s;
+}
+.drawer-save:hover { opacity: 0.85; }
+
+/* toast */
+.phy-toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: rgba(15,12,41,0.95); border: 1px solid rgba(129,140,248,0.3);
+  border-radius: 24px; padding: 10px 22px;
+  font-size: 13px; color: rgba(255,255,255,0.85); font-family: "Microsoft YaHei",sans-serif;
+  z-index: 1100; opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none; white-space: nowrap;
+}
+.phy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+<style>
+/* ── Enhanced Notes CSS ── */
+/* Card hover lift + glow */
+.card {
+  transition: transform 0.22s cubic-bezier(0.4,0,0.2,1),
+              box-shadow 0.22s cubic-bezier(0.4,0,0.2,1),
+              border-color 0.22s;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(99,102,241,0.18);
+  border-color: rgba(129,140,248,0.3);
+}
+
+/* Demo-box hover */
+.demo-box {
+  transition: border-color 0.22s, box-shadow 0.22s;
+}
+.demo-box:hover {
+  border-color: rgba(192,132,252,0.3);
+  box-shadow: 0 6px 24px rgba(192,132,252,0.1);
+}
+
+/* Tab transition animation */
+.tab { transition: all 0.2s cubic-bezier(0.4,0,0.2,1); }
+.tab-panel { animation: fadeInUp 0.28s ease both; }
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Reading progress bar */
+#read-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #6366f1, #c084fc, #34d399);
+  z-index: 9999;
+  transition: width 0.1s linear;
+  border-radius: 0 2px 2px 0;
+}
+
+/* Thinking box */
+.thinking-box {
+  background: rgba(52,211,153,0.06);
+  border: 1px solid rgba(52,211,153,0.22);
+  border-left: 3px solid #34d399;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 18px;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.thinking-box .tb-header {
+  font-size: 12px;
+  font-weight: 700;
+  color: #34d399;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.thinking-box .tb-q {
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.75;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  gap: 8px;
+}
+.thinking-box .tb-q:last-child { border-bottom: none; padding-bottom: 0; }
+.thinking-box .tb-q::before {
+  content: attr(data-n);
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(52,211,153,0.2);
+  color: #34d399;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+/* Connection box (real-world) */
+.connection-box {
+  background: rgba(251,191,36,0.05);
+  border: 1px solid rgba(251,191,36,0.2);
+  border-left: 3px solid #fbbf24;
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.62);
+  line-height: 1.75;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.connection-box .cb-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+/* Prop-item hover */
+.prop-item {
+  transition: background 0.18s, transform 0.18s;
+}
+.prop-item:hover {
+  background: rgba(255,255,255,0.055);
+  transform: translateX(3px);
+}
+
+/* KaTeX display block subtle background */
+.katex-display {
+  background: rgba(255,255,255,0.025);
+  border-radius: 8px;
+  padding: 10px 16px;
+  overflow-x: auto;
+}
+</style><style>
+/* prev/next nav bar */
+.page-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0 0;
+  margin-top: 32px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  font-size: 13px;
+  transition: all 0.2s;
+  max-width: 220px;
+}
+.nav-btn:hover {
+  border-color: rgba(129,140,248,0.4);
+  background: rgba(99,102,241,0.12);
+  color: #a5b4fc;
+}
+.nav-btn .nav-arrow { font-size: 16px; flex-shrink: 0; }
+.nav-btn .nav-label { font-size: 11px; color: rgba(255,255,255,0.35); display: block; margin-bottom: 2px; }
+.nav-btn .nav-title { font-size: 13px; }
+.nav-btn-prev { flex-direction: row; }
+.nav-btn-next { flex-direction: row-reverse; text-align: right; }
+.nav-spacer { flex: 1; }
+</style>
+<style>
+/* Collapsible thinking section */
+details.thinking-section { margin-top: 18px; }
+details.thinking-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.45);
+  cursor: pointer;
+  user-select: none;
+  letter-spacing: 0.8px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  list-style: none;
+  font-family: "Microsoft YaHei", sans-serif;
+  transition: color 0.2s;
+}
+details.thinking-section > summary::-webkit-details-marker { display: none; }
+details.thinking-section > summary::before {
+  content: "▶";
+  font-size: 10px;
+  transition: transform 0.2s;
+  color: #34d399;
+}
+details.thinking-section[open] > summary::before { transform: rotate(90deg); }
+details.thinking-section > summary:hover { color: rgba(255,255,255,0.75); }
+details.thinking-section[open] > summary { color: #34d399; }
+</style>
+<style>
+/* note-lab cross-link bar */
+.lab-link-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: rgba(99,102,241,0.06);
+  border: 1px solid rgba(99,102,241,0.18);
+  border-radius: 10px;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.lab-link-bar .llb-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.8px;
+  align-self: center;
+  margin-right: 4px;
+}
+.lab-link-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(129,140,248,0.3);
+  background: rgba(99,102,241,0.1);
+  color: #a5b4fc;
+  text-decoration: none;
+  font-size: 12px;
+  transition: all 0.18s;
+}
+.lab-link-bar a:hover {
+  background: rgba(99,102,241,0.22);
+  border-color: rgba(129,140,248,0.6);
+  color: #c7d2fe;
+}
+</style>
+<style>
+/* Formula numbering */
+.katex-display { position: relative !important; }
+.eq-num {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: rgba(255,255,255,0.22);
+  font-family: "Times New Roman", serif;
+  font-style: italic;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+</style>
+<style>
+/* Learning objectives card */
+.objectives-card {
+  background: rgba(99,102,241,0.06);
+  border: 1px solid rgba(99,102,241,0.22);
+  border-radius: 12px;
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+.objectives-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.objectives-card > summary::-webkit-details-marker { display: none; }
+.objectives-card > summary::before {
+  content: "▶";
+  font-size: 10px;
+  color: #818cf8;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.objectives-card[open] > summary::before { transform: rotate(90deg); }
+.obj-header-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #818cf8;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.obj-subtitle {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  margin-left: 4px;
+}
+.objectives-body {
+  padding: 0 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid rgba(99,102,241,0.15);
+}
+.obj-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.6;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer;
+  transition: color 0.18s;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.obj-item:last-child { border-bottom: none; }
+.obj-item:hover { color: rgba(255,255,255,0.85); }
+.obj-item.done { color: #6ee7b7; }
+.obj-item.done .obj-check { background: #10b981; border-color: #10b981; }
+.obj-item.done .obj-check::after {
+  content: "✓";
+  display: block;
+  font-size: 9px;
+  color: #fff;
+  text-align: center;
+  line-height: 14px;
+}
+.obj-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(129,140,248,0.4);
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: all 0.18s;
+}
+.obj-progress {
+  margin-left: auto;
+  font-size: 10px;
+  color: rgba(129,140,248,0.6);
+  flex-shrink: 0;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+</style>
+<style>
+/* Self-test MCQ block */
+.selftest-wrap {
+  margin: 28px 0 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(99,102,241,0.22);
+  overflow: hidden;
+  background: rgba(99,102,241,0.03);
+}
+.selftest-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  background: rgba(99,102,241,0.08);
+  border-bottom: 1px solid rgba(99,102,241,0.15);
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.selftest-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #818cf8;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.selftest-subtitle {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  margin-left: 4px;
+}
+.selftest-score {
+  margin-left: auto;
+  font-size: 11px;
+  color: rgba(129,140,248,0.7);
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.st-question {
+  padding: 16px 20px 0;
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.75);
+  font-family: "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+}
+.st-qnum {
+  color: #818cf8;
+  font-weight: 700;
+  margin-right: 6px;
+}
+.st-opts {
+  padding: 8px 20px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.st-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.03);
+  cursor: pointer;
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  font-family: "Microsoft YaHei", sans-serif;
+  line-height: 1.55;
+  transition: all 0.18s;
+  user-select: none;
+}
+.st-opt:hover { background: rgba(99,102,241,0.1); border-color: rgba(129,140,248,0.3); color: rgba(255,255,255,0.85); }
+.st-opt.correct { background: rgba(16,185,129,0.12); border-color: #10b981; color: #6ee7b7; }
+.st-opt.wrong   { background: rgba(239,68,68,0.1);  border-color: #ef4444; color: #fca5a5; }
+.st-opt.show-ans { background: rgba(16,185,129,0.07); border-color: rgba(16,185,129,0.3); }
+.st-opt-letter {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(129,140,248,0.35);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  color: rgba(129,140,248,0.7);
+  margin-top: 1px;
+  transition: all 0.18s;
+}
+.st-opt.correct .st-opt-letter { background: #10b981; border-color: #10b981; color: #fff; }
+.st-opt.wrong   .st-opt-letter { background: #ef4444; border-color: #ef4444; color: #fff; }
+.st-opt.show-ans .st-opt-letter { background: rgba(16,185,129,0.2); border-color: #10b981; color: #6ee7b7; }
+.st-explain {
+  display: none;
+  margin: 4px 20px 10px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: rgba(99,102,241,0.07);
+  border-left: 3px solid rgba(99,102,241,0.5);
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.55);
+  font-family: "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+}
+.st-explain.visible { display: block; }
+.st-divider { height: 1px; background: rgba(255,255,255,0.04); margin: 10px 20px 0; }
+.selftest-footer {
+  padding: 12px 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid rgba(99,102,241,0.1);
+}
+.st-reset-btn {
+  padding: 5px 14px;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.5);
+  font-size: 12px;
+  font-family: "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.st-reset-btn:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
+</style>
+
+
+
+
+
+
+
+
+<div class="note-fab">
+  <div class="fab-menu" id="fabMenu">
+    <div class="fab-item" id="fabStar" onclick="toggleStar()">
+      <span class="fi-icon">☆</span>
+      <span class="fi-label">收藏此节</span>
+    </div>
+    <div class="fab-item" id="fabRead" onclick="toggleRead()">
+      <span class="fi-icon">○</span>
+      <span class="fi-label">标记已读</span>
+    </div>
+    <div class="fab-item" onclick="openDrawer()">
+      <span class="fi-icon">📝</span>
+      <span class="fi-label">我的笔记</span>
+    </div>
+  </div>
+  <button class="fab-main" id="fabBtn" onclick="toggleFab()" title="工具">✦</button>
+</div>
+
+<div class="note-drawer" id="noteDrawer">
+  <div class="drawer-header">
+    <div class="drawer-title">📝 我的笔记 · §1-1</div>
+    <div class="drawer-close" onclick="closeDrawer()">×</div>
+  </div>
+  <textarea class="drawer-textarea" id="drawerTA" placeholder="在此记录你的理解、疑问或总结……"></textarea>
+  <div class="drawer-footer">
+    <span class="drawer-hint">自动保存到本地，刷新不丢失</span>
+    <button class="drawer-save" onclick="saveNote()">保存</button>
+  </div>
+</div>
+
+<div class="phy-toast" id="phyToast"></div>
+
+<script>
+(function(){
+  const PID = '1-1';
+  const SK  = 'phy26_note_' + PID;
+  const STK = 'phy26_star_' + PID;
+  const RDK = 'phy26_read_' + PID;
+  let fabOpen = false;
+
+  function showToast(msg) {
+    const t = document.getElementById('phyToast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  window.toggleFab = function() {
+    fabOpen = !fabOpen;
+    document.getElementById('fabMenu').classList.toggle('open', fabOpen);
+    document.getElementById('fabBtn').classList.toggle('active', fabOpen);
+  };
+
+  window.toggleStar = function() {
+    const starred = localStorage.getItem(STK) === '1';
+    if (starred) { localStorage.removeItem(STK); showToast('已取消收藏'); }
+    else { localStorage.setItem(STK, '1'); showToast('⭐ 已收藏此节'); }
+    refreshStarUI();
+  };
+
+  window.toggleRead = function() {
+    const read = localStorage.getItem(RDK) === '1';
+    if (read) { localStorage.removeItem(RDK); showToast('已取消已读标记'); }
+    else { localStorage.setItem(RDK, '1'); showToast('✓ 已标记为已读'); }
+    refreshReadUI();
+  };
+
+  function refreshStarUI() {
+    const starred = localStorage.getItem(STK) === '1';
+    const el = document.getElementById('fabStar');
+    el.querySelector('.fi-icon').textContent = starred ? '★' : '☆';
+    el.querySelector('.fi-label').textContent = starred ? '已收藏' : '收藏此节';
+    el.classList.toggle('starred', starred);
+  }
+
+  function refreshReadUI() {
+    const read = localStorage.getItem(RDK) === '1';
+    const el = document.getElementById('fabRead');
+    el.querySelector('.fi-icon').textContent = read ? '✓' : '○';
+    el.querySelector('.fi-label').textContent = read ? '已读' : '标记已读';
+    el.classList.toggle('read-done', read);
+  }
+
+  window.openDrawer = function() {
+    document.getElementById('drawerTA').value = localStorage.getItem(SK) || '';
+    document.getElementById('noteDrawer').classList.add('open');
+    document.getElementById('fabMenu').classList.remove('open');
+    document.getElementById('fabBtn').classList.remove('active');
+    fabOpen = false;
+    setTimeout(() => document.getElementById('drawerTA').focus(), 350);
+  };
+
+  window.closeDrawer = function() {
+    document.getElementById('noteDrawer').classList.remove('open');
+  };
+
+  window.saveNote = function() {
+    const val = document.getElementById('drawerTA').value.trim();
+    if (val) { localStorage.setItem(SK, val); showToast('✓ 笔记已保存'); }
+    else { localStorage.removeItem(SK); showToast('笔记已清空'); }
+    closeDrawer();
+  };
+
+  // 自动保存（防抖）
+  let saveTimer;
+  document.getElementById('drawerTA').addEventListener('input', function() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const val = this.value.trim();
+      if (val) localStorage.setItem(SK, val);
+    }, 1500);
+  });
+
+  // 初始化状态
+  refreshStarUI(); refreshReadUI();
+
+  // 如果有已存笔记，在工具栏上加小圆点提示
+  if (localStorage.getItem(SK)) {
+    const noteItem = document.querySelector('.fab-item:last-of-type .fi-icon');
+    if (noteItem) noteItem.textContent = '📋';
+  }
+})();
+</script>
+
+<script>
+
+// Reading progress bar
+(function(){
+  var bar = document.createElement('div');
+  bar.id = 'read-progress';
+  document.body.prepend(bar);
+  function update(){
+    var s = document.documentElement;
+    var pct = s.scrollTop / (s.scrollHeight - s.clientHeight) * 100;
+    bar.style.width = Math.min(pct,100) + '%';
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  update();
+})();
+
+</script>
+
+<script>
+
+// Formula auto-numbering — runs after KaTeX renders
+(function() {
+  function doNumber() {
+    // Extract chapter number from filename in URL
+    var m = location.pathname.match(/em_(\d+)-/);
+    var chap = m ? m[1] : '?';
+    var displays = document.querySelectorAll('.katex-display');
+    displays.forEach(function(el, i) {
+      if (el.querySelector('.eq-num')) return; // already done
+      var span = document.createElement('span');
+      span.className = 'eq-num';
+      span.textContent = '(' + chap + '.' + (i + 1) + ')';
+      el.style.position = 'relative';
+      el.appendChild(span);
+    });
+  }
+  // KaTeX renders via onload on the auto-render script (deferred),
+  // so fire after window load to be safe
+  if (document.readyState === 'complete') {
+    setTimeout(doNumber, 300);
+  } else {
+    window.addEventListener('load', function() { setTimeout(doNumber, 300); });
+  }
+})();
+
+</script>
+
+<script>
+
+// Learning objectives persistence
+(function() {
+  var key = 'phy26_obj_em_1-1';
+  var items = document.querySelectorAll('.obj-item');
+  function save() {
+    var state = Array.from(items).map(function(el) { return el.classList.contains('done'); });
+    localStorage.setItem(key, JSON.stringify(state));
+    updateProgress();
+  }
+  function updateProgress() {
+    var done = document.querySelectorAll('.obj-item.done').length;
+    var prog = document.querySelector('.obj-progress');
+    if (prog) prog.textContent = done + '/' + items.length;
+  }
+  items.forEach(function(item) {
+    item.addEventListener('click', function() {
+      item.classList.toggle('done');
+      save();
+    });
+  });
+  // Load saved state
+  try {
+    var saved = JSON.parse(localStorage.getItem(key) || '[]');
+    items.forEach(function(el, i) { if (saved[i]) el.classList.add('done'); });
+  } catch(e) {}
+  updateProgress();
+})();
+
+</script>
+
+<div class="selftest-wrap">
+  <div class="selftest-header"><span class="selftest-title">&#127891; 课后自测</span><span class="selftest-subtitle">选择后自动评分 · 刷新重做</span><span class="selftest-score">0/3 已答</span></div>
+  <div class="st-question"><span class="st-qnum">Q1.</span>两个点电荷 q₁=+2μC、q₂=−2μC，相距 r=0.1 m，它们之间静电力的大小约为</div>
+  <div class="st-opts" data-qi="0">
+      <div class="st-opt" data-qi="0" data-oi="0"><span class="st-opt-letter">A</span><span>0.36 N</span></div>
+      <div class="st-opt" data-qi="0" data-oi="1"><span class="st-opt-letter">B</span><span>3.6 N</span></div>
+      <div class="st-opt" data-qi="0" data-oi="2"><span class="st-opt-letter">C</span><span>36 N</span></div>
+      <div class="st-opt" data-qi="0" data-oi="3"><span class="st-opt-letter">D</span><span>360 N</span></div>
+  </div>
+  <div class="st-explain" data-qi="0">&#128161; F = kq₁q₂/r² = 9×10⁹×2×10⁻⁶×2×10⁻⁶/0.01 = 9×10⁹×4×10⁻¹²/0.01 = 3.6 N。</div>
+
+  <div class="st-divider"></div>
+  <div class="st-question"><span class="st-qnum">Q2.</span>将一个带电量为 q 的小球分成两半，若使两半之间的库仑斥力最大，两半的电荷量应分别为</div>
+  <div class="st-opts" data-qi="1">
+      <div class="st-opt" data-qi="1" data-oi="0"><span class="st-opt-letter">A</span><span>q/4 和 3q/4</span></div>
+      <div class="st-opt" data-qi="1" data-oi="1"><span class="st-opt-letter">B</span><span>q/3 和 2q/3</span></div>
+      <div class="st-opt" data-qi="1" data-oi="2"><span class="st-opt-letter">C</span><span>q/2 和 q/2</span></div>
+      <div class="st-opt" data-qi="1" data-oi="3"><span class="st-opt-letter">D</span><span>q/5 和 4q/5</span></div>
+  </div>
+  <div class="st-explain" data-qi="1">&#128161; F = kq₁q₂/r² = k(q−q₁)q₁/r²，对 q₁ 求导令 dF/dq₁=0 得 q₁=q/2，两半等量时斥力最大。</div>
+
+  <div class="st-divider"></div>
+  <div class="st-question"><span class="st-qnum">Q3.</span>下列关于库仑定律的说法，正确的是</div>
+  <div class="st-opts" data-qi="2">
+      <div class="st-opt" data-qi="2" data-oi="0"><span class="st-opt-letter">A</span><span>适用于任意形状带电体之间的作用力</span></div>
+      <div class="st-opt" data-qi="2" data-oi="1"><span class="st-opt-letter">B</span><span>两电荷均静止时才成立</span></div>
+      <div class="st-opt" data-qi="2" data-oi="2"><span class="st-opt-letter">C</span><span>力的大小与介质无关</span></div>
+      <div class="st-opt" data-qi="2" data-oi="3"><span class="st-opt-letter">D</span><span>适用条件是点电荷（或可视为点电荷的带电体）</span></div>
+  </div>
+  <div class="st-explain" data-qi="2">&#128161; 库仑定律严格适用于点电荷（或球对称电荷分布）；真空中形式为 F=kq₁q₂/r²，介质中需引入介电常数修正，故"与介质无关"错误。</div>
+  <div class="selftest-footer"><button class="st-reset-btn">↺ 重置</button></div>
+</div>
+
+<script>
+
+// Self-test MCQ runtime
+(function() {
+  var PAGE = 'em_1-1';
+  var DATA = [{"q": "两个点电荷 q₁=+2μC、q₂=−2μC，相距 r=0.1 m，它们之间静电力的大小约为", "opts": ["0.36 N", "3.6 N", "36 N", "360 N"], "ans": 1, "explain": "F = kq₁q₂/r² = 9×10⁹×2×10⁻⁶×2×10⁻⁶/0.01 = 9×10⁹×4×10⁻¹²/0.01 = 3.6 N。"}, {"q": "将一个带电量为 q 的小球分成两半，若使两半之间的库仑斥力最大，两半的电荷量应分别为", "opts": ["q/4 和 3q/4", "q/3 和 2q/3", "q/2 和 q/2", "q/5 和 4q/5"], "ans": 2, "explain": "F = kq₁q₂/r² = k(q−q₁)q₁/r²，对 q₁ 求导令 dF/dq₁=0 得 q₁=q/2，两半等量时斥力最大。"}, {"q": "下列关于库仑定律的说法，正确的是", "opts": ["适用于任意形状带电体之间的作用力", "两电荷均静止时才成立", "力的大小与介质无关", "适用条件是点电荷（或可视为点电荷的带电体）"], "ans": 3, "explain": "库仑定律严格适用于点电荷（或球对称电荷分布）；真空中形式为 F=kq₁q₂/r²，介质中需引入介电常数修正，故\"与介质无关\"错误。"}];
+  var key = 'phy26_st_' + PAGE;
+  var answered = {};
+
+  function load() {
+    try { answered = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) { answered = {}; }
+  }
+  function save() { localStorage.setItem(key, JSON.stringify(answered)); }
+
+  function updateScore() {
+    var total = DATA.length;
+    var correct = Object.values(answered).filter(function(v){ return v === true; }).length;
+    var answered_count = Object.keys(answered).length;
+    var el = document.querySelector('.selftest-score');
+    if (el) el.textContent = answered_count + '/' + total + ' 已答' + (answered_count ? '  ✓' + correct : '');
+  }
+
+  function applyState(qi, optEls, explEl) {
+    if (!(qi in answered)) return;
+    var ansIdx = DATA[qi].ans;
+    optEls.forEach(function(opt, oi) {
+      if (oi === ansIdx) opt.classList.add(answered[qi] === true ? 'correct' : 'show-ans');
+      if (answered[qi] === false) {
+        var chosen = parseInt(opt.dataset.chosen || '-1');
+      }
+    });
+    // mark chosen wrong option
+    optEls.forEach(function(opt) {
+      if (opt.dataset.waschosen === '1' && answered[qi] === false) opt.classList.add('wrong');
+    });
+    if (explEl) explEl.classList.add('visible');
+    optEls.forEach(function(opt) { opt.style.pointerEvents = 'none'; });
+  }
+
+  function init() {
+    load();
+    var wrap = document.querySelector('.selftest-wrap');
+    if (!wrap) return;
+    DATA.forEach(function(item, qi) {
+      var optEls = wrap.querySelectorAll('.st-opts[data-qi="' + qi + '"] .st-opt');
+      var explEl = wrap.querySelector('.st-explain[data-qi="' + qi + '"]');
+      optEls.forEach(function(opt, oi) {
+        opt.addEventListener('click', function() {
+          if (qi in answered) return;
+          var correct = (oi === item.ans);
+          answered[qi] = correct;
+          opt.dataset.waschosen = '1';
+          save();
+          applyState(qi, optEls, explEl);
+          updateScore();
+        });
+      });
+      applyState(qi, optEls, explEl);
+    });
+    updateScore();
+
+    var resetBtn = document.querySelector('.st-reset-btn');
+    if (resetBtn) resetBtn.addEventListener('click', function() {
+      answered = {};
+      save();
+      location.reload();
+    });
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+</script>
+</body>
+</html>

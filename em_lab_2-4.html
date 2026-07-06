@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>实验：静电场能量 — 2-4</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);height: 100vh;color:#fff;overflow: hidden}
+    .topbar{display:flex;align-items:center;gap:14px;padding:16px 28px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(15,12,41,0.7);backdrop-filter:blur(12px)}
+    .back-btn{color:rgba(255,255,255,0.55);font-size:14px;cursor:pointer;text-decoration:none;transition:color .2s}
+    .back-btn:hover{color:#f59e0b}
+    .topbar-title-wrap{display:flex;flex-direction:column;gap:2px}.topbar-title{font-size:16px;font-weight:700}.topbar-course{font-size:11px;color:rgba(255,255,255,0.38);letter-spacing:1px}
+    .topbar-sub{margin-left:auto;font-size:12px;color:rgba(255,255,255,0.3)}
+    .layout{display:flex;height:calc(100vh - 57px);
+  overflow: hidden;
+}
+    .sidebar{
+    display: block;
+width:240px;flex-shrink:0;background:rgba(255,255,255,0.03);border-right:1px solid rgba(255,255,255,0.07);padding:20px 16px;overflow-y:auto
+  }
+  .sidebar > * { margin-bottom: 14px; }
+  .sidebar > *:last-child { margin-bottom: 0; }
+    .ctrl-group h3{font-size:11px;color:rgba(255,255,255,0.38);letter-spacing:1px;margin-bottom:8px;text-transform:uppercase}
+    .divider{height:1px;background:rgba(255,255,255,0.07)}
+    .tab-btns{display:flex;gap:5px;margin-bottom:4px}
+    .tab-btn{flex:1;padding:7px 2px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);font-size:11px;cursor:pointer;text-align:center;color:rgba(255,255,255,0.4);transition:all .18s;font-family:"Microsoft YaHei",sans-serif}
+    .tab-btn.active{background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.5);color:#f59e0b}
+    .charge-btns{display:flex;gap:7px}
+    .charge-btn{flex:1;padding:7px 0;border-radius:9px;border:1.5px solid;font-size:18px;cursor:pointer;text-align:center;transition:all .18s;background:transparent}
+    .charge-btn.pos{border-color:rgba(239,68,68,0.4);color:#f87171}
+    .charge-btn.pos.active{background:rgba(239,68,68,0.18);border-color:#f87171}
+    .charge-btn.neg{border-color:rgba(56,189,248,0.4);color:#38bdf8}
+    .charge-btn.neg.active{background:rgba(56,189,248,0.18);border-color:#38bdf8}
+    .charge-btn.erase{border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.5);font-size:13px}
+    .charge-btn.erase.active{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.4)}
+    .slider-row{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+    .slider-row label{font-size:12.5px;color:rgba(255,255,255,0.6);display:flex;justify-content:space-between}
+    .slider-row label span{color:#f59e0b;font-weight:600}
+    input[type=range]{width:100%;accent-color:#f59e0b}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between}
+    .toggle-row span{font-size:13px;color:rgba(255,255,255,0.6)}
+    .toggle{width:38px;height:20px;border-radius:10px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);cursor:pointer;position:relative;transition:background .2s}
+    .toggle.on{background:rgba(245,158,11,0.5);border-color:#f59e0b}
+    .toggle::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,0.6);transition:left .2s}
+    .toggle.on::after{left:20px;background:#fff}
+    .result-panel{background:rgba(245,158,11,0.05);border:1px solid rgba(245,158,11,0.2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:7px}
+    .result-panel h3{font-size:11px;color:rgba(245,158,11,0.7);letter-spacing:1px}
+    .result-row{display:flex;justify-content:space-between;align-items:baseline}
+    .result-label{font-size:12px;color:rgba(255,255,255,0.45)}
+    .result-value{font-size:13px;font-weight:700;color:#f59e0b}
+    .result-unit{font-size:11px;color:rgba(255,255,255,0.3);margin-left:2px}
+    .clear-btn{padding:7px;border-radius:9px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.5);font-size:12px;cursor:pointer;text-align:center;transition:all .18s;font-family:"Microsoft YaHei",sans-serif}
+    .clear-btn:hover{background:rgba(239,68,68,0.15);color:#f87171;border-color:rgba(239,68,68,0.3)}
+    .canvas-wrap{flex:1;position:relative;overflow:hidden;background:rgba(0,0,0,0.25)}
+    #energyCanvas{display:block;width:100%;height:100%;cursor:crosshair}
+    .formula-bar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(15,12,41,0.88);border:1px solid rgba(245,158,11,0.25);border-radius:10px;padding:9px 18px;font-size:12px;color:rgba(255,255,255,0.5);white-space:nowrap}
+    .probe-tip{position:absolute;pointer-events:none;display:none;background:rgba(10,8,30,0.9);border:1px solid rgba(245,158,11,0.4);border-radius:8px;padding:8px 12px;font-size:11.5px;color:#fcd34d;line-height:1.8;white-space:nowrap}
+    .dt-btn{flex:1;padding:5px 4px;border-radius:7px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.7);font-size:11px;cursor:pointer;font-family:"Microsoft YaHei",sans-serif;transition:background .15s}
+    .dt-btn:hover{background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.4)}
+    .dt-row{display:flex;gap:4px;margin-bottom:4px}
+    .dt-table{width:100%;border-collapse:collapse;font-size:10px}
+    .dt-table th,.dt-table td{padding:2px 4px;border-bottom:1px solid rgba(255,255,255,0.06);color:rgba(255,255,255,0.6);text-align:right}
+    .dt-table th{color:rgba(245,158,11,0.7);text-align:center}
+    .dt-scroll{max-height:80px;overflow-y:auto;margin-bottom:4px}
+    .dt-select{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:7px;color:rgba(255,255,255,0.7);font-size:11px;padding:4px 6px;margin-bottom:4px;font-family:"Microsoft YaHei",sans-serif}
+    #dt-sweep-canvas-24{width:100%;height:80px;border-radius:6px;background:rgba(0,0,0,0.3);margin-bottom:4px;display:block}
+    /* ── 改进三：理论公式联动 ── */
+    .formula-panel{border:1px solid rgba(255,255,255,0.08);border-radius:10px;overflow:hidden}
+    .formula-panel details summary{padding:9px 12px;font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.45);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.03)}
+    .formula-panel details summary::after{content:'▾';transition:transform .25s}
+    .formula-panel details[open] summary::after{transform:rotate(180deg)}
+    .formula-panel .fp-body{padding:10px 12px;font-size:12px;color:rgba(255,255,255,0.5);line-height:2.2;border-top:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02)}
+    .fp-var{font-weight:700;border-radius:3px;padding:0 2px}
+    @keyframes fpFlash{0%,100%{color:var(--fp-ac,#f59e0b);background:transparent}45%{color:#fff;background:rgba(255,255,255,0.15)}}
+    .fp-var.hi{animation:fpFlash 0.6s ease both}
+  
+    .sidebar::-webkit-scrollbar, #sidebar::-webkit-scrollbar { width: 5px; }
+    .sidebar::-webkit-scrollbar-track, #sidebar::-webkit-scrollbar-track { background: transparent; }
+    .sidebar::-webkit-scrollbar-thumb, #sidebar::-webkit-scrollbar-thumb { background: rgba(129,140,248,0.35); border-radius: 3px; }
+    .sidebar::-webkit-scrollbar-thumb:hover, #sidebar::-webkit-scrollbar-thumb:hover { background: rgba(129,140,248,0.6); }
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <a class="back-btn" href="em.html">← 电磁学</a>
+  <div class="topbar-title">⚡ 实验：静电场能量</div>
+  <div class="topbar-sub">§2-4 电场能量密度
+  <a class="note-back-link" href="em_2-4.html" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;border:1px solid rgba(129,140,248,0.3);background:rgba(99,102,241,0.1);color:#a5b4fc;text-decoration:none;font-size:12px;transition:all 0.18s;font-family:'Microsoft YaHei',sans-serif;">&#128214; 笔记§2-4 静电场能量</a>
+</div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <!-- inquiry-panel:em_lab_2-4 -->
+    <div class="inquiry-panel" id="inq-panel-em_lab_2-4">
+      <div class="inquiry-header"><span class="inquiry-header-icon">&#128300;</span><span class="inquiry-header-text">探究引导</span><span class="inquiry-badge" id="inq-badge-em_lab_2-4">0/3</span></div>
+      <div class="inquiry-hook">除颤仪在0.5ms内向心脏释放数百焦静电场能——这些能量就储存在电容器的电场中。</div>
+      <div class="inquiry-tasks">
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_2-4')"><span>放两个同号电荷，让它们靠近一半距离，热图亮度如何变化？总场能如何变化？</span></label>
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_2-4')"><span>放一正一负电荷，两者之间区域比外部更亮还是更暗？</span></label>
+      <label class="inquiry-task"><input type="checkbox" onchange="inqSave('em_lab_2-4')"><span>用参数扫描生成wₑ-q曲线，验证能量密度与电荷量的关系。</span></label>
+      </div>
+      <details class="inquiry-verify">
+        <summary>&#9654; 验证题</summary>
+        <div class="inquiry-q">两个+q电荷相距r时系统总能量为W。若每个变为2q、间距变为2r，总能量变为？</div>
+        <div class="inquiry-opts" id="inq-opts-em_lab_2-4">
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_2-4',0,1)">A. W</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_2-4',1,1)">B. 2W</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_2-4',2,1)">C. 4W</div>
+      <div class="inquiry-opt" onclick="inqAnswer('em_lab_2-4',3,1)">D. 8W</div>
+        </div>
+        <div class="inquiry-answer" id="inq-ans-em_lab_2-4">W∝q²/r，变化后∝(2q)²/(2r)=4q²/2r=2q²/r=2W（B）。</div>
+      </details>
+    </div>
+
+    <div class="ctrl-group">
+      <h3>模式</h3>
+      <div class="tab-btns">
+        <div class="tab-btn active" id="tab1btn" onclick="setTab(1)">能量密度</div>
+        <div class="tab-btn" id="tab2btn" onclick="setTab(2)">电容器</div>
+        <div class="tab-btn" id="tab3btn" onclick="setTab(3)">点电荷系</div>
+      </div>
+    </div>
+
+    <!-- Tab 1 controls -->
+    <div id="ctrl1" style="display:flex;flex-direction:column;gap:8px">
+      <div class="charge-btns">
+        <div class="charge-btn pos active" id="btnPos" onclick="setMode('pos')">＋</div>
+        <div class="charge-btn neg" id="btnNeg" onclick="setMode('neg')">－</div>
+        <div class="charge-btn erase" id="btnErase" onclick="setMode('erase')">✕</div>
+      </div>
+      <div class="slider-row" style="margin-top:8px">
+        <label>电荷量 <span id="qVal">1</span> q</label>
+        <input type="range" id="qSlider" min="0.5" max="3" step="0.5" value="1" oninput="document.getElementById('qVal').textContent=this.value;redraw()">
+      </div>
+      <div class="toggle-row">
+        <span>显示等势线</span>
+        <div class="toggle" id="togEq" onclick="togOpt('Eq')"></div>
+      </div>
+      <div class="toggle-row" style="margin-top:6px">
+        <span>显示电场线</span>
+        <div class="toggle on" id="togFL" onclick="togOpt('FL')"></div>
+      </div>
+    </div>
+
+    <!-- Tab 2 controls -->
+    <div id="ctrl2" style="display:none">
+      <div class="slider-row">
+        <label>电压 V = <span id="vVal2">100</span> V</label>
+        <input type="range" id="vSlider2" min="10" max="300" step="10" value="100" oninput="updateCap()">
+      </div>
+      <div class="slider-row">
+        <label>面积 S = <span id="sVal2">0.10</span> m²</label>
+        <input type="range" id="sSlider2" min="1" max="20" step="1" value="10" oninput="updateCap()">
+      </div>
+      <div class="slider-row">
+        <label>间距 d = <span id="dVal2">5</span> mm</label>
+        <input type="range" id="dSlider2" min="1" max="20" step="1" value="5" oninput="updateCap()">
+      </div>
+      <div class="slider-row">
+        <label>εᵣ = <span id="erVal2">1.0</span></label>
+        <input type="range" id="erSlider2" min="1" max="10" step="0.5" value="1" oninput="updateCap()">
+      </div>
+    </div>
+
+    <!-- Tab 3 controls -->
+    <div id="ctrl3" style="display:none">
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:8px;line-height:1.6">拖动电荷改变位置<br>连线颜色：蓝=吸引，橙=排斥</div>
+      <div class="slider-row">
+        <label>电荷量 <span id="qVal3">2</span> μC</label>
+        <input type="range" id="qSlider3" min="0.5" max="5" step="0.5" value="2" oninput="document.getElementById('qVal3').textContent=this.value;redrawPCS()">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="result-panel">
+      <h3>能量结果</h3>
+      <div class="result-row"><span class="result-label">能量密度 wₑ</span><span><span class="result-value" id="resWe">—</span><span class="result-unit">（相对）</span></span></div>
+      <div class="result-row"><span class="result-label">总场能 Wₑ</span><span><span class="result-value" id="resWtot">—</span><span class="result-unit">（相对）</span></span></div>
+      <div class="result-row" id="capRow" style="display:none"><span class="result-label">½CV²</span><span><span class="result-value" id="resCV">—</span><span class="result-unit">μJ</span></span></div>
+    </div>
+    <div class="clear-btn" onclick="clearCharges()">清除电荷</div>
+    <div class="ctrl-group" style="margin-top:8px">
+      <h3>数据工具</h3>
+      <div class="dt-row">
+        <button class="dt-btn" onclick="dt_record()">记录</button>
+        <button class="dt-btn" onclick="dt_clear()">清空</button>
+        <button class="dt-btn" onclick="dt_csv()">CSV</button>
+      </div>
+      <div class="dt-scroll">
+        <table class="dt-table">
+          <thead><tr><th>模式</th><th>wₑ</th><th>W(μJ)</th></tr></thead>
+          <tbody id="dt-tbody-24"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase">参数扫描</div>
+        <select class="dt-select" id="dt-sweep-param-24">
+          <option value="V">V → W (电容器)</option>
+          <option value="d">d → C (电容器)</option>
+          <option value="q">q → W_总 (点电荷)</option>
+        </select>
+        <button class="dt-btn" style="width:100%;margin-bottom:4px" onclick="dt_sweep()">扫描</button>
+        <canvas id="dt-sweep-canvas-24"></canvas>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase">对比模式</div>
+        <div class="dt-row">
+          <button class="dt-btn" id="dt-sA-24" onclick="dt_saveA()">存A</button>
+          <button class="dt-btn" id="dt-sB-24" onclick="dt_saveB()">存B</button>
+          <button class="dt-btn" id="dt-cmp-24" onclick="dt_compare()">对比</button>
+        </div>
+        <div id="dt-cmp-info-24" style="font-size:0.65rem;color:#64748b;margin-top:2px"></div>
+      </div>
+    </div>
+    <!-- 理论公式 -->
+    <div class="formula-panel" style="--fp-ac:#f59e0b">
+      <details open>
+        <summary>理论公式</summary>
+        <div class="fp-body">
+          <span class="fp-var" id="fpv_we" style="color:#f59e0b">wₑ</span> = ½ε₀<span class="fp-var" id="fpv_E24" style="color:#f59e0b">E</span>²<br>
+          <span class="fp-var" id="fpv_W24" style="color:#f59e0b">W</span> = ½<span class="fp-var" id="fpv_C24" style="color:#f59e0b">C</span><span class="fp-var" id="fpv_V24" style="color:#f59e0b">V</span>²
+        </div>
+      </details>
+    </div>
+    <div class="report-fab" style="padding-top:12px">
+      <button class="report-fab-btn" onclick="openReport()">
+        <span class="rfb-icon">📄</span> 生成实验报告
+      </button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="energyCanvas"></canvas>
+    <div class="formula-bar" id="fbar">wₑ = ½ε₀E²  |  Wₑ = ∫wₑ dV  |  W = ½CV²</div>
+    <div class="probe-tip" id="probeTip"></div>
+  </div>
+</div>
+
+<script>
+const canvas=document.getElementById('energyCanvas');
+const ctx=canvas.getContext('2d');
+const eps0=8.854e-12;
+const k=9e9;
+
+function plasmaColor(t) {
+  const stops = [
+    [13,8,135],[84,2,163],[139,10,165],[185,50,137],
+    [219,92,104],[244,136,73],[254,188,43],[240,249,33]
+  ];
+  const s = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+  const i = Math.min(Math.floor(s), stops.length - 2);
+  const f = s - i;
+  return [
+    Math.round(stops[i][0] + f * (stops[i+1][0] - stops[i][0])),
+    Math.round(stops[i][1] + f * (stops[i+1][1] - stops[i][1])),
+    Math.round(stops[i][2] + f * (stops[i+1][2] - stops[i][2]))
+  ];
+}
+
+let activeTab=1;
+let mode='pos';
+let charges=[];
+let showEq=false, showFL=true;
+let dragging=null, dragOffX=0, dragOffY=0;
+let mouseX=0, mouseY=0;
+
+// RAF state
+let simT=0;
+let _rafFrameCount=0;
+
+// PCS particle streams: 4 particles per field-line pair (3 pairs = 12 total)
+const pcsParticles = Array.from({length:12},(_,i)=>({t:i/4%1}));
+
+// Point charge system tab charges (fixed layout)
+const pcsCharges=[
+  {x:0,y:0,q:1,sign:1},
+  {x:0,y:0,q:1,sign:-1},
+  {x:0,y:0,q:1,sign:1}
+];
+let pcsInit=false;
+let pcsDragging=null, pcsDragOx=0, pcsDragOy=0;
+
+function setTab(t){
+  activeTab=t;
+  [1,2,3].forEach(i=>{
+    document.getElementById('tab'+i+'btn').classList.toggle('active',i===t);
+    document.getElementById('ctrl'+i).style.display=i===t?'flex':'none';
+    if(i===2||i===3) document.getElementById('ctrl'+i).style.flexDirection='column';
+  });
+  document.getElementById('capRow').style.display=t===2?'flex':'none';
+  if(t===2) updateCap();
+  else if(t===3){if(!pcsInit)initPCS();redrawPCS();}
+  else redraw();
+}
+
+function setMode(m){
+  mode=m;
+  document.getElementById('btnPos').classList.toggle('active',m==='pos');
+  document.getElementById('btnNeg').classList.toggle('active',m==='neg');
+  document.getElementById('btnErase').classList.toggle('active',m==='erase');
+}
+function togOpt(n){
+  if(n==='Eq')showEq=!showEq;
+  else showFL=!showFL;
+  document.getElementById('tog'+n).classList.toggle('on',eval('show'+n));
+  redraw();
+}
+function clearCharges(){charges=[];redraw();}
+
+function resize(){
+  canvas.width=canvas.parentElement.clientWidth;
+  canvas.height=canvas.parentElement.clientHeight;
+  if(!pcsInit&&activeTab===3) initPCS();
+  else if(activeTab===3) repositionPCS();
+  if(activeTab===1)redraw();
+  else if(activeTab===2)updateCap();
+  else redrawPCS();
+}
+window.addEventListener('resize',resize);
+
+// ── Field functions ──
+function field(x,y){
+  let ex=0,ey=0;
+  for(const c of charges){
+    const dx=x-c.x,dy=y-c.y,r2=dx*dx+dy*dy;
+    if(r2<1)continue;
+    const r=Math.sqrt(r2),k2=c.q/(r2*r);
+    ex+=k2*dx;ey+=k2*dy;
+  }
+  return[ex,ey];
+}
+function potential(x,y){
+  let v=0;
+  for(const c of charges){const r=Math.sqrt((x-c.x)**2+(y-c.y)**2);if(r<1)continue;v+=c.q/r;}
+  return v;
+}
+
+// ── Tab 1: Energy density map ──
+function drawEnergyMap(){
+  if(!charges.length)return;
+  const W=canvas.width,H=canvas.height,step=8;
+  const cols=Math.ceil(W/step),rows=Math.ceil(H/step);
+  let maxWe=0;
+  const we=[];
+  for(let r=0;r<rows;r++){we[r]=[];for(let c=0;c<cols;c++){const[ex,ey]=field(c*step,r*step);const em2=ex*ex+ey*ey;we[r][c]=em2;maxWe=Math.max(maxWe,em2);}}
+  if(maxWe===0)return;
+  let totalWe=0;
+  const img=ctx.createImageData(W,H);
+  const step2=step;
+  const cols2=cols,rows2=rows;
+  for(let py2=0;py2<H;py2++){
+    for(let px2=0;px2<W;px2++){
+      const fc=px2/step2,fr=py2/step2;
+      const c0=Math.floor(fc),r0=Math.floor(fr);
+      const c1=Math.min(c0+1,cols2-1),r1=Math.min(r0+1,rows2-1);
+      const wc=fc-c0,wr=fr-r0;
+      const val=we[r0][c0]*(1-wc)*(1-wr)+we[r0][c1]*wc*(1-wr)
+               +we[r1][c0]*(1-wc)*wr+we[r1][c1]*wc*wr;
+      const t=Math.min(Math.log1p(val)/Math.log1p(maxWe),1);
+      const [rr,gg,bb]=plasmaColor(t);
+      const idx=(py2*W+px2)*4;
+      img.data[idx]=rr;img.data[idx+1]=gg;img.data[idx+2]=bb;
+      img.data[idx+3]=Math.round(t*160+10);
+    }
+  }
+  ctx.putImageData(img,0,0);
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) totalWe+=Math.min(we[r][c]/maxWe,1);
+  // peak value at mouse
+  const[ex,ey]=field(mouseX,mouseY);
+  const em=Math.sqrt(ex*ex+ey*ey);
+  const we_mouse=em*em;
+  document.getElementById('resWe').textContent=(we_mouse/maxWe).toFixed(4);
+  document.getElementById('resWtot').textContent=(totalWe/1000).toFixed(3);
+}
+
+function drawEquipotentials(){
+  const W=canvas.width,H=canvas.height,step=24;
+  const cols=Math.floor(W/step)+1,rows=Math.floor(H/step)+1;
+  const grid=[];let vmin=Infinity,vmax=-Infinity;
+  for(let r=0;r<rows;r++){grid[r]=[];for(let c=0;c<cols;c++){const v=potential(c*step,r*step);grid[r][c]=v;if(isFinite(v)&&Math.abs(v)<1e6){vmin=Math.min(vmin,v);vmax=Math.max(vmax,v);}}}
+  if(!isFinite(vmin))return;
+  ctx.save();ctx.strokeStyle='rgba(200,160,255,0.45)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  for(let l=1;l<14;l++){
+    const iso=vmin+(vmax-vmin)*l/14;
+    for(let r=0;r<rows-1;r++) for(let c=0;c<cols-1;c++){
+      const v00=grid[r][c],v10=grid[r][c+1],v01=grid[r+1][c],v11=grid[r+1][c+1];
+      const x0=c*step,y0=r*step,pts=[];
+      if((v00-iso)*(v10-iso)<0){const t=(iso-v00)/(v10-v00);pts.push([x0+t*step,y0]);}
+      if((v10-iso)*(v11-iso)<0){const t=(iso-v10)/(v11-v10);pts.push([x0+step,y0+t*step]);}
+      if((v01-iso)*(v11-iso)<0){const t=(iso-v01)/(v11-v01);pts.push([x0+t*step,y0+step]);}
+      if((v00-iso)*(v01-iso)<0){const t=(iso-v00)/(v01-v00);pts.push([x0,y0+t*step]);}
+      if(pts.length>=2){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);ctx.lineTo(pts[1][0],pts[1][1]);ctx.stroke();}
+    }
+  }
+  ctx.restore();
+}
+
+function traceFL(sx,sy,sign){
+  const step=4,maxS=1500;
+  ctx.beginPath();ctx.moveTo(sx,sy);
+  let x=sx,y=sy,d=0;
+  for(let i=0;i<maxS;i++){
+    let[ex,ey]=field(x,y);const em=Math.sqrt(ex*ex+ey*ey);if(em<1e-10)break;
+    ex/=em;ey/=em;
+    const nx=x+sign*step*ex,ny=y+sign*step*ey;
+    let hit=false;
+    for(const c of charges){if(c.q*sign<0&&(nx-c.x)**2+(ny-c.y)**2<100){hit=true;break;}}
+    if(hit){ctx.lineTo(nx,ny);break;}
+    if(nx<0||nx>canvas.width||ny<0||ny>canvas.height)break;
+    ctx.lineTo(nx,ny);
+    d+=step;if(d>=50){d=0;const ang=Math.atan2(sign*ey,sign*ex),as=6;ctx.save();ctx.translate(nx,ny);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-as,-as*0.4);ctx.lineTo(-as,as*0.4);ctx.closePath();ctx.fillStyle=ctx.strokeStyle;ctx.fill();ctx.restore();ctx.beginPath();ctx.moveTo(nx,ny);}
+    x=nx;y=ny;
+  }
+  ctx.stroke();
+}
+
+function redraw(){
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  if(!charges.length){
+    ctx.fillStyle='rgba(255,255,255,0.15)';ctx.font='14px "Microsoft YaHei"';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('点击画布放置电荷，观察电场能量密度分布',W/2,H/2);
+    document.getElementById('resWe').textContent='—';
+    document.getElementById('resWtot').textContent='—';
+    return;
+  }
+  drawEnergyMap();
+  if(showEq)drawEquipotentials();
+  if(showFL){
+    charges.forEach(c=>{
+      const n=12*Math.abs(c.q);
+      for(let i=0;i<n;i++){const a=2*Math.PI*i/n;ctx.strokeStyle='rgba(255,210,60,0.55)';ctx.lineWidth=1.1;traceFL(c.x+14*Math.cos(a),c.y+14*Math.sin(a),c.q>0?1:-1);}
+    });
+  }
+  // draw charges
+  charges.forEach(c=>{
+    const r=12+4*(Math.abs(c.q)-0.5),col=c.q>0?'#f87171':'#38bdf8';
+    ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fillStyle=col+'33';ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(c.q>0?'＋':'－',c.x,c.y+1);
+  });
+}
+
+// ── Tab 2: Capacitor energy ──
+function updateCap(){
+  const V=parseInt(document.getElementById('vSlider2').value);
+  const S=parseInt(document.getElementById('sSlider2').value)*0.01;
+  const d=parseInt(document.getElementById('dSlider2').value)*1e-3;
+  const er=parseFloat(document.getElementById('erSlider2').value);
+  document.getElementById('vVal2').textContent=V;
+  document.getElementById('sVal2').textContent=S.toFixed(2);
+  document.getElementById('dVal2').textContent=(d*1000).toFixed(0);
+  document.getElementById('erVal2').textContent=er.toFixed(1);
+  const C=eps0*er*S/d;
+  const E=V/d;
+  const We=0.5*C*V*V;
+  const we=0.5*eps0*er*E*E;
+  document.getElementById('resWe').textContent=(we).toFixed(2);
+  document.getElementById('resWtot').textContent=(We*1e6).toFixed(3);
+  document.getElementById('resCV').textContent=(We*1e6).toFixed(3);
+  drawCap(V,C,E,We,we,er,S,d);
+}
+
+function drawCap(V,C,E,We,we,er,S,d){
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const px=80,py=80,pw=W-160,ph=H-180;
+  const dSlVal=parseInt(document.getElementById('dSlider2').value);
+  const gapPx=20+(dSlVal-1)/19*100;
+  const topY=py+(ph-gapPx)/2-18, botY=topY+18+gapPx;
+
+  // energy density color fill — plasma colormap
+  const Enormed=Math.min(E/200000,1);
+  const gapImg=ctx.createImageData(pw,Math.ceil(gapPx));
+  for(let yi=0;yi<Math.ceil(gapPx);yi++){
+    for(let xi=0;xi<pw;xi++){
+      const t=Enormed;
+      const [rr,gg,bb]=plasmaColor(t);
+      const idx=(yi*pw+xi)*4;
+      gapImg.data[idx]=rr;gapImg.data[idx+1]=gg;gapImg.data[idx+2]=bb;
+      gapImg.data[idx+3]=Math.round(t*140+10);
+    }
+  }
+  ctx.putImageData(gapImg,px,topY+18);
+
+  // plates
+  const g1=ctx.createLinearGradient(0,topY,0,topY+18);g1.addColorStop(0,'rgba(239,68,68,0.6)');g1.addColorStop(1,'rgba(180,40,40,0.4)');
+  ctx.fillStyle=g1;ctx.beginPath();ctx.roundRect(px,topY,pw,18,3);ctx.fill();
+  ctx.strokeStyle='rgba(239,68,68,0.7)';ctx.lineWidth=1.5;ctx.stroke();
+  const g2=ctx.createLinearGradient(0,botY,0,botY+18);g2.addColorStop(0,'rgba(30,80,200,0.4)');g2.addColorStop(1,'rgba(56,189,248,0.6)');
+  ctx.fillStyle=g2;ctx.beginPath();ctx.roundRect(px,botY,pw,18,3);ctx.fill();
+  ctx.strokeStyle='rgba(56,189,248,0.7)';ctx.lineWidth=1.5;ctx.stroke();
+
+  // energy arrows (downward inside gap)
+  const nArr=7;
+  for(let i=1;i<=nArr;i++){
+    const ax=px+i*pw/(nArr+1), ay=(topY+18+botY)/2;
+    ctx.strokeStyle=`rgba(245,158,11,${0.4+Enormed*0.5})`;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(ax,topY+22);ctx.lineTo(ax,botY-4);ctx.stroke();
+    ctx.fillStyle=`rgba(245,158,11,${0.4+Enormed*0.5})`;
+    ctx.beginPath();ctx.moveTo(ax,botY-4);ctx.lineTo(ax-5,botY-12);ctx.lineTo(ax+5,botY-12);ctx.closePath();ctx.fill();
+  }
+
+  // labels
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='12px "Microsoft YaHei"';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText(`εᵣ = ${er}`,W/2,topY+22+(gapPx-16)/2);
+  ctx.fillStyle='rgba(245,158,11,0.8)';ctx.font='bold 13px "Microsoft YaHei"';
+  ctx.fillText(`E = ${(E/1000).toFixed(1)} kV/m`,W/2,topY+22+(gapPx+16)/2);
+
+  // energy bar (right side)
+  const barX=W-60,barMaxH=ph,barH=Math.min(We*1e6/500*barMaxH,barMaxH);
+  ctx.fillStyle='rgba(245,158,11,0.1)';ctx.fillRect(barX,py,30,barMaxH);
+  ctx.fillStyle='rgba(245,158,11,0.6)';ctx.fillRect(barX,py+barMaxH-barH,30,barH);
+  ctx.strokeStyle='rgba(245,158,11,0.3)';ctx.lineWidth=1;ctx.strokeRect(barX,py,30,barMaxH);
+  ctx.fillStyle='rgba(245,158,11,0.7)';ctx.font='11px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText(`Wₑ`,barX+15,py+barMaxH+14);
+  ctx.fillText(`${(We*1e6).toFixed(2)}μJ`,barX+15,py+barMaxH+28);
+
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='13px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText(`C = ε₀·${er}·S/d = ${(C*1e12).toFixed(2)} pF  |  W = ½CV² = ${(We*1e6).toFixed(3)} μJ`,W/2,H-20);
+}
+
+// ── Tab 3: Point charge system energy ──
+function initPCS(){
+  const W=canvas.width,H=canvas.height;
+  pcsCharges[0]={x:W/2-120,y:H/2,q:1,sign:1};
+  pcsCharges[1]={x:W/2+120,y:H/2,q:-1,sign:-1};
+  pcsCharges[2]={x:W/2,y:H/2-100,q:1,sign:1};
+  pcsInit=true;
+}
+function repositionPCS(){
+  const W=canvas.width,H=canvas.height;
+  const cx=W/2,cy=H/2;
+  pcsCharges[0].x=cx-120;pcsCharges[0].y=cy;
+  pcsCharges[1].x=cx+120;pcsCharges[1].y=cy;
+  pcsCharges[2].x=cx;pcsCharges[2].y=cy-100;
+}
+
+function redrawPCS(){
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const qMag=parseFloat(document.getElementById('qSlider3').value)*1e-6;
+  for(let i=0;i<3;i++) pcsCharges[i].q=pcsCharges[i].sign*qMag;
+
+  // compute pair energies
+  let Wtot=0;
+  const pairs=[];
+  for(let i=0;i<3;i++) for(let j=i+1;j<3;j++){
+    const dx=pcsCharges[i].x-pcsCharges[j].x,dy=pcsCharges[i].y-pcsCharges[j].y;
+    const rPx=Math.sqrt(dx*dx+dy*dy);
+    const rM=rPx/1000;
+    const Wij=k*pcsCharges[i].q*pcsCharges[j].q/rM;
+    pairs.push({i,j,Wij,rPx});
+    Wtot+=Wij;
+  }
+
+  // draw interaction lines
+  pairs.forEach(({i,j,Wij})=>{
+    const ci=pcsCharges[i],cj=pcsCharges[j];
+    const attract=Wij<0;
+    const t=Math.min(Math.abs(Wij)/1e-3,1);
+    const col=attract?`rgba(56,189,248,${0.3+t*0.5})`:`rgba(251,146,60,${0.3+t*0.5})`;
+    ctx.strokeStyle=col;ctx.lineWidth=2+t*2;
+    ctx.beginPath();ctx.moveTo(ci.x,ci.y);ctx.lineTo(cj.x,cj.y);ctx.stroke();
+    const mx=(ci.x+cj.x)/2,my=(ci.y+cj.y)/2;
+    ctx.fillStyle=col;ctx.font='11px "Microsoft YaHei"';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(`${Wij>0?'+':''}${(Wij*1e6).toFixed(2)} μJ`,mx,my-10);
+  });
+
+  // draw charges
+  pcsCharges.forEach((c,i)=>{
+    const col=c.sign>0?'#f87171':'#38bdf8';
+    ctx.beginPath();ctx.arc(c.x,c.y,18,0,Math.PI*2);
+    ctx.fillStyle=col+'33';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(c.sign>0?'＋':'－',c.x,c.y+1);
+    ctx.fillStyle='rgba(255,255,255,0.45)';ctx.font='11px "Microsoft YaHei"';ctx.textBaseline='top';
+    ctx.fillText(`q${i+1}=${c.sign>0?'+':''}${(c.q*1e6).toFixed(1)}μC`,c.x,c.y+22);
+  });
+
+  document.getElementById('resWtot').textContent=(Wtot*1e6).toFixed(3);
+  document.getElementById('resWe').textContent=Wtot>0?'正（排斥）':'负（吸引）';
+
+  ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='13px "Microsoft YaHei"';ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText(`W_总 = Σ k·qi·qj/rij = ${(Wtot*1e6).toFixed(3)} μJ`,W/2,16);
+}
+
+// ── Interaction ──
+function getPos(e){
+  const rect=canvas.getBoundingClientRect();
+  return[(e.clientX-rect.left)*canvas.width/rect.width,(e.clientY-rect.top)*canvas.height/rect.height];
+}
+function nearCharge(arr,x,y,r=25){
+  for(let i=arr.length-1;i>=0;i--){if((x-arr[i].x)**2+(y-arr[i].y)**2<r*r)return i;}return -1;
+}
+
+canvas.addEventListener('mousedown',e=>{
+  const[x,y]=getPos(e);
+  if(activeTab===1){
+    const idx=nearCharge(charges,x,y);
+    if(mode==='erase'){if(idx>=0){charges.splice(idx,1);redraw();}return;}
+    if(idx>=0){dragging=idx;dragOffX=x-charges[idx].x;dragOffY=y-charges[idx].y;}
+    else{const q=parseFloat(document.getElementById('qSlider').value)*(mode==='neg'?-1:1);charges.push({x,y,q});redraw();}
+  } else if(activeTab===3){
+    const idx=nearCharge(pcsCharges,x,y);
+    if(idx>=0){pcsDragging=idx;pcsDragOx=x-pcsCharges[idx].x;pcsDragOy=y-pcsCharges[idx].y;}
+  }
+});
+
+canvas.addEventListener('mousemove',e=>{
+  const[x,y]=getPos(e);mouseX=x;mouseY=y;
+  if(activeTab===1){
+    if(dragging!==null){charges[dragging].x=x-dragOffX;charges[dragging].y=y-dragOffY;redraw();}
+    else if(charges.length>0){
+      const[ex,ey]=field(x,y);const em=Math.sqrt(ex*ex+ey*ey);
+      const tip=document.getElementById('probeTip');
+      tip.style.display='block';
+      const rect=canvas.parentElement.getBoundingClientRect();
+      tip.style.left=(e.clientX-rect.left+14)+'px';tip.style.top=(e.clientY-rect.top+14)+'px';
+      tip.innerHTML=`wₑ ∝ |E|² = ${(em*em).toFixed(4)}<br>V = ${potential(x,y).toFixed(3)}`;
+      redraw();
+    }
+  } else if(activeTab===3&&pcsDragging!==null){
+    pcsCharges[pcsDragging].x=x-pcsDragOx;pcsCharges[pcsDragging].y=y-pcsDragOy;
+    redrawPCS();
+  }
+});
+
+canvas.addEventListener('mouseup',()=>{dragging=null;pcsDragging=null;});
+canvas.addEventListener('mouseleave',()=>{dragging=null;pcsDragging=null;document.getElementById('probeTip').style.display='none';});
+
+// ── RAF loop ──
+let _lastTs24 = 0;
+function rafRedraw(ts){
+  const dt = Math.min((ts - (_lastTs24||ts))/1000, 0.05);
+  _lastTs24 = ts;
+  simT += dt;
+  _rafFrameCount++;
+  if(activeTab===1) _rafTab1();
+  else if(activeTab===2) _rafTab2();
+  else if(activeTab===3) _rafTab3();
+  requestAnimationFrame(rafRedraw);
+}
+
+function _rafTab1(){
+  if(!charges.length) return;
+  // Throttle expensive heatmap to every 4 frames; charge glow runs every frame
+  if(_rafFrameCount % 4 !== 0) {
+    // Only redraw charges with updated glow — overlay on top of last heatmap frame
+    // We must do full redraw to avoid double-painting; skip if dragging to avoid jank
+    if(dragging !== null) return;
+  }
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  _drawEnergyMapPulsed();
+  if(showEq) drawEquipotentials();
+  if(showFL){
+    charges.forEach(c=>{
+      const n=12*Math.abs(c.q);
+      for(let i=0;i<n;i++){const a=2*Math.PI*i/n;ctx.strokeStyle='rgba(255,210,60,0.55)';ctx.lineWidth=1.1;traceFL(c.x+14*Math.cos(a),c.y+14*Math.sin(a),c.q>0?1:-1);}
+    });
+  }
+  // breathing glow on charges
+  const blur = 18 + 8*Math.sin(simT*4);
+  charges.forEach(c=>{
+    const r=12+4*(Math.abs(c.q)-0.5),col=c.q>0?'#f87171':'#38bdf8';
+    ctx.save();
+    ctx.shadowBlur=blur; ctx.shadowColor=col;
+    ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fillStyle=col+'33';ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(c.q>0?'＋':'－',c.x,c.y+1);
+  });
+}
+
+function _drawEnergyMapPulsed(){
+  if(!charges.length)return;
+  const W=canvas.width,H=canvas.height,step=8;
+  const cols=Math.ceil(W/step),rows=Math.ceil(H/step);
+  let maxWe=0;
+  const we=[];
+  for(let r=0;r<rows;r++){we[r]=[];for(let c=0;c<cols;c++){const[ex,ey]=field(c*step,r*step);const em2=ex*ex+ey*ey;we[r][c]=em2;maxWe=Math.max(maxWe,em2);}}
+  if(maxWe===0)return;
+  let totalWe=0;
+  const img=ctx.createImageData(W,H);
+  const pulseM = 0.85 + 0.15*Math.sin(simT*1.5);
+  for(let py2=0;py2<H;py2++){
+    for(let px2=0;px2<W;px2++){
+      const fc=px2/step,fr=py2/step;
+      const c0=Math.floor(fc),r0=Math.floor(fr);
+      const c1=Math.min(c0+1,cols-1),r1=Math.min(r0+1,rows-1);
+      const wc=fc-c0,wr=fr-r0;
+      const val=we[r0][c0]*(1-wc)*(1-wr)+we[r0][c1]*wc*(1-wr)
+               +we[r1][c0]*(1-wc)*wr+we[r1][c1]*wc*wr;
+      const t=Math.min(Math.log1p(val)/Math.log1p(maxWe),1);
+      const [rr,gg,bb]=plasmaColor(t);
+      const idx=(py2*W+px2)*4;
+      img.data[idx]=rr;img.data[idx+1]=gg;img.data[idx+2]=bb;
+      img.data[idx+3]=Math.round((t*160+10)*pulseM);
+    }
+  }
+  ctx.putImageData(img,0,0);
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) totalWe+=Math.min(we[r][c]/maxWe,1);
+  const[ex,ey]=field(mouseX,mouseY);
+  const em=Math.sqrt(ex*ex+ey*ey);
+  document.getElementById('resWe').textContent=(em*em/maxWe).toFixed(4);
+  document.getElementById('resWtot').textContent=(totalWe/1000).toFixed(3);
+}
+
+function _rafTab2(){
+  // redraw capacitor with animated gap glow and flowing arrows
+  const V=parseInt(document.getElementById('vSlider2').value);
+  const S=parseInt(document.getElementById('sSlider2').value)*0.01;
+  const d=parseInt(document.getElementById('dSlider2').value)*1e-3;
+  const er=parseFloat(document.getElementById('erSlider2').value);
+  const C=eps0*er*S/d;
+  const E=V/d;
+  const We=0.5*C*V*V;
+  const we=0.5*eps0*er*E*E;
+  _drawCapAnimated(V,C,E,We,we,er,S,d);
+}
+
+function _drawCapAnimated(V,C,E,We,we,er,S,d){
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const px=80,py=80,pw=W-160,ph=H-180;
+  const dSlVal=parseInt(document.getElementById('dSlider2').value);
+  const gapPx=20+(dSlVal-1)/19*100;
+  const topY=py+(ph-gapPx)/2-18, botY=topY+18+gapPx;
+
+  const Enormed=Math.min(E/200000,1);
+  const baseA = Math.round(Enormed*140+10);
+  const pulseA = Math.round(baseA * (0.8 + 0.2*Math.sin(simT*2)));
+  const gapImg=ctx.createImageData(pw,Math.ceil(gapPx));
+  for(let yi=0;yi<Math.ceil(gapPx);yi++){
+    for(let xi=0;xi<pw;xi++){
+      const [rr,gg,bb]=plasmaColor(Enormed);
+      const idx=(yi*pw+xi)*4;
+      gapImg.data[idx]=rr;gapImg.data[idx+1]=gg;gapImg.data[idx+2]=bb;
+      gapImg.data[idx+3]=pulseA;
+    }
+  }
+  ctx.putImageData(gapImg,px,topY+18);
+
+  // plates
+  const g1=ctx.createLinearGradient(0,topY,0,topY+18);g1.addColorStop(0,'rgba(239,68,68,0.6)');g1.addColorStop(1,'rgba(180,40,40,0.4)');
+  ctx.fillStyle=g1;ctx.save();ctx.shadowColor='rgba(239,68,68,0.6)';ctx.shadowBlur=6+3*Math.sin(simT*2);
+  ctx.beginPath();ctx.roundRect(px,topY,pw,18,3);ctx.fill();
+  ctx.strokeStyle='rgba(239,68,68,0.7)';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+  const g2=ctx.createLinearGradient(0,botY,0,botY+18);g2.addColorStop(0,'rgba(30,80,200,0.4)');g2.addColorStop(1,'rgba(56,189,248,0.6)');
+  ctx.fillStyle=g2;ctx.save();ctx.shadowColor='rgba(56,189,248,0.6)';ctx.shadowBlur=6+3*Math.sin(simT*2);
+  ctx.beginPath();ctx.roundRect(px,botY,pw,18,3);ctx.fill();
+  ctx.strokeStyle='rgba(56,189,248,0.7)';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+
+  // flowing field arrows
+  const nArr=7;
+  const flowOffset=(simT*0.5)%1;
+  for(let i=1;i<=nArr;i++){
+    const ax=px+i*pw/(nArr+1);
+    const y1=topY+22, y2=botY-4;
+    ctx.strokeStyle=`rgba(245,158,11,${0.4+Enormed*0.5})`;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(ax,y1);ctx.lineTo(ax,y2);ctx.stroke();
+    const ay=y1+flowOffset*(y2-y1);
+    ctx.fillStyle=`rgba(245,158,11,${0.4+Enormed*0.5})`;
+    ctx.beginPath();ctx.moveTo(ax,ay+6);ctx.lineTo(ax-5,ay-2);ctx.lineTo(ax+5,ay-2);ctx.closePath();ctx.fill();
+  }
+
+  // labels
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='12px "Microsoft YaHei"';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText(`εᵣ = ${er}`,W/2,topY+22+(gapPx-16)/2);
+  ctx.fillStyle='rgba(245,158,11,0.8)';ctx.font='bold 13px "Microsoft YaHei"';
+  ctx.fillText(`E = ${(E/1000).toFixed(1)} kV/m`,W/2,topY+22+(gapPx+16)/2);
+
+  const barX=W-60,barMaxH=ph,barH=Math.min(We*1e6/500*barMaxH,barMaxH);
+  ctx.fillStyle='rgba(245,158,11,0.1)';ctx.fillRect(barX,py,30,barMaxH);
+  ctx.fillStyle='rgba(245,158,11,0.6)';ctx.fillRect(barX,py+barMaxH-barH,30,barH);
+  ctx.strokeStyle='rgba(245,158,11,0.3)';ctx.lineWidth=1;ctx.strokeRect(barX,py,30,barMaxH);
+  ctx.fillStyle='rgba(245,158,11,0.7)';ctx.font='11px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText(`Wₑ`,barX+15,py+barMaxH+14);
+  ctx.fillText(`${(We*1e6).toFixed(2)}μJ`,barX+15,py+barMaxH+28);
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='13px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText(`C = ε₀·${er}·S/d = ${(C*1e12).toFixed(2)} pF  |  W = ½CV² = ${(We*1e6).toFixed(3)} μJ`,W/2,H-20);
+}
+
+function _rafTab3(){
+  // advance particle streams and redraw PCS
+  pcsParticles.forEach((p,i)=>{ p.t=(p.t+0.004)%1; });
+  _redrawPCSAnimated();
+}
+
+function _redrawPCSAnimated(){
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const qMag=parseFloat(document.getElementById('qSlider3').value)*1e-6;
+  for(let i=0;i<3;i++) pcsCharges[i].q=pcsCharges[i].sign*qMag;
+
+  let Wtot=0;
+  const pairs=[];
+  for(let i=0;i<3;i++) for(let j=i+1;j<3;j++){
+    const dx=pcsCharges[i].x-pcsCharges[j].x,dy=pcsCharges[i].y-pcsCharges[j].y;
+    const rPx=Math.sqrt(dx*dx+dy*dy);
+    const rM=rPx/1000;
+    const Wij=k*pcsCharges[i].q*pcsCharges[j].q/rM;
+    pairs.push({i,j,Wij,rPx});
+    Wtot+=Wij;
+  }
+
+  // draw interaction lines
+  pairs.forEach(({i,j,Wij})=>{
+    const ci=pcsCharges[i],cj=pcsCharges[j];
+    const attract=Wij<0;
+    const t=Math.min(Math.abs(Wij)/1e-3,1);
+    const col=attract?`rgba(56,189,248,${0.3+t*0.5})`:`rgba(251,146,60,${0.3+t*0.5})`;
+    ctx.strokeStyle=col;ctx.lineWidth=2+t*2;
+    ctx.beginPath();ctx.moveTo(ci.x,ci.y);ctx.lineTo(cj.x,cj.y);ctx.stroke();
+    const mx=(ci.x+cj.x)/2,my=(ci.y+cj.y)/2;
+    ctx.fillStyle=col;ctx.font='11px "Microsoft YaHei"';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(`${Wij>0?'+':''}${(Wij*1e6).toFixed(2)} μJ`,mx,my-10);
+  });
+
+  // plasma particle streams along each pair line
+  pairs.forEach(({i,j,Wij},pairIdx)=>{
+    const ci=pcsCharges[i],cj=pcsCharges[j];
+    const attract=Wij<0;
+    for(let p=0;p<4;p++){
+      const particle=pcsParticles[pairIdx*4+p];
+      const tt=particle.t;
+      const px2=ci.x+(cj.x-ci.x)*tt;
+      const py2=ci.y+(cj.y-ci.y)*tt;
+      const [rr,gg,bb]=plasmaColor(0.3+0.7*tt);
+      ctx.beginPath();ctx.arc(px2,py2,3,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${rr},${gg},${bb},0.9)`;
+      ctx.fill();
+    }
+  });
+
+  // draw charges
+  pcsCharges.forEach((c,i)=>{
+    const col=c.sign>0?'#f87171':'#38bdf8';
+    ctx.beginPath();ctx.arc(c.x,c.y,18,0,Math.PI*2);
+    ctx.fillStyle=col+'33';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(c.sign>0?'＋':'－',c.x,c.y+1);
+    ctx.fillStyle='rgba(255,255,255,0.45)';ctx.font='11px "Microsoft YaHei"';ctx.textBaseline='top';
+    ctx.fillText(`q${i+1}=${c.sign>0?'+':''}${(c.q*1e6).toFixed(1)}μC`,c.x,c.y+22);
+  });
+
+  document.getElementById('resWtot').textContent=(Wtot*1e6).toFixed(3);
+  document.getElementById('resWe').textContent=Wtot>0?'正（排斥）':'负（吸引）';
+  ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='13px "Microsoft YaHei"';ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText(`W_总 = Σ k·qi·qj/rij = ${(Wtot*1e6).toFixed(3)} μJ`,W/2,16);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => { resize(); requestAnimationFrame(rafRedraw); }, 80);
+});
+
+(function(){
+const DT_KEY='phy26_dt_24';
+let dtRows=JSON.parse(localStorage.getItem(DT_KEY)||'[]');
+let dtSetA=null,dtSetB=null;
+
+function getVals(){
+  if(activeTab===2){
+    const V=parseInt(document.getElementById('vSlider2').value);
+    const S=parseInt(document.getElementById('sSlider2').value)*0.01;
+    const d=parseInt(document.getElementById('dSlider2').value)*1e-3;
+    const er2=parseFloat(document.getElementById('erSlider2').value);
+    const C=eps0*er2*S/d;
+    const We=0.5*C*V*V;
+    const E=V/d;
+    const we=0.5*eps0*er2*E*E;
+    return{mode:'电容器',we:we.toFixed(2),W:(We*1e6).toFixed(3),_tab:2,_V:V,_S:S,_d:d,_er:er2};
+  } else if(activeTab===3){
+    const Wtot=parseFloat(document.getElementById('resWtot').textContent||0);
+    const we=document.getElementById('resWe').textContent||'—';
+    return{mode:'点电荷',we:we,W:isNaN(Wtot)?'—':Wtot.toFixed(3),_tab:3,_q:parseFloat(document.getElementById('qSlider3').value)};
+  }
+  return{mode:'能量图',we:document.getElementById('resWe').textContent||'—',W:'—',_tab:1};
+}
+
+function renderTable(){
+  const tb=document.getElementById('dt-tbody-24');
+  if(!tb)return;
+  tb.innerHTML=dtRows.map(r=>`<tr><td>${r.mode}</td><td>${r.we}</td><td>${r.W}</td></tr>`).join('');
+  localStorage.setItem(DT_KEY,JSON.stringify(dtRows));
+}
+
+window.dt_record=function(){
+  const v=getVals();dtRows.push({mode:v.mode,we:v.we,W:v.W});renderTable();
+};
+window.dt_clear=function(){dtRows=[];renderTable();};
+window.dt_csv=function(){
+  if(!dtRows.length)return;
+  const hdr='模式,wₑ,W(μJ)\n';
+  const body=dtRows.map(r=>`${r.mode},${r.we},${r.W}`).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([hdr+body],{type:'text/csv'}));
+  a.download='energy_data.csv';a.click();
+};
+
+window.dt_sweep=function(){
+  const param=document.getElementById('dt-sweep-param-24').value;
+  const savedTab=activeTab;
+  const pts=[];
+  if(param==='V'){
+    setTab(2);
+    const savedS=document.getElementById('sSlider2').value;
+    const savedD=document.getElementById('dSlider2').value;
+    const savedEr=document.getElementById('erSlider2').value;
+    for(let v=10;v<=300;v+=10){
+      document.getElementById('vSlider2').value=v;
+      document.getElementById('vVal2').textContent=v;
+      updateCap();
+      const W=parseFloat(document.getElementById('resCV').textContent||0);
+      pts.push({x:v,y:W});
+    }
+    document.getElementById('sSlider2').value=savedS;
+    document.getElementById('dSlider2').value=savedD;
+    document.getElementById('erSlider2').value=savedEr;
+    updateCap();
+  } else if(param==='d'){
+    setTab(2);
+    const savedV=document.getElementById('vSlider2').value;
+    for(let dv=1;dv<=20;dv++){
+      document.getElementById('dSlider2').value=dv;
+      document.getElementById('dVal2').textContent=dv;
+      updateCap();
+      const S=parseInt(document.getElementById('sSlider2').value)*0.01;
+      const d=dv*1e-3;
+      const er2=parseFloat(document.getElementById('erSlider2').value);
+      const C=eps0*er2*S/d;
+      pts.push({x:dv,y:(C*1e12).toFixed(3)});
+    }
+    document.getElementById('dSlider2').value=savedV;
+    updateCap();
+  } else {
+    setTab(3);
+    if(!pcsInit)initPCS();
+    for(let qv=0.5;qv<=5;qv+=0.5){
+      document.getElementById('qSlider3').value=qv;
+      redrawPCS();
+      const W=parseFloat(document.getElementById('resWtot').textContent||0);
+      pts.push({x:qv,y:W});
+    }
+    document.getElementById('qSlider3').value=2;
+    redrawPCS();
+  }
+  if(savedTab!==activeTab)setTab(savedTab);
+
+  const cv2=document.getElementById('dt-sweep-canvas-24');
+  if(!cv2)return;
+  const cw=cv2.offsetWidth||200,ch=80;
+  cv2.width=cw;cv2.height=ch;
+  const cx2=cv2.getContext('2d');
+  const pad={l:32,r:8,t:6,b:18};
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>parseFloat(p.y));
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const xsc=v=>(v-x0)/(x1-x0||1)*(cw-pad.l-pad.r)+pad.l;
+  const ysc=v=>(1-(v-y0)/(y1-y0||1))*(ch-pad.t-pad.b)+pad.t;
+  cx2.clearRect(0,0,cw,ch);
+  cx2.strokeStyle='rgba(255,255,255,0.08)';cx2.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+(ch-pad.t-pad.b)*i/4;cx2.beginPath();cx2.moveTo(pad.l,y);cx2.lineTo(cw-pad.r,y);cx2.stroke();}
+  cx2.beginPath();
+  pts.forEach((p,i)=>{const fx=xsc(p.x),fy=ysc(parseFloat(p.y));i===0?cx2.moveTo(fx,fy):cx2.lineTo(fx,fy);});
+  cx2.strokeStyle='#f59e0b';cx2.lineWidth=2;cx2.stroke();
+  cx2.fillStyle='rgba(255,255,255,0.45)';cx2.font='9px sans-serif';cx2.textAlign='left';
+  const xl=param==='V'?'V(V)':param==='d'?'d(mm)':'q(μC)';
+  const yl=param==='V'?'W(μJ)':param==='d'?'C(pF)':'W(μJ)';
+  cx2.fillText(xl,pad.l,ch-2);cx2.fillText(yl,0,pad.t+6);
+};
+
+window.dt_saveA=function(){
+  dtSetA=getVals();
+  document.getElementById('dt-sA-24').style.background='#f59e0b';
+  document.getElementById('dt-cmp-info-24').textContent=`A: ${dtSetA.mode}`;
+};
+window.dt_saveB=function(){
+  dtSetB=getVals();
+  document.getElementById('dt-sB-24').style.background='#f472b6';
+  const prev=document.getElementById('dt-cmp-info-24').textContent.split('|')[0]||'';
+  document.getElementById('dt-cmp-info-24').textContent=prev+`| B: ${dtSetB.mode}`;
+};
+window.dt_compare=function(){
+  if(!dtSetA||!dtSetB||dtSetA._tab!==2||dtSetB._tab!==2)return;
+  const cv2=document.getElementById('dt-sweep-canvas-24');
+  if(!cv2)return;
+  const cw=cv2.offsetWidth||200,ch=80;
+  cv2.width=cw;cv2.height=ch;
+  const cx2=cv2.getContext('2d');
+  const pad={l:32,r:8,t:6,b:18};
+  const savedV=document.getElementById('vSlider2').value;
+  const savedS=document.getElementById('sSlider2').value;
+  const savedD=document.getElementById('dSlider2').value;
+  const savedEr=document.getElementById('erSlider2').value;
+  setTab(2);
+
+  function sweepW(set){
+    document.getElementById('sSlider2').value=Math.round(set._S/0.01);
+    document.getElementById('dSlider2').value=Math.round(set._d/1e-3);
+    document.getElementById('erSlider2').value=set._er;
+    const pts=[];
+    for(let v=10;v<=300;v+=10){
+      document.getElementById('vSlider2').value=v;
+      document.getElementById('vVal2').textContent=v;
+      updateCap();
+      pts.push({x:v,y:parseFloat(document.getElementById('resCV').textContent||0)});
+    }
+    return pts;
+  }
+  const pA=sweepW(dtSetA),pB=sweepW(dtSetB);
+  document.getElementById('vSlider2').value=savedV;
+  document.getElementById('sSlider2').value=savedS;
+  document.getElementById('dSlider2').value=savedD;
+  document.getElementById('erSlider2').value=savedEr;
+  updateCap();
+
+  const allY=[...pA,...pB].map(p=>p.y);
+  const x0=10,x1=300,y0=Math.min(...allY),y1=Math.max(...allY);
+  const xsc=v=>(v-x0)/(x1-x0)*(cw-pad.l-pad.r)+pad.l;
+  const ysc=v=>(1-(v-y0)/(y1-y0||1))*(ch-pad.t-pad.b)+pad.t;
+  cx2.clearRect(0,0,cw,ch);
+  cx2.strokeStyle='rgba(255,255,255,0.08)';cx2.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+(ch-pad.t-pad.b)*i/4;cx2.beginPath();cx2.moveTo(pad.l,y);cx2.lineTo(cw-pad.r,y);cx2.stroke();}
+  [[pA,'#f59e0b'],[pB,'#f472b6']].forEach(([pts,col])=>{
+    cx2.beginPath();pts.forEach((p,i)=>{const fx=xsc(p.x),fy=ysc(p.y);i===0?cx2.moveTo(fx,fy):cx2.lineTo(fx,fy);});
+    cx2.strokeStyle=col;cx2.lineWidth=2;cx2.stroke();
+  });
+  cx2.fillStyle='rgba(255,255,255,0.45)';cx2.font='9px sans-serif';cx2.textAlign='left';
+  cx2.fillText('V(V)',pad.l,ch-2);cx2.fillText('W(μJ)',0,pad.t+6);
+};
+
+renderTable();
+})();
+
+(function(){
+  function flashVars(){
+    [].forEach.call(arguments,function(id){
+      var el=document.getElementById(id);if(!el)return;
+      el.classList.remove('hi');void el.offsetWidth;el.classList.add('hi');
+      setTimeout(function(){el.classList.remove('hi');},650);
+    });
+  }
+  var _origR=window.redraw, _origU=window.updateCap;
+  if(_origR) window.redraw=function(){_origR.apply(this,arguments);flashVars('fpv_we','fpv_E24','fpv_W24','fpv_C24','fpv_V24');};
+  if(_origU) window.updateCap=function(){_origU.apply(this,arguments);flashVars('fpv_we','fpv_E24','fpv_W24','fpv_C24','fpv_V24');};
+})();
+</script>
+<!-- ── 实验报告生成器 ── -->
+<style>
+.report-fab { }
+.report-fab-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #10b981, #34d399);
+  border: none; border-radius: 12px; padding: 10px 14px; width: 100%;
+  color: #fff; font-size: 13px; font-weight: 700;
+  font-family: "Microsoft YaHei", sans-serif;
+  cursor: pointer; letter-spacing: 0.5px;
+  box-shadow: 0 4px 20px rgba(52,211,153,0.4); transition: box-shadow 0.2s;
+}
+.report-fab-btn:hover { box-shadow: 0 8px 28px rgba(52,211,153,0.55); }
+.report-fab-btn .rfb-icon { font-size: 17px; }
+.report-overlay { position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:20px; }
+.report-overlay.open { display:flex; }
+.report-modal { background:#0e0c24; border:1px solid rgba(255,255,255,0.1); border-radius:20px; width:min(780px,100%); max-height:92vh; overflow-y:auto; box-shadow:0 24px 80px rgba(0,0,0,0.7); animation:slideUp 0.3s cubic-bezier(0.4,0,0.2,1) both; display:flex; flex-direction:column; }
+@keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.rm-header { padding:20px 28px 0; border-bottom:1px solid rgba(255,255,255,0.07); flex-shrink:0; }
+.rm-header-top { display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; }
+.rm-title { font-size:17px; font-weight:700; color:#fff; font-family:"Microsoft YaHei",sans-serif; }
+.rm-title span { color:#34d399; }
+.rm-close { font-size:22px; color:rgba(255,255,255,0.4); cursor:pointer; line-height:1; transition:color 0.2s; }
+.rm-close:hover { color:#fff; }
+.wz-steps { display:flex; align-items:flex-start; padding-bottom:18px; }
+.wz-step { display:flex; flex-direction:column; align-items:center; flex:1; position:relative; }
+.wz-step::before { content:''; position:absolute; top:13px; left:50%; width:100%; height:2px; background:rgba(255,255,255,0.1); z-index:0; }
+.wz-step:last-child::before { display:none; }
+.wz-step-num { width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:rgba(255,255,255,0.35); background:#0e0c24; z-index:1; position:relative; transition:all 0.3s; }
+.wz-step.active .wz-step-num { border-color:#34d399; color:#34d399; background:rgba(52,211,153,0.1); }
+.wz-step.done .wz-step-num { border-color:#34d399; color:#0e0c24; background:#34d399; font-size:0; }
+.wz-step.done .wz-step-num::after { content:'✓'; font-size:11px; }
+.wz-step-label { font-size:10px; color:rgba(255,255,255,0.3); margin-top:5px; font-family:"Microsoft YaHei",sans-serif; transition:color 0.3s; text-align:center; }
+.wz-step.active .wz-step-label { color:#34d399; }
+.wz-step.done .wz-step-label { color:rgba(52,211,153,0.6); }
+.wz-body { padding:24px 28px; display:flex; flex-direction:column; gap:16px; flex:1; overflow-y:auto; }
+.wz-panel { display:none; flex-direction:column; gap:16px; }
+.wz-panel.active { display:flex; }
+.rm-field { display:flex; flex-direction:column; gap:6px; }
+.rm-label { font-size:12px; color:rgba(255,255,255,0.45); font-family:"Microsoft YaHei",sans-serif; letter-spacing:0.5px; display:flex; align-items:center; gap:8px; }
+.rm-label .req { color:#f87171; }
+.ai-btn { padding:2px 8px; border-radius:6px; border:1px solid rgba(52,211,153,0.4); background:rgba(52,211,153,0.07); color:rgba(52,211,153,0.8); font-size:10px; cursor:pointer; font-family:"Microsoft YaHei",sans-serif; transition:all 0.2s; margin-left:auto; }
+.ai-btn:hover { background:rgba(52,211,153,0.15); color:#34d399; }
+.rm-input, .rm-textarea { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px 14px; color:#fff; font-size:14px; font-family:"Microsoft YaHei",sans-serif; outline:none; transition:border-color 0.2s; width:100%; box-sizing:border-box; }
+.rm-input:focus, .rm-textarea:focus { border-color:rgba(52,211,153,0.5); }
+.rm-textarea { resize:vertical; min-height:90px; line-height:1.8; }
+.rm-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.rm-section-title { font-size:12px; font-weight:700; color:rgba(52,211,153,0.8); letter-spacing:1px; text-transform:uppercase; border-bottom:1px solid rgba(52,211,153,0.15); padding-bottom:8px; font-family:"Microsoft YaHei",sans-serif; }
+.sym-bar { display:flex; flex-wrap:wrap; gap:3px; padding:5px 7px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:7px; }
+.sym-btn { padding:2px 6px; border-radius:4px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.7); font-size:12px; cursor:pointer; line-height:1.5; transition:all 0.15s; font-family:"Times New Roman","Microsoft YaHei",serif; }
+.sym-btn:hover { background:rgba(52,211,153,0.15); border-color:rgba(52,211,153,0.4); color:#34d399; }
+.wz-preview { background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:20px 24px; font-family:"Microsoft YaHei","Times New Roman",serif; font-size:13px; color:rgba(255,255,255,0.85); line-height:2; white-space:pre-wrap; max-height:300px; overflow-y:auto; }
+.wz-export-row { display:flex; gap:10px; flex-wrap:wrap; }
+.rm-footer { padding:14px 28px 20px; display:flex; gap:12px; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.07); flex-shrink:0; }
+.rm-footer-left, .rm-footer-right { display:flex; gap:10px; }
+.rm-btn { padding:9px 20px; border-radius:11px; border:none; cursor:pointer; font-size:13px; font-weight:700; font-family:"Microsoft YaHei",sans-serif; transition:opacity 0.2s,transform 0.15s; white-space:nowrap; }
+.rm-btn:hover { opacity:0.88; transform:translateY(-1px); }
+.rm-btn-cancel { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.6); }
+.rm-btn-prev   { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.7); }
+.rm-btn-next   { background:linear-gradient(135deg,#10b981,#34d399); color:#fff; }
+.rm-btn-copy   { background:linear-gradient(135deg,#6366f1,#818cf8); color:#fff; }
+.rm-btn-pdf    { background:linear-gradient(135deg,#ef4444,#f87171); color:#fff; }
+.rm-btn-png    { background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#111; }
+@media print { body > *:not(#printReport){display:none!important} #printReport{display:block!important} }
+#printReport { display:none; font-family:"Microsoft YaHei","Times New Roman",serif; font-size:14px; line-height:2; color:#000; white-space:pre-wrap; padding:40px; }
+</style>
+<style>
+/* ── Inquiry Panel ── */
+.inquiry-panel{background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:12px;margin-bottom:10px;}
+.inquiry-header{display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+.inquiry-header-icon{font-size:14px;}
+.inquiry-header-text{font-size:11px;font-weight:700;color:#34d399;letter-spacing:1px;text-transform:uppercase;}
+.inquiry-badge{margin-left:auto;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.4);border-radius:20px;font-size:10px;color:#6ee7b7;padding:1px 7px;}
+.inquiry-hook{font-size:12px;color:rgba(255,255,255,0.65);line-height:1.6;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.inquiry-tasks{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.inquiry-task{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:rgba(255,255,255,0.55);line-height:1.5;cursor:pointer;transition:color .2s;}
+.inquiry-task:hover{color:rgba(255,255,255,0.8);}
+.inquiry-task.done{color:#34d399;text-decoration:line-through;}
+.inquiry-task input[type=checkbox]{accent-color:#10b981;flex-shrink:0;margin-top:2px;cursor:pointer;}
+.inquiry-verify{border-top:1px solid rgba(255,255,255,0.07);padding-top:10px;}
+.inquiry-verify summary{font-size:11px;color:#34d399;cursor:pointer;user-select:none;letter-spacing:0.5px;}
+.inquiry-verify summary:hover{color:#6ee7b7;}
+.inquiry-q{font-size:12px;color:rgba(255,255,255,0.7);line-height:1.55;margin:8px 0;}
+.inquiry-opts{display:flex;flex-direction:column;gap:5px;margin-bottom:8px;}
+.inquiry-opt{font-size:12px;padding:5px 9px;border-radius:7px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);cursor:pointer;transition:all .18s;color:rgba(255,255,255,0.65);}
+.inquiry-opt:hover{border-color:rgba(52,211,153,0.4);color:#fff;}
+.inquiry-opt.correct{background:rgba(16,185,129,0.18);border-color:#10b981;color:#34d399;}
+.inquiry-opt.wrong{background:rgba(239,68,68,0.12);border-color:#ef4444;color:#f87171;}
+.inquiry-answer{display:none;font-size:11.5px;color:rgba(255,255,255,0.5);line-height:1.6;background:rgba(255,255,255,0.04);border-radius:8px;padding:8px 10px;margin-top:6px;}
+.inquiry-answer.show{display:block;}
+</style>
+
+
+
+<div class="report-overlay" id="reportOverlay" onclick="overlayClick(event)">
+  <div class="report-modal">
+    <div class="rm-header">
+      <div class="rm-header-top">
+        <div class="rm-title">实验报告 · <span>静电场能量</span></div>
+        <div class="rm-close" onclick="closeReport()">×</div>
+      </div>
+      <div class="wz-steps" id="wzSteps">
+        <div class="wz-step" data-s="1"><div class="wz-step-num"><span>1</span></div><div class="wz-step-label">基本信息</div></div>
+        <div class="wz-step" data-s="2"><div class="wz-step-num"><span>2</span></div><div class="wz-step-label">实验目的</div></div>
+        <div class="wz-step" data-s="3"><div class="wz-step-num"><span>3</span></div><div class="wz-step-label">步骤与数据</div></div>
+        <div class="wz-step" data-s="4"><div class="wz-step-num"><span>4</span></div><div class="wz-step-label">分析与结论</div></div>
+        <div class="wz-step" data-s="5"><div class="wz-step-num"><span>5</span></div><div class="wz-step-label">预览导出</div></div>
+      </div>
+    </div>
+    <div class="wz-body">
+      <div class="wz-panel" data-step="1">
+        <div class="rm-section-title">基本信息</div>
+        <div class="rm-row">
+          <div class="rm-field"><div class="rm-label">姓名 <span class="req">*</span></div><input class="rm-input" id="rName" placeholder="请输入姓名"></div>
+          <div class="rm-field"><div class="rm-label">学号 <span class="req">*</span></div><input class="rm-input" id="rStuId" placeholder="请输入学号"></div>
+        </div>
+        <div class="rm-row">
+          <div class="rm-field"><div class="rm-label">实验日期</div><input class="rm-input" id="rDate" type="date"></div>
+          <div class="rm-field"><div class="rm-label">实验伙伴</div><input class="rm-input" id="rPartner" placeholder="可选"></div>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="2">
+        <div class="rm-field">
+          <div class="rm-label">实验目的 <button class="ai-btn" onclick="suggestFill('rPurpose')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rPurpose"></div>
+          <textarea class="rm-textarea" id="rPurpose" placeholder="描述本次实验的目的和预期目标……" style="min-height:200px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="3">
+        <div class="rm-field">
+          <div class="rm-label">实验步骤与观察 <button class="ai-btn" onclick="suggestFill('rProcess')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rProcess"></div>
+          <textarea class="rm-textarea" id="rProcess" placeholder="描述操作步骤和实验观察……" style="min-height:120px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">实验数据记录 <button class="ai-btn" onclick="suggestFill('rData')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rData"></div>
+          <textarea class="rm-textarea" id="rData" placeholder="记录关键数据、参数和仿真结果……" style="min-height:120px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="4">
+        <div class="rm-field">
+          <div class="rm-label">结果分析 <button class="ai-btn" onclick="suggestFill('rAnalysis')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rAnalysis"></div>
+          <textarea class="rm-textarea" id="rAnalysis" placeholder="对实验现象和数据进行分析……" style="min-height:100px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">误差分析与思考 <button class="ai-btn" onclick="suggestFill('rError')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rError"></div>
+          <textarea class="rm-textarea" id="rError" placeholder="分析误差来源……" style="min-height:90px"></textarea>
+        </div>
+        <div class="rm-field">
+          <div class="rm-label">实验结论 <button class="ai-btn" onclick="suggestFill('rConclusion')">✦ AI建议</button></div>
+          <div class="sym-bar" data-for="rConclusion"></div>
+          <textarea class="rm-textarea" id="rConclusion" placeholder="总结本次实验的结论……" style="min-height:90px"></textarea>
+        </div>
+      </div>
+      <div class="wz-panel" data-step="5">
+        <div class="rm-section-title">报告预览</div>
+        <div class="wz-preview" id="wzPreview"></div>
+        <div class="wz-export-row">
+          <button class="rm-btn rm-btn-copy" onclick="exportTxt(this)">复制TXT</button>
+          <button class="rm-btn rm-btn-pdf" onclick="exportPdf()">打印PDF</button>
+          <button class="rm-btn rm-btn-png" onclick="exportPng()">保存PNG</button>
+        </div>
+      </div>
+    </div>
+    <div class="rm-footer">
+      <div class="rm-footer-left"><button class="rm-btn rm-btn-cancel" onclick="closeReport()">关闭</button></div>
+      <div class="rm-footer-right">
+        <button class="rm-btn rm-btn-prev" id="wzPrev" onclick="wzPrev()">← 上一步</button>
+        <button class="rm-btn rm-btn-next" id="wzNext" onclick="wzNext()">下一步 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="printReport"></div>
+
+<script>
+(function(){
+  var EXP_NAME = '静电场能量';
+  var EXP_SEC  = '§2-4';
+  var STORE_KEY = 'phy26_report_2-4';
+
+  var _d = {
+    rPurpose:    '研究静电场的能量分布，理解电场能量密度w=ε₀E²/2的概念，计算不同电荷配置下的总静电能，验证能量叠加原理和电容器储能公式。',
+    rProcess:    '设置单个点电荷，计算其自能；设置两个点电荷，计算系统总能量（自能+互能）；改变平行板电容器的参数，计算储存的电场能量；观察能量密度在空间中的分布，验证能量集中在强场区域。',
+    rData:       '平行板电容器（A=0.01m²，d=1mm，V=100V）：E=10⁵V/m，能量密度w=ε₀E²/2=44.3J/m³，总能量W=w·A·d=4.43×10⁻⁷J；与W=CV²/2=88.5×10⁻¹²×10⁴/2=4.43×10⁻⁷J一致；两点电荷（q₁=q₂=1μC，r=1m）：互能U₁₂=kq₁q₂/r=8.99×10⁻³J。',
+    rAnalysis:   '静电场能量储存在电场本身中，能量密度w=ε₀E²/2（真空中）。总能量W=∫(ε₀E²/2)dV。对于电容器，W=CV²/2=Q²/(2C)=QV/2，三种表达式等价。点电荷系统总能量包括各电荷的自能（发散）和电荷间的互能（有限值）。',
+    rError:      '点电荷的自能在理论上发散，仿真中通过截断处理；实际电容器中介质损耗会导致能量以热的形式散失；边缘效应使实际储能略大于理论值。',
+    rConclusion: '静电场能量储存在电场中，能量密度w=ε₀E²/2；电容器储能W=CV²/2，与极板电压平方成正比；强场区域能量密度大；两电荷系统总能量等于自能之和加上互能。',
+  };
+
+  window.suggestFill = function(id) {
+    var el = document.getElementById(id);
+    if (el && _d[id] && !el.value.trim()) { el.value = _d[id]; saveDraft(); }
+    else if (el && _d[id]) {
+      if (confirm('覆盖当前内容？')) { el.value = _d[id]; saveDraft(); }
+    }
+  };
+
+  var _reportText = '';
+  var curStep = 1;
+  var TOTAL = 5;
+  var _symsBuilt = false;
+
+  var SYMS = [
+    ['α','α'],['β','β'],['γ','γ'],['θ','θ'],['φ','φ'],['Φ','Φ'],['λ','λ'],['ω','ω'],['Ω','Ω'],
+    ['ε','ε'],['ε₀','ε₀'],['μ₀','μ₀'],['σ','σ'],['ρ','ρ'],['∂','∂'],['∇','∇'],['∆','∆'],
+    ['∫','∫'],['∮','∮'],['∯','∯'],['→','→'],['×','×'],['·','·'],['√','√'],['∞','∞'],['±','±'],
+    ['²','²'],['³','³'],['₁','₁'],['₂','₂'],['₃','₃']
+  ];
+
+  function buildSymBars() {
+    if (_symsBuilt) return; _symsBuilt = true;
+    document.querySelectorAll('.sym-bar').forEach(function(bar) {
+      var taId = bar.getAttribute('data-for');
+      SYMS.forEach(function(s) {
+        var btn = document.createElement('button');
+        btn.className = 'sym-btn'; btn.type = 'button'; btn.textContent = s[0]; btn.title = s[1];
+        btn.addEventListener('click', function(){ insertSym(taId, s[1]); });
+        bar.appendChild(btn);
+      });
+    });
+  }
+
+  function insertSym(taId, sym) {
+    var ta = document.getElementById(taId); if (!ta) return;
+    var s = ta.selectionStart, e = ta.selectionEnd;
+    ta.value = ta.value.slice(0,s) + sym + ta.value.slice(e);
+    ta.selectionStart = ta.selectionEnd = s + sym.length;
+    ta.focus(); saveDraft();
+  }
+
+  function showStep(n) {
+    curStep = n;
+    document.querySelectorAll('.wz-panel').forEach(function(p){
+      p.classList.toggle('active', parseInt(p.getAttribute('data-step')) === n);
+    });
+    document.querySelectorAll('.wz-step').forEach(function(s){
+      var sn = parseInt(s.getAttribute('data-s'));
+      s.classList.toggle('active', sn === n);
+      s.classList.toggle('done', sn < n);
+    });
+    var prev = document.getElementById('wzPrev');
+    var next = document.getElementById('wzNext');
+    prev.style.visibility = (n === 1) ? 'hidden' : 'visible';
+    if (n === TOTAL) { next.style.display = 'none'; }
+    else { next.style.display = ''; next.textContent = (n === 4) ? '生成预览 →' : '下一步 →'; }
+  }
+
+  window.wzPrev = function() { if (curStep > 1) showStep(curStep - 1); };
+
+  window.wzNext = function() {
+    if (curStep === 1 && (!document.getElementById('rName').value.trim() || !document.getElementById('rStuId').value.trim())) {
+      alert('请填写姓名和学号'); return;
+    }
+    saveDraft();
+    if (curStep === 4) buildPreview();
+    if (curStep < TOTAL) showStep(curStep + 1);
+  };
+
+  function buildPreview() {
+    var g = function(id){ return (document.getElementById(id).value.trim() || '（未填写）'); };
+    var name = document.getElementById('rName').value.trim();
+    var stuId = document.getElementById('rStuId').value.trim();
+    var date = document.getElementById('rDate').value || '—';
+    var partner = document.getElementById('rPartner').value.trim() || '—';
+    var div = '─'.repeat(40);
+    _reportText = [
+      '普通物理（卓越班）下册 · 电磁学',
+      '实验报告：' + EXP_NAME + '（' + EXP_SEC + '）',
+      div,
+      '姓　　名：' + name + '　　　学　　号：' + stuId,
+      '实验日期：' + date + '　　　实验伙伴：' + partner,
+      div, '',
+      '一、实验目的', g('rPurpose'), '',
+      '二、实验步骤与观察', g('rProcess'), '',
+      '三、实验数据记录', g('rData'), '',
+      '四、结果分析', g('rAnalysis'), '',
+      '五、误差分析与思考', g('rError'), '',
+      '六、实验结论', g('rConclusion'), '',
+      div,
+      '生成时间：' + new Date().toLocaleString('zh-CN'),
+      '本报告由 NUSEP26 普通物理（卓越班）实验仿真平台生成',
+    ].join('\n');
+    document.getElementById('wzPreview').textContent = _reportText;
+  }
+
+  window.exportTxt = function(btn) {
+    navigator.clipboard.writeText(_reportText).then(function(){
+      var orig = btn.textContent; btn.textContent = '✓ 已复制';
+      setTimeout(function(){ btn.textContent = orig; }, 2000);
+    }).catch(function(){
+      var ta = document.createElement('textarea');
+      ta.value = _reportText; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    });
+  };
+
+  window.exportPdf = function() {
+    document.getElementById('printReport').textContent = _reportText;
+    window.print();
+  };
+
+  window.exportPng = function() {
+    var lines = _reportText.split('\n');
+    var W = 820, pad = 40, lh = 30, fs = 14;
+    var H = pad * 2 + lines.length * lh + 20;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#111111'; ctx.font = fs + 'px "Microsoft YaHei",serif';
+    lines.forEach(function(line, i){ ctx.fillText(line, pad, pad + (i + 1) * lh); });
+    var a = document.createElement('a');
+    a.download = EXP_NAME + '_实验报告.png';
+    a.href = cv.toDataURL('image/png'); a.click();
+  };
+
+  function loadSaved() {
+    var d = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+      .forEach(function(id){
+        var key = id.replace(/^r/,''); key = key.charAt(0).toLowerCase() + key.slice(1);
+        if (d[key]) document.getElementById(id).value = d[key];
+      });
+  }
+
+  function saveDraft() {
+    var d = {};
+    ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+      .forEach(function(id){
+        var key = id.replace(/^r/,''); key = key.charAt(0).toLowerCase() + key.slice(1);
+        d[key] = document.getElementById(id).value;
+      });
+    localStorage.setItem(STORE_KEY, JSON.stringify(d));
+  }
+
+  window.openReport = function() {
+    document.getElementById('reportOverlay').classList.add('open');
+    var dateEl = document.getElementById('rDate');
+    if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0,10);
+    loadSaved();
+    showStep(1);
+    buildSymBars();
+  };
+
+  window.closeReport = function() {
+    saveDraft();
+    document.getElementById('reportOverlay').classList.remove('open');
+  };
+
+  window.overlayClick = function(e) {
+    if (e.target === document.getElementById('reportOverlay')) closeReport();
+  };
+
+  ['rName','rStuId','rDate','rPartner','rPurpose','rProcess','rData','rAnalysis','rError','rConclusion']
+    .forEach(function(id){ document.getElementById(id).addEventListener('input', saveDraft); });
+})();
+</script>
+
+
+
+
+<script>
+
+// ── Inquiry panel runtime ──
+function inqSave(key){
+  var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');
+  localStorage.setItem('inq_t_'+key,JSON.stringify(Array.from(cbs).map(function(c){return c.checked;})));
+  inqBadge(key);
+  cbs.forEach(function(cb){var l=cb.closest('.inquiry-task');if(l)l.classList.toggle('done',cb.checked);});
+}
+function inqBadge(key){
+  var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');
+  var done=Array.from(cbs).filter(function(c){return c.checked;}).length;
+  var b=document.getElementById('inq-badge-'+key);if(b)b.textContent=done+'/'+cbs.length;
+}
+function inqAnswer(key,idx,correct){
+  var opts=document.querySelectorAll('#inq-opts-'+key+' .inquiry-opt');
+  opts.forEach(function(el,i){
+    el.classList.remove('correct','wrong');
+    if(i===correct)el.classList.add('correct');
+    else if(i===idx)el.classList.add('wrong');
+    el.onclick=null;
+  });
+  var a=document.getElementById('inq-ans-'+key);if(a)a.classList.add('show');
+  localStorage.setItem('inq_a_'+key,idx);
+}
+function inqLoad(key,correct){
+  var saved=localStorage.getItem('inq_t_'+key);
+  if(saved){try{var st=JSON.parse(saved);var cbs=document.querySelectorAll('#inq-panel-'+key+' input[type=checkbox]');cbs.forEach(function(cb,i){if(st[i]){cb.checked=true;var l=cb.closest('.inquiry-task');if(l)l.classList.add('done');}});}catch(e){}}
+  inqBadge(key);
+  var sa=localStorage.getItem('inq_a_'+key);
+  if(sa!==null)inqAnswer(key,parseInt(sa),correct);
+}
+
+document.addEventListener('DOMContentLoaded',function(){inqLoad('em_lab_2-4',1);});
+</script>
+</body>
+</html>

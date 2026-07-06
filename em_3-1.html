@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3-1 磁场与磁感应强度 — 电磁学</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Times New Roman","Microsoft YaHei","PingFang SC",serif; background: linear-gradient(135deg,#0f0c29,#302b63,#24243e); min-height:100vh; color:#fff; }
+    :lang(zh),.zh { font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+    canvas#particles { position:fixed; inset:0; pointer-events:none; z-index:0; }
+    .topbar { position:relative; z-index:10; display:flex; align-items:center; gap:14px; padding:18px 36px; border-bottom:1px solid rgba(255,255,255,0.07); background:rgba(15,12,41,0.7); backdrop-filter:blur(12px); font-family:"Microsoft YaHei",sans-serif; }
+    .back-btn { color:rgba(255,255,255,0.5); font-size:14px; cursor:pointer; text-decoration:none; transition:color .2s; }
+    .back-btn:hover { color:#818cf8; }
+    .topbar-title { font-size:16px; font-weight:700; letter-spacing:1px; }
+    .topbar-sub { margin-left:auto; font-size:12px; color:rgba(255,255,255,0.3); }
+    .tabs { display:flex; gap:10px; margin-bottom:32px; font-family:"Microsoft YaHei",sans-serif; flex-wrap:wrap; }
+    .tab { padding:9px 22px; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.04); color:rgba(255,255,255,0.5); transition:all .2s; }
+    .tab.active { background:linear-gradient(135deg,#6366f1,#818cf8); border-color:transparent; color:#fff; box-shadow:0 4px 16px rgba(99,102,241,0.4); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+    .page { position:relative; z-index:10; max-width:860px; margin:0 auto; padding:36px 24px 80px; }
+    .card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); border-radius:16px; padding:28px 32px; margin-bottom:20px; }
+    .card-title { font-size:16px; font-weight:700; color:#818cf8; margin-bottom:14px; display:flex; align-items:center; gap:8px; font-family:"Microsoft YaHei",sans-serif; }
+    .card-title::before { content:""; display:inline-block; width:4px; height:18px; border-radius:2px; background:linear-gradient(#6366f1,#818cf8); flex-shrink:0; }
+    .card p { font-size:15px; color:rgba(255,255,255,0.8); line-height:2; }
+    .card p+p { margin-top:10px; }
+    .hl { color:#fbbf24; font-weight:600; }
+    .hl-blue { color:#38bdf8; font-weight:600; }
+    .hl-green { color:#34d399; font-weight:600; }
+    .hl-red { color:#f87171; font-weight:600; }
+    .hl-purple { color:#c084fc; font-weight:600; }
+    .katex { color:#e2e8f0; font-size:1.05em; }
+    .katex-display { margin:14px 0; }
+    .katex-display>.katex { color:#93c5fd; }
+    .prop-list { list-style:none; margin-top:10px; display:flex; flex-direction:column; gap:12px; }
+    .prop-item { display:flex; gap:14px; align-items:flex-start; background:rgba(255,255,255,0.03); border-radius:10px; padding:14px 18px; border-left:3px solid #6366f1; }
+    .prop-item:nth-child(2) { border-left-color:#38bdf8; }
+    .prop-item:nth-child(3) { border-left-color:#34d399; }
+    .prop-item:nth-child(4) { border-left-color:#f59e0b; }
+    .prop-item:nth-child(5) { border-left-color:#f87171; }
+    .prop-num { min-width:26px; height:26px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; background:linear-gradient(135deg,#6366f1,#818cf8); color:#fff; font-family:"Microsoft YaHei",sans-serif; }
+    .prop-item:nth-child(2) .prop-num { background:linear-gradient(135deg,#0ea5e9,#38bdf8); }
+    .prop-item:nth-child(3) .prop-num { background:linear-gradient(135deg,#10b981,#34d399); }
+    .prop-item:nth-child(4) .prop-num { background:linear-gradient(135deg,#f59e0b,#fbbf24); }
+    .prop-item:nth-child(5) .prop-num { background:linear-gradient(135deg,#ef4444,#f87171); }
+    .prop-body { font-size:14.5px; color:rgba(255,255,255,0.78); line-height:1.9; }
+    .prop-body strong { color:#fff; font-family:"Microsoft YaHei",sans-serif; }
+    .note-box { background:rgba(251,191,36,0.06); border:1px solid rgba(251,191,36,0.2); border-radius:12px; padding:16px 20px; margin-top:14px; font-size:14px; color:rgba(255,255,255,0.7); line-height:1.9; font-family:"Microsoft YaHei",sans-serif; }
+    .note-box .note-label { font-weight:700; color:#fbbf24; margin-bottom:4px; display:block; }
+    .green-box { background:rgba(52,211,153,0.06); border:1px solid rgba(52,211,153,0.2); border-radius:12px; padding:16px 20px; margin-top:14px; font-size:14px; color:rgba(255,255,255,0.75); line-height:1.9; font-family:"Microsoft YaHei",sans-serif; }
+    .green-box .note-label { font-weight:700; color:#34d399; margin-bottom:4px; display:block; }
+    .blue-box { background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.2); border-radius:12px; padding:16px 20px; margin-top:14px; font-size:14px; color:rgba(255,255,255,0.75); line-height:1.9; font-family:"Microsoft YaHei",sans-serif; }
+    .blue-box .note-label { font-weight:700; color:#38bdf8; margin-bottom:4px; display:block; }
+    .eg-block { background:rgba(192,132,252,0.05); border:1px solid rgba(192,132,252,0.18); border-radius:14px; padding:24px 28px; margin-bottom:20px; }
+    .eg-title { font-size:15px; font-weight:700; color:#c084fc; margin-bottom:14px; font-family:"Microsoft YaHei",sans-serif; display:flex; align-items:center; gap:8px; }
+    .eg-title::before { content:""; display:inline-block; width:4px; height:16px; background:linear-gradient(#c084fc,#818cf8); border-radius:2px; flex-shrink:0; }
+    .eg-block p { font-size:14.5px; color:rgba(255,255,255,0.8); line-height:2; }
+    .eg-block p+p { margin-top:8px; }
+    .sol-steps { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+    .sol-step { background:rgba(255,255,255,0.025); border-left:3px solid #6366f1; border-radius:0 8px 8px 0; padding:12px 16px; font-size:14.5px; color:rgba(255,255,255,0.78); line-height:2; }
+    .sol-step:nth-child(2) { border-left-color:#38bdf8; }
+    .sol-step:nth-child(3) { border-left-color:#34d399; }
+    .sol-step:nth-child(4) { border-left-color:#f59e0b; }
+    .sol-step:nth-child(5) { border-left-color:#f87171; }
+    .sol-step:nth-child(6) { border-left-color:#c084fc; }
+    .sol-step strong { color:#fff; font-family:"Microsoft YaHei",sans-serif; }
+    .ans-box { background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.25); border-radius:10px; padding:12px 18px; margin-top:12px; font-size:14.5px; color:rgba(255,255,255,0.85); line-height:2; }
+    .ans-box .ans-label { color:#fbbf24; font-weight:700; font-family:"Microsoft YaHei",sans-serif; }
+    canvas.demo-canvas { display:block; margin:18px auto 0; background:rgba(0,0,0,0.25); border-radius:12px; border:1px solid rgba(255,255,255,0.07); }
+    .demo-label { text-align:center; font-size:12.5px; color:rgba(255,255,255,0.35); font-family:"Microsoft YaHei",sans-serif; margin-top:8px; }
+    .sim-ctrl { display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap; }
+    .sim-btn { padding:7px 20px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.7); font-size:13px; font-family:"Microsoft YaHei",sans-serif; cursor:pointer; transition:all .2s; }
+    .sim-btn:hover { background:rgba(99,102,241,0.25); border-color:rgba(99,102,241,0.5); color:#fff; }
+    .sim-btn.active { background:linear-gradient(135deg,#6366f1,#818cf8); border-color:transparent; color:#fff; box-shadow:0 2px 10px rgba(99,102,241,0.4); }
+    .slider-row { display:flex; align-items:center; gap:14px; margin-top:14px; font-family:"Microsoft YaHei",sans-serif; font-size:13px; color:rgba(255,255,255,0.65); }
+    .slider-row input[type=range] { flex:1; accent-color:#818cf8; }
+    .slider-val { min-width:50px; text-align:right; color:#fbbf24; font-weight:600; }
+    .mag-table { width:100%; border-collapse:collapse; margin-top:14px; font-family:"Microsoft YaHei",sans-serif; font-size:13.5px; }
+    .mag-table th { background:rgba(99,102,241,0.2); color:#818cf8; padding:10px 14px; text-align:left; border-bottom:1px solid rgba(255,255,255,0.1); }
+    .mag-table td { padding:9px 14px; border-bottom:1px solid rgba(255,255,255,0.05); color:rgba(255,255,255,0.78); }
+    .mag-table tr:hover td { background:rgba(255,255,255,0.03); }
+  </style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<div class="topbar">
+  <a class="back-btn" href="em.html">← 电磁学</a>
+  <div class="topbar-title-wrap">
+    <div class="topbar-title">§3-1 &nbsp;磁场与磁感应强度</div>
+    <span class="topbar-course">普通物理（卓越班）下册 · 电磁学</span>
+  </div>
+  <div class="topbar-sub">普通物理（卓）下</div>
+</div>
+
+<div class="page">
+  
+  <div class="lab-link-bar"><span class="llb-label">配套仿真</span><a href="em_lab_3-2.html">&#9883; 实验§3-2 磁偶极子场</a><a href="em_lab_3-3.html">&#9883; 实验§3-3 毕奥-萨伐尔</a></div>
+
+  <details class="objectives-card">
+    <summary><span class="obj-header-text">&#127919; 本节学习目标</span><span class="obj-subtitle">点击展开 · 读完后逐条打勾</span><span class="obj-progress" style="margin-left:auto">0/3</span></summary>
+    <div class="objectives-body">
+      <div class="obj-item"><div class="obj-check"></div><span>了解磁现象的基本规律，理解磁场是运动电荷产生的</span></div>
+      <div class="obj-item"><div class="obj-check"></div><span>掌握磁感应强度 B 的定义 F=qv×B，理解叉积方向规则</span></div>
+      <div class="obj-item"><div class="obj-check"></div><span>能比较电场与磁场的基本性质（力的做功、场线特征等）</span></div>
+    </div>
+  </details>
+<div class="tabs">
+    <div class="tab active" onclick="switchTab(0)">3-1-1 &nbsp;磁的基本现象</div>
+    <div class="tab" onclick="switchTab(1)">3-1-2 &nbsp;磁感应强度 B</div>
+  </div>
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- Tab 0: 磁的基本现象                    -->
+  <!-- ══════════════════════════════════════ -->
+  <div class="tab-panel active" id="panel-0">
+
+    <div class="card">
+      <div class="card-title">磁的基本性质</div>
+      <ul class="prop-list">
+        <li class="prop-item"><div class="prop-num">1</div><div class="prop-body"><strong>磁性</strong>：能吸引 Fe、Co、Ni 等铁磁性物质的性质。具有磁性的物体称为<span class="hl">磁铁</span>。</div></li>
+        <li class="prop-item"><div class="prop-num">2</div><div class="prop-body"><strong>磁极</strong>：磁性最强的区域，分为<span class="hl-blue">磁北极 N</span> 和<span class="hl-red">磁南极 S</span>。同种磁极相斥，异种磁极相吸。</div></li>
+        <li class="prop-item"><div class="prop-num">3</div><div class="prop-body"><strong>磁极不可单独存在</strong>：将磁铁任意截断，每一段均有 N、S 两极——自然界中不存在<span class="hl">磁单极子</span>（至今未发现）。这与电荷可以单独存在形成鲜明对比。</div></li>
+        <li class="prop-item"><div class="prop-num">4</div><div class="prop-body"><strong>磁力（安培力）</strong>：磁极间相互作用力，遵循类似库仑定律的规律；同时电流之间也有磁力作用。</div></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">电流的磁效应与安培分子电流假说</div>
+      <p>1820年，<span class="hl">奥斯特</span>发现：导线通电时，附近磁针发生偏转——<span class="hl-blue">电流对磁极有力的作用</span>，表明电流能激发磁场。</p>
+      <p>进一步实验表明：两根平行导线之间存在相互作用力；<span class="hl-green">载流线圈的行为像一块磁铁</span>，具有 N、S 极。</p>
+      <div class="blue-box">
+        <span class="note-label">安培分子电流假说</span>
+        安培提出：一切磁现象的根源是<strong>电荷的运动</strong>。物质的磁性来源于分子内部的环形电流（分子电流）。这一假说完美解释了磁极不可单独存在——每个分子电流都同时有 N、S 两侧，无法分割。
+      </div>
+    </div>
+
+    <!-- 仿真A：平行载流导线 -->
+    <div class="card">
+      <div class="card-title">交互仿真：平行载流导线间的安培力</div>
+      <p>两根无限长平行导线，单位长度上受安培力 $f = \dfrac{\mu_0 I_1 I_2}{2\pi d}$。点击按钮切换电流方向，观察导线间作用力的变化。</p>
+      <div class="sim-ctrl">
+        <button class="sim-btn active" id="btnSame" onclick="setWireMode('same')">同向电流（相吸）</button>
+        <button class="sim-btn" id="btnOpp" onclick="setWireMode('opp')">反向电流（相斥）</button>
+        <button class="sim-btn" id="btnPauseWire" onclick="toggleWireAnim()">⏸ 暂停</button>
+      </div>
+      <div class="slider-row">
+        <span>导线间距 d =</span>
+        <input type="range" id="wireDistSlider" min="40" max="100" value="60" oninput="updateWireDist(this.value)">
+        <span class="slider-val" id="wireDistVal">60 mm</span>
+      </div>
+      <canvas id="parallelWireCanvas" class="demo-canvas" width="620" height="200"></canvas>
+      <div class="demo-label" id="wireLabel">同向电流：导线间产生 <strong style="color:#34d399">吸引力</strong> f ∝ 1/d</div>
+    </div>
+
+    <!-- 仿真B：奥斯特实验 -->
+    <div class="card">
+      <div class="card-title">交互仿真：奥斯特实验</div>
+      <p>导线沿南北方向水平放置，下方放一磁针。通电后，磁场使磁针偏转；断电后，磁针复位。</p>
+      <div class="sim-ctrl">
+        <button class="sim-btn active" id="btnOn" onclick="setOersted(true)">通电</button>
+        <button class="sim-btn" id="btnOff" onclick="setOersted(false)">断电</button>
+      </div>
+      <canvas id="oerstedCanvas" class="demo-canvas" width="580" height="240"></canvas>
+      <div class="demo-label">磁针在电流磁场作用下偏转，多个位置的磁针显示磁场分布</div>
+    </div>
+
+    <!-- 相对论视角 -->
+    <div class="card">
+      <div class="card-title">深入理解：磁场是电场的相对论效应</div>
+      <p>考虑导线 A、B 同向通电，以导线 B 上<span class="hl-blue">电子</span>为参考系分析：</p>
+      <ul class="prop-list">
+        <li class="prop-item"><div class="prop-num">①</div><div class="prop-body">在 B 上电子的参考系中，导线 A 上的<strong>电子静止</strong>，而<strong>正离子以反向速度运动</strong>。</div></li>
+        <li class="prop-item"><div class="prop-num">②</div><div class="prop-body">由<span class="hl">尺缩效应</span>，运动的正离子间距收缩，线电荷密度 $\lambda_+ > \lambda_-$，导线 A 呈现净正电荷。</div></li>
+        <li class="prop-item"><div class="prop-num">③</div><div class="prop-body">净正电荷产生<span class="hl-green">电场</span>，对 B 上电子产生吸引力——这正是我们在实验室系中观测到的<strong>安培吸引力</strong>！</div></li>
+      </ul>
+      <div class="note-box">
+        <span class="note-label">结论</span>
+        <strong>磁场是电场的相对论效应。</strong>在不同惯性参考系下，同一相互作用可以表现为纯电场力或电磁混合力。这深刻揭示了电与磁的统一本质。
+      </div>
+    </div>
+  <details class="thinking-section" open><summary>&#128270; 探究思考 &amp; 联系实际</summary>
+
+  
+  <div class="connection-box"><div class="cb-header">⚡ 联系实际</div>奥斯特发现电流磁效应，彻底打破了"电"与"磁"各自独立的认知——这是电磁统一的起点。</div>
+  <div class="thinking-box"><div class="tb-header">&#128270; 探究思考</div>
+    <div class="tb-q" data-n="1">历史上人们曾寻找磁单极子——若找到了，磁场高斯定理 ∮B·dA=0 将如何修改？</div>
+    <div class="tb-q" data-n="2">地球是个巨大磁偶极子——地磁场约 5×10⁻⁵ T，而 MRI 磁场约 1~3 T，差了多少倍？</div>
+</div>
+</details>
+</div><!-- /panel-0 -->
+
+  <!-- ══════════════════════════════════════ -->
+  <!-- Tab 1: 磁感应强度 B                    -->
+  <!-- ══════════════════════════════════════ -->
+  <div class="tab-panel" id="panel-1">
+
+    <div class="card">
+      <div class="card-title">磁感应强度的定义</div>
+      <p>将一个试探正电荷 $q_0$ 以速度 $v$ 送入磁场，当速度方向使受力最大时，定义：</p>
+      $$B = \frac{F_{\max}}{q_0 v}$$
+      <p>$\vec{B}$ 的<span class="hl">方向</span>定义为：$\vec{B}$ 沿 $\vec{F}_{\max} \times \vec{v}$ 的方向（即使右手从 $\vec{v}$ 转向 $\vec{F}_{\max}$ 时大拇指所指方向）。</p>
+      <ul class="prop-list">
+        <li class="prop-item"><div class="prop-num">单位</div><div class="prop-body"><strong>特斯拉 T</strong> = kg·A⁻¹·s⁻² = V·s·m⁻²。也常用 <strong>高斯 G</strong>：$1\ \mathrm{T} = 10^4\ \mathrm{G}$。</div></li>
+        <li class="prop-item"><div class="prop-num">矢量</div><div class="prop-body">$\vec{B}$ 是矢量场，空间每点有确定的大小和方向；磁感应线是处处与 $\vec{B}$ 相切的曲线，无头无尾，构成闭合曲线。</div></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">洛伦兹力</div>
+      <p>运动电荷在磁场中所受的力称为<span class="hl">洛伦兹力</span>：</p>
+      $$\vec{F} = q\vec{v} \times \vec{B}$$
+      <p>大小：$F = qvB\sin\theta$，其中 $\theta$ 为 $\vec{v}$ 与 $\vec{B}$ 的夹角。</p>
+      <ul class="prop-list">
+        <li class="prop-item"><div class="prop-num">①</div><div class="prop-body"><strong>方向</strong>：由右手定则（或叉积）确定，洛伦兹力始终垂直于 $\vec{v}$。</div></li>
+        <li class="prop-item"><div class="prop-num">②</div><div class="prop-body"><strong>不做功</strong>：$\vec{F} \perp \vec{v}$，故 $P = \vec{F}\cdot\vec{v} = 0$。洛伦兹力只改变速度方向，不改变速率，不做功。</div></li>
+        <li class="prop-item"><div class="prop-num">③</div><div class="prop-body"><strong>特殊情况</strong>：$\theta=0$ 或 $\theta=\pi$ 时 $F=0$（平行/反平行无力）；$\theta=\pi/2$ 时 $F=qvB$ 最大。</div></li>
+      </ul>
+    </div>
+
+    <!-- 仿真C：洛伦兹力角度依赖 -->
+    <div class="card">
+      <div class="card-title">交互仿真：洛伦兹力随夹角 θ 的变化</div>
+      <p>拖动滑块改变速度 $\vec{v}$ 与磁场 $\vec{B}$ 的夹角 $\theta$，观察洛伦兹力大小 $F = qvB\sin\theta$ 的实时变化。</p>
+      <div class="slider-row">
+        <span>θ =</span>
+        <input type="range" id="thetaSlider" min="0" max="180" value="90" oninput="updateLorentz(this.value)">
+        <span class="slider-val" id="thetaVal">90°</span>
+      </div>
+      <canvas id="lorentzCanvas" class="demo-canvas" width="620" height="280"></canvas>
+      <div class="demo-label">左：速度与磁场矢量图；右：F = qvBsinθ 随 θ 变化的曲线</div>
+    </div>
+
+    <!-- 常见量级表 -->
+    <div class="card">
+      <div class="card-title">常见磁场强度量级</div>
+      <table class="mag-table">
+        <tr><th>磁场来源</th><th>典型磁感应强度 B</th><th>说明</th></tr>
+        <tr><td>地球磁场</td><td>~50 μT</td><td>方向偏向地磁极</td></tr>
+        <tr><td>小永久磁铁</td><td>0.01 ~ 0.1 T</td><td>钕铁硼磁铁可达 1 T</td></tr>
+        <tr><td>医用 MRI</td><td>1.5 ~ 3 T</td><td>超导线圈产生</td></tr>
+        <tr><td>粒子加速器</td><td>5 ~ 10 T</td><td>大型超导磁体</td></tr>
+        <tr><td>强脉冲磁场实验室</td><td>~100 T</td><td>脉冲式，毫秒量级</td></tr>
+        <tr><td>中子星磁场</td><td>$10^8 \sim 10^{11}$ T</td><td>磁星极端环境</td></tr>
+      </table>
+    </div>
+
+    <!-- 仿真D：磁感应线形态 -->
+    <div class="card">
+      <div class="card-title">交互仿真：不同电流源的磁感应线</div>
+      <p>点击按钮切换，观察直导线、圆线圈（截面）、螺线管三种典型磁场的磁感应线分布。</p>
+      <div class="sim-ctrl">
+        <button class="sim-btn active" id="flBtn0" onclick="setFieldLine(0)">无限长直导线</button>
+        <button class="sim-btn" id="flBtn1" onclick="setFieldLine(1)">圆线圈轴截面</button>
+        <button class="sim-btn" id="flBtn2" onclick="setFieldLine(2)">长直螺线管</button>
+      </div>
+      <div class="slider-row">
+        <span>磁力线密度：</span>
+        <input type="range" id="fieldDensitySlider" min="3" max="8" value="6" oninput="updateFieldDensity(this.value)">
+        <span class="slider-val" id="fieldDensityVal">6</span>
+      </div>
+      <canvas id="fieldlineCanvas" class="demo-canvas" width="620" height="260"></canvas>
+      <div class="demo-label" id="flLabel">无限长直导线：磁感应线为以导线为轴的同心圆</div>
+    </div>
+
+    <!-- 新增仿真E：磁偶极子场 -->
+    <div class="card">
+      <div class="card-title">交互仿真：磁偶极子的磁场分布</div>
+      <p>磁偶极子（小磁针、载流线圈）产生的磁场。拖动滑块旋转磁偶极子，观察磁场线的三维分布。</p>
+      <div class="slider-row">
+        <span>旋转角度 φ =</span>
+        <input type="range" id="dipoleAngleSlider" min="0" max="180" value="0" oninput="updateDipoleAngle(this.value)">
+        <span class="slider-val" id="dipoleAngleVal">0°</span>
+      </div>
+      <canvas id="dipoleCanvas" class="demo-canvas" width="620" height="300"></canvas>
+      <div class="demo-label">磁偶极子远场：B ∝ 1/r³，近似为电偶极子场的旋转90°版本</div>
+    </div>
+  <details class="thinking-section" open><summary>&#128270; 探究思考 &amp; 联系实际</summary>
+
+  
+  <div class="connection-box"><div class="cb-header">⚡ 联系实际</div>粒子加速器、质谱仪、电动机——都依赖 F = qv×B 这一基本关系精确工作。</div>
+  <div class="thinking-box"><div class="tb-header">&#128270; 探究思考</div>
+    <div class="tb-q" data-n="1">磁力 F = qv×B 始终垂直于速度，因此永不做功——这与动能定理矛盾吗？如何理解？</div>
+    <div class="tb-q" data-n="2">电场力和磁场力都能改变粒子运动，但方式根本不同——各自改变速度的哪个分量？</div>
+</div>
+</details>
+</div><!-- /panel-1 -->
+
+
+<div class="page-nav"><a class="nav-btn nav-btn-prev" href="em_2-4.html"><span class="nav-arrow">&#8592;</span><span><span class="nav-label">上一节</span><span class="nav-title">§2-4 静电场能量</span></span></a><a class="nav-btn nav-btn-next" href="em_3-2.html"><span class="nav-arrow">&#8594;</span><span><span class="nav-label">下一节</span><span class="nav-title">§3-2 毕奥-萨伐尔定律</span></span></a></div>
+</div><!-- /page -->
+
+<script>
+function switchTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.tab-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+
+// ── 粒子背景 ────────────────────────────────────────────
+(function(){
+  const cv=document.getElementById('particles');
+  const ctx=cv.getContext('2d');
+  let W,H,pts=[];
+  function resize(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight; }
+  resize(); window.addEventListener('resize',resize);
+  for(let i=0;i<60;i++) pts.push({x:Math.random()*1600,y:Math.random()*900,r:Math.random()*1.5+0.5,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,a:Math.random()*.4+.1});
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,2*Math.PI);
+      ctx.fillStyle=`rgba(130,140,255,${p.a})`; ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// ── 仿真A：平行载流导线 ──────────────────────────────────
+let wireMode = 'same';
+let wireParticles = [];
+let wirePaused = false;
+let wireDist = 60; // distance between wires in pixels
+
+(function(){
+  for(let w=0;w<2;w++){
+    for(let i=0;i<12;i++){
+      wireParticles.push({wire:w, x:60+i*50, phase:i/12});
+    }
+  }
+})();
+
+function setWireMode(m){
+  wireMode = m;
+  document.getElementById('btnSame').classList.toggle('active', m==='same');
+  document.getElementById('btnOpp').classList.toggle('active', m==='opp');
+  document.getElementById('wireLabel').innerHTML = m==='same'
+    ? '同向电流：导线间产生 <strong style="color:#34d399">吸引力</strong> f ∝ 1/d'
+    : '反向电流：导线间产生 <strong style="color:#f87171">排斥力</strong> f ∝ 1/d';
+}
+
+function toggleWireAnim(){
+  wirePaused = !wirePaused;
+  document.getElementById('btnPauseWire').textContent = wirePaused ? '▶ 播放' : '⏸ 暂停';
+}
+
+function updateWireDist(val){
+  wireDist = parseFloat(val);
+  document.getElementById('wireDistVal').textContent = val + ' mm';
+}
+
+(function(){
+  const cv = document.getElementById('parallelWireCanvas');
+  const ctx = cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  const y1=70, y2=130;
+  let t=0;
+
+  function drawArrow(ctx,x1,y1,x2,y2,color){
+    const dx=x2-x1, dy=y2-y1, len=Math.sqrt(dx*dx+dy*dy);
+    const ux=dx/len, uy=dy/len;
+    ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    const hx=x2-ux*10, hy=y2-uy*10;
+    ctx.beginPath(); ctx.moveTo(x2,y2);
+    ctx.lineTo(hx-uy*5,hy+ux*5); ctx.lineTo(hx+uy*5,hy-ux*5);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    if(!wirePaused) t+=0.02;
+
+    const y1=H/2-wireDist/2, y2=H/2+wireDist/2;
+
+    // 导线
+    ctx.strokeStyle='rgba(99,102,241,0.5)'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(40,y1); ctx.lineTo(W-40,y1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(40,y2); ctx.lineTo(W-40,y2); ctx.stroke();
+
+    // 导线标签
+    ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.font='13px "Microsoft YaHei"';
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText('导线1  I₁', 42, y1-18);
+    ctx.fillText('导线2  I₂', 42, y2+18);
+
+    // 粒子（电流）
+    const speed = 0.8;
+    for(let i=0;i<16;i++){
+      let px = ((i/16 + t*speed) % 1) * (W-100) + 50;
+      // 导线1：始终向右
+      ctx.fillStyle='#fbbf24';
+      ctx.beginPath(); ctx.arc(px, y1, 4, 0, 2*Math.PI); ctx.fill();
+      // 导线2：同向向右 or 反向向左
+      let px2 = wireMode==='same'
+        ? px
+        : (W-50) - (px-50);
+      ctx.fillStyle='#38bdf8';
+      ctx.beginPath(); ctx.arc(px2, y2, 4, 0, 2*Math.PI); ctx.fill();
+    }
+
+    // 中间力箭头
+    const mx = W/2;
+    if(wireMode==='same'){
+      // 吸引：箭头互相靠近
+      drawArrow(ctx, mx, y1+8, mx, y2-8, '#34d399');
+      ctx.fillStyle='#34d399'; ctx.font='bold 13px "Microsoft YaHei"'; ctx.textAlign='center';
+      ctx.fillText('F 吸引', mx, (y1+y2)/2);
+    } else {
+      // 排斥：箭头互相远离
+      drawArrow(ctx, mx, (y1+y2)/2-14, mx, y1-4, '#f87171');
+      drawArrow(ctx, mx, (y1+y2)/2+14, mx, y2+4, '#f87171');
+      ctx.fillStyle='#f87171'; ctx.font='bold 13px "Microsoft YaHei"'; ctx.textAlign='center';
+      ctx.fillText('F 排斥', mx, (y1+y2)/2);
+    }
+
+    // 距离标注
+    ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(W-60, y1); ctx.lineTo(W-60, y2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='left';
+    ctx.fillText('d', W-55, (y1+y2)/2);
+
+    // 力的大小显示
+    const force = 1/wireDist;
+    ctx.fillStyle='rgba(255,255,255,0.08)';
+    ctx.fillRect(10,10,140,45);
+    ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1;
+    ctx.strokeRect(10,10,140,45);
+    ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='left';
+    ctx.fillText('单位长度受力:', 16, 26);
+    ctx.fillStyle='#fbbf24'; ctx.font='bold 12px "Microsoft YaHei"';
+    ctx.fillText('f ∝ 1/d = '+force.toFixed(4), 16, 44);
+
+    // 磁场圆圈（简单示意）
+    for(let xi=100; xi<W-80; xi+=120){
+      ctx.strokeStyle='rgba(130,140,255,0.2)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.arc(xi, (y1+y2)/2, 22, 0, 2*Math.PI); ctx.stroke();
+    }
+
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// ── 仿真B：奥斯特实验 ─────────────────────────────────────
+let oerstedOn = true;
+let needleAngle = Math.PI/2; // 目标角（通电后90°）
+let needleCur = 0;
+
+function setOersted(on){
+  oerstedOn = on;
+  document.getElementById('btnOn').classList.toggle('active', on);
+  document.getElementById('btnOff').classList.toggle('active', !on);
+}
+
+(function(){
+  const cv=document.getElementById('oerstedCanvas');
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  const wx=W/2, wy=60; // 导线位置
+
+  // 多个磁针位置
+  const needles = [
+    {x:W/2, y:145, angle:0},      // 中心下方
+    {x:W/2-80, y:100, angle:0},   // 左侧
+    {x:W/2+80, y:100, angle:0},   // 右侧
+    {x:W/2-50, y:180, angle:0},   // 左下
+    {x:W/2+50, y:180, angle:0}    // 右下
+  ];
+
+  function drawArrowHead(ctx,x,y,angle,color){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
+    ctx.fillStyle=color; ctx.beginPath();
+    ctx.moveTo(8,0); ctx.lineTo(-5,5); ctx.lineTo(-5,-5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawNeedle(nx, ny, angle, scale=1){
+    const nlen=28*scale;
+    const nx2=nx+nlen*Math.cos(angle), ny2=ny+nlen*Math.sin(angle);
+    const nx1=nx-nlen*Math.cos(angle), ny1=ny-nlen*Math.sin(angle);
+
+    // S极（蓝色）
+    ctx.strokeStyle='#38bdf8'; ctx.lineWidth=3*scale;
+    ctx.beginPath(); ctx.moveTo(nx,ny); ctx.lineTo(nx1,ny1); ctx.stroke();
+    ctx.fillStyle='#38bdf8'; ctx.font=`bold ${10*scale}px serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('S', nx1,ny1);
+
+    // N极（红色）
+    ctx.strokeStyle='#f87171'; ctx.lineWidth=3*scale;
+    ctx.beginPath(); ctx.moveTo(nx,ny); ctx.lineTo(nx2,ny2); ctx.stroke();
+    ctx.fillStyle='#f87171';
+    ctx.fillText('N', nx2,ny2);
+
+    // 磁针中心
+    ctx.fillStyle='rgba(255,255,255,0.8)';
+    ctx.beginPath(); ctx.arc(nx,ny,4*scale,0,2*Math.PI); ctx.fill();
+  }
+
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+
+    // 导线（水平）
+    ctx.strokeStyle='rgba(99,102,241,0.6)'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(60,wy); ctx.lineTo(W-60,wy); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center';
+    ctx.fillText(oerstedOn?'导线（通电，电流向右→）':'导线（断电）', W/2, wy-14);
+
+    // 电流粒子
+    if(oerstedOn){
+      const t2 = Date.now()/1000;
+      for(let i=0;i<8;i++){
+        let px = 70 + ((i/8 + t2*0.6)%1)*(W-140);
+        ctx.fillStyle='#fbbf24';
+        ctx.beginPath(); ctx.arc(px,wy,3.5,0,2*Math.PI); ctx.fill();
+      }
+    }
+
+    // 磁场圆弧（以导线为圆心）
+    if(oerstedOn){
+      for(let r=30;r<=120;r+=20){
+        ctx.strokeStyle=`rgba(99,102,241,${0.35-r*0.002})`; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.arc(W/2, wy, r, 0.1, Math.PI*2-0.1); ctx.stroke();
+      }
+    }
+
+    // 更新并绘制所有磁针
+    needles.forEach((needle, idx) => {
+      const dx = needle.x - wx;
+      const dy = needle.y - wy;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+
+      // 根据右手定则计算目标角度（电流向右，磁场顺时针）
+      let targetAngle = 0;
+      if(oerstedOn && dist > 5){
+        targetAngle = Math.atan2(dx, -dy); // 磁场方向垂直于径向
+      }
+
+      // 平滑插值
+      needle.angle += (targetAngle - needle.angle) * 0.04;
+
+      // 绘制磁针（中心磁针大一些）
+      const scale = idx === 0 ? 1.3 : 0.9;
+      drawNeedle(needle.x, needle.y, needle.angle, scale);
+    });
+
+    // 磁场强度指示器
+    if(oerstedOn){
+      ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='left';
+      ctx.fillText('B ∝ I/r（距离越近，磁场越强）', 10, H-10);
+    }
+
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// ── 仿真C：洛伦兹力角度依赖 ──────────────────────────────
+function updateLorentz(val){
+  document.getElementById('thetaVal').textContent = val+'°';
+  drawLorentz(parseFloat(val));
+}
+
+function drawLorentz(theta){
+  const cv=document.getElementById('lorentzCanvas');
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const rad = theta*Math.PI/180;
+  const sinT = Math.sin(rad);
+
+  // ── 左半：矢量图 ──
+  const cx=160, cy=140;
+  const vlen=80, Blen=70;
+
+  function arrow(ctx,x,y,dx,dy,color,label){
+    ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+dx,y+dy); ctx.stroke();
+    const ang=Math.atan2(dy,dx);
+    ctx.beginPath();
+    ctx.moveTo(x+dx,y+dy);
+    ctx.lineTo(x+dx-10*Math.cos(ang-0.4),y+dy-10*Math.sin(ang-0.4));
+    ctx.lineTo(x+dx-10*Math.cos(ang+0.4),y+dy-10*Math.sin(ang+0.4));
+    ctx.closePath(); ctx.fill();
+    if(label){
+      ctx.font='bold 13px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(label, x+dx+18*Math.cos(ang), y+dy+18*Math.sin(ang));
+    }
+  }
+
+  // v 向量（以 theta 角度画）
+  const vx = vlen*Math.cos(rad), vy = -vlen*Math.sin(rad);
+  arrow(ctx,cx,cy,vx,vy,'#38bdf8','v');
+
+  // B 向量（水平向右）
+  arrow(ctx,cx,cy,Blen,0,'#34d399','B');
+
+  // θ 弧
+  ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(cx,cy,30,0,-rad,true); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='12px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('θ', cx+36*Math.cos(-rad/2), cy+36*Math.sin(-rad/2));
+
+  // F（垂直于 v，用⊗/⊙表示出纸面/入纸面）
+  const Fmag = Math.abs(sinT);
+  ctx.fillStyle='#c084fc'; ctx.font='bold 14px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  if(Fmag < 0.01){
+    ctx.fillText('F = 0', cx, cy+90);
+  } else {
+    // F 方向垂直 v（顺时针90°）
+    const fx = vy/vlen*60*Fmag, fy = -vx/vlen*60*Fmag;
+    arrow(ctx,cx,cy,fx,fy,'#c084fc','F');
+  }
+
+  // 标题
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='13px "Microsoft YaHei"'; ctx.textAlign='center';
+  ctx.fillText('矢量关系图', cx, 20);
+
+  // 分隔线
+  ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(W/2,20); ctx.lineTo(W/2,H-20); ctx.stroke();
+
+  // ── 右半：sinθ 曲线 ──
+  const ox=W/2+30, oy=H-50, cw=W/2-60, ch=H-90;
+  // 坐标轴
+  ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+cw,oy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox,oy-ch); ctx.stroke();
+  // 轴标签
+  ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.font='11px serif'; ctx.textAlign='center';
+  ctx.fillText('0°',ox,oy+14); ctx.fillText('90°',ox+cw/2,oy+14); ctx.fillText('180°',ox+cw,oy+14);
+  ctx.fillText('1',ox-14,oy-ch+4); ctx.fillText('sinθ',ox+cw/2,oy-ch-12);
+
+  // sinθ 曲线
+  ctx.beginPath(); ctx.strokeStyle='#c084fc'; ctx.lineWidth=2;
+  for(let i=0;i<=180;i++){
+    const px=ox+i/180*cw, py=oy-Math.sin(i*Math.PI/180)*ch;
+    i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+
+  // 当前角度标记
+  const curX=ox+theta/180*cw, curY=oy-sinT*ch;
+  ctx.beginPath(); ctx.arc(curX,curY,5,0,2*Math.PI);
+  ctx.fillStyle='#fbbf24'; ctx.fill();
+  // 虚线
+  ctx.strokeStyle='rgba(251,191,36,0.35)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(curX,oy); ctx.lineTo(curX,curY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox,curY); ctx.lineTo(curX,curY); ctx.stroke();
+  ctx.setLineDash([]);
+  // 数值
+  ctx.fillStyle='#fbbf24'; ctx.font='bold 12px serif'; ctx.textAlign='left';
+  ctx.fillText(`sin${Math.round(theta)}°= ${sinT.toFixed(3)}`, curX+8, curY-8);
+}
+
+window.addEventListener('DOMContentLoaded',()=>{ drawLorentz(90); });
+
+// ── 仿真D：磁感应线 ──────────────────────────────────────
+let flMode=0;
+let fieldDensity=6;
+const flLabels=[
+  '无限长直导线：磁感应线为以导线为轴的同心圆',
+  '圆线圈截面：磁感应线在线圈内外形成封闭环路',
+  '长直螺线管：内部匀强磁场，外部磁力线弯回两端'
+];
+
+function setFieldLine(m){
+  flMode=m;
+  [0,1,2].forEach(i=>{
+    document.getElementById('flBtn'+i).classList.toggle('active',i===m);
+  });
+  document.getElementById('flLabel').textContent=flLabels[m];
+  drawFieldLine();
+}
+
+function updateFieldDensity(val){
+  fieldDensity=parseInt(val);
+  document.getElementById('fieldDensityVal').textContent=val;
+  drawFieldLine();
+}
+
+function drawFieldLine(){
+  const cv=document.getElementById('fieldlineCanvas');
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+
+  function arrowOnPath(ctx,pts,color){
+    if(pts.length<2) return;
+    ctx.strokeStyle=color; ctx.lineWidth=1.5; ctx.beginPath();
+    ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i][0],pts[i][1]);
+    ctx.stroke();
+    // 中段箭头
+    const mi=Math.floor(pts.length/2);
+    const dx=pts[mi+1][0]-pts[mi-1][0], dy=pts[mi+1][1]-pts[mi-1][1];
+    const ang=Math.atan2(dy,dx);
+    const ax=pts[mi][0],ay=pts[mi][1];
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.moveTo(ax+7*Math.cos(ang),ay+7*Math.sin(ang));
+    ctx.lineTo(ax-5*Math.cos(ang-0.5),ay-5*Math.sin(ang-0.5));
+    ctx.lineTo(ax-5*Math.cos(ang+0.5),ay-5*Math.sin(ang+0.5));
+    ctx.closePath(); ctx.fill();
+  }
+
+  if(flMode===0){
+    // 直导线：同心圆
+    const cx=W/2, cy=H/2;
+    // 导线
+    ctx.fillStyle='#fbbf24';
+    ctx.beginPath(); ctx.arc(cx,cy,8,0,2*Math.PI); ctx.fill();
+    ctx.fillStyle='#0f0c29'; ctx.font='bold 14px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('·',cx,cy-1); // 电流向外
+    ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(cx,cy,8,0,2*Math.PI); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.font='12px "Microsoft YaHei"';
+    ctx.fillText('I (向外)', cx, cy+24);
+
+    const colors=['#818cf8','#38bdf8','#34d399','#c084fc','#f87171','#fbbf24','#fb923c','#a78bfa'];
+    const baseRadii=[28,50,75,102,132,165,195,225];
+    const radii=baseRadii.slice(0,fieldDensity);
+    radii.forEach((r,i)=>{
+      // 圆形路径（逆时针）
+      const pts=[];
+      for(let a=0;a<=360;a+=5){
+        pts.push([cx+r*Math.cos(a*Math.PI/180), cy-r*Math.sin(a*Math.PI/180)]);
+      }
+      arrowOnPath(ctx,pts,colors[i%colors.length]);
+    });
+
+  } else if(flMode===1){
+    // 圆线圈截面（两个圆点表示导线截面）
+    const lx=W/2-80, rx=W/2+80, cy=H/2;
+    // 左截面（电流向外⊙）
+    ctx.fillStyle='rgba(99,102,241,0.3)';
+    ctx.beginPath(); ctx.arc(lx,cy,10,0,2*Math.PI); ctx.fill();
+    ctx.strokeStyle='#818cf8'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(lx,cy,10,0,2*Math.PI); ctx.stroke();
+    ctx.fillStyle='#fbbf24'; ctx.font='14px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('·',lx,cy-1);
+    // 右截面（电流向里⊗）
+    ctx.fillStyle='rgba(99,102,241,0.3)';
+    ctx.beginPath(); ctx.arc(rx,cy,10,0,2*Math.PI); ctx.fill();
+    ctx.strokeStyle='#818cf8'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(rx,cy,10,0,2*Math.PI); ctx.stroke();
+    ctx.fillStyle='#f87171'; ctx.font='12px serif';
+    ctx.fillText('×',rx,cy);
+
+    ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center';
+    ctx.fillText('⊙ I 向外',lx,cy+22); ctx.fillText('⊗ I 向里',rx,cy+22);
+
+    // 内部近似椭圆磁力线
+    const colors=['#34d399','#38bdf8','#818cf8','#c084fc','#f87171','#fbbf24'];
+    const innerRadii=[18,36,56,78,95,110];
+    const innerCount=Math.min(fieldDensity-2,innerRadii.length);
+    innerRadii.slice(0,Math.max(innerCount,3)).forEach((a,i)=>{
+      const b=a*0.6;
+      const mcx=(lx+rx)/2, mcy=cy;
+      const pts=[];
+      for(let ang=0;ang<=360;ang+=5){
+        pts.push([mcx+a*Math.cos(ang*Math.PI/180)*2.2, mcy+b*Math.sin(ang*Math.PI/180)]);
+      }
+      arrowOnPath(ctx,pts,colors[i%colors.length]);
+    });
+    // 外部大弯弧
+    if(fieldDensity>=5){
+      const colors2=['#f87171','#fbbf24'];
+      [110,145].forEach((rx2,i)=>{
+        const pts=[];
+        for(let ang=0;ang<=360;ang+=5){
+          pts.push([(lx+rx)/2+rx2*Math.cos((ang+90)*Math.PI/180),(lx+rx)/2+rx2*0.7*Math.sin((ang+90)*Math.PI/180)]);
+        }
+        arrowOnPath(ctx,pts,colors2[i]);
+      });
+    }
+
+  } else {
+    // 螺线管
+    const sx=80, ex=W-80, sy=H/2-40, ey=H/2+40;
+    // 管壁
+    ctx.strokeStyle='rgba(99,102,241,0.4)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,sy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx,ey); ctx.lineTo(ex,ey); ctx.stroke();
+    // 左右端封口
+    ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx,ey); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ex,sy); ctx.lineTo(ex,ey); ctx.stroke();
+    // 绕线示意
+    for(let x=sx+20;x<ex-10;x+=18){
+      ctx.strokeStyle='rgba(99,102,241,0.5)'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(x,sy); ctx.lineTo(x+9,ey); ctx.stroke();
+    }
+    ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center';
+    ctx.fillText('n匝/m', (sx+ex)/2, ey+20);
+
+    // 内部水平平行磁力线（向右）
+    const colors=['#34d399','#38bdf8','#818cf8','#c084fc','#f87171'];
+    const innerLines=Math.min(fieldDensity-2,5);
+    const yPositions=[];
+    for(let i=0;i<innerLines;i++){
+      yPositions.push(sy+15+(ey-sy-30)/(innerLines-1)*i);
+    }
+    yPositions.forEach((y,i)=>{
+      const pts=[];
+      for(let x=sx+5;x<=ex-5;x+=5) pts.push([x,y]);
+      arrowOnPath(ctx,pts,colors[i%colors.length]);
+    });
+
+    // 外部弯弧回路
+    if(fieldDensity>=4){
+      [[H/2-70,180],[H/2-95,220]].forEach(([yOff,rx2],i)=>{
+        const pts=[];
+        // 右侧出来→上弧→左→下弧→回
+        for(let t2=0;t2<=1;t2+=0.02){
+          const ang=(t2-0.5)*Math.PI;
+          pts.push([ex+40*Math.cos(ang)*0.5+(1-t2)*(ex-sx), H/2+60*Math.sin(ang)]);
+        }
+        // 简单：直接画大半椭圆
+        ctx.beginPath();
+        ctx.strokeStyle= i===0?'rgba(192,132,252,0.5)':'rgba(248,113,113,0.5)';
+        ctx.lineWidth=1.5;
+        ctx.ellipse((sx+ex)/2, H/2, (ex-sx)/2+30+i*20, 55+i*20, 0, 0, 2*Math.PI);
+        ctx.stroke();
+      });
+    }
+  }
+}
+window.addEventListener('DOMContentLoaded', drawFieldLine);
+
+// ── 仿真E：磁偶极子场 ──────────────────────────────────────
+let dipoleAngle=0;
+
+function updateDipoleAngle(val){
+  dipoleAngle=parseFloat(val);
+  document.getElementById('dipoleAngleVal').textContent=val+'°';
+  drawDipole();
+}
+
+function drawDipole(){
+  const cv=document.getElementById('dipoleCanvas');
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+
+  const cx=W/2, cy=H/2;
+  const angle=dipoleAngle*Math.PI/180;
+
+  // 磁偶极子（小磁针）
+  const dipoleLen=50;
+  const dx=dipoleLen*Math.cos(angle), dy=dipoleLen*Math.sin(angle);
+
+  // S极（蓝色）
+  ctx.strokeStyle='#38bdf8'; ctx.lineWidth=6;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx-dx,cy-dy); ctx.stroke();
+  ctx.fillStyle='#38bdf8'; ctx.font='bold 16px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('S', cx-dx,cy-dy);
+
+  // N极（红色）
+  ctx.strokeStyle='#f87171'; ctx.lineWidth=6;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+dx,cy+dy); ctx.stroke();
+  ctx.fillStyle='#f87171';
+  ctx.fillText('N', cx+dx,cy+dy);
+
+  // 中心点
+  ctx.fillStyle='rgba(255,255,255,0.8)';
+  ctx.beginPath(); ctx.arc(cx,cy,6,0,2*Math.PI); ctx.fill();
+
+  // 绘制磁场线（偶极子场）
+  const colors=['#818cf8','#38bdf8','#34d399','#c084fc','#f87171','#fbbf24'];
+
+  // 从N极出发的磁场线
+  for(let i=0;i<6;i++){
+    const startAngle=angle+(i-2.5)*0.3;
+    const pts=[];
+    let r=dipoleLen*1.1, theta=startAngle;
+
+    // 磁偶极子场线方程（极坐标）：r = r0*sin²(θ)
+    for(let step=0;step<80;step++){
+      const x=cx+r*Math.cos(theta);
+      const y=cy+r*Math.sin(theta);
+
+      if(x<10||x>W-10||y<10||y>H-10) break;
+      pts.push([x,y]);
+
+      // 更新位置（沿场线方向）
+      const dr=1.5;
+      const dtheta=-0.08*(Math.cos(theta)/Math.sin(theta))*0.5;
+      r+=dr;
+      theta+=dtheta;
+
+      // 到达S极附近停止
+      const distToS=Math.sqrt((x-(cx-dx))**2+(y-(cy-dy))**2);
+      if(distToS<dipoleLen*1.2) break;
+    }
+
+    if(pts.length>5){
+      ctx.beginPath();
+      ctx.strokeStyle=colors[i%colors.length];
+      ctx.lineWidth=1.5;
+      ctx.moveTo(pts[0][0],pts[0][1]);
+      for(let j=1;j<pts.length;j++) ctx.lineTo(pts[j][0],pts[j][1]);
+      ctx.stroke();
+
+      // 箭头
+      if(pts.length>10){
+        const mi=Math.floor(pts.length*0.6);
+        const dx2=pts[mi+1][0]-pts[mi-1][0], dy2=pts[mi+1][1]-pts[mi-1][1];
+        const ang=Math.atan2(dy2,dx2);
+        const ax=pts[mi][0],ay=pts[mi][1];
+        ctx.fillStyle=colors[i%colors.length];
+        ctx.beginPath();
+        ctx.moveTo(ax+6*Math.cos(ang),ay+6*Math.sin(ang));
+        ctx.lineTo(ax-4*Math.cos(ang-0.5),ay-4*Math.sin(ang-0.5));
+        ctx.lineTo(ax-4*Math.cos(ang+0.5),ay-4*Math.sin(ang+0.5));
+        ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+
+  // 坐标轴（淡显示）
+  ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(20,cy); ctx.lineTo(W-20,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,20); ctx.lineTo(cx,H-20); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 角度标注
+  if(dipoleAngle>5){
+    ctx.strokeStyle='rgba(251,191,36,0.4)'; ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.arc(cx,cy,70,0,-angle,true);
+    ctx.stroke();
+    ctx.fillStyle='rgba(251,191,36,0.6)'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center';
+    ctx.fillText(`φ=${dipoleAngle}°`, cx+85*Math.cos(-angle/2), cy+85*Math.sin(-angle/2));
+  }
+}
+
+window.addEventListener('DOMContentLoaded', ()=>{ drawDipole(); });
+</script>
+
+<!-- ── 笔记工具栏 ── -->
+<style>
+.note-fab {
+  position: fixed; bottom: 28px; right: 28px; z-index: 1000;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+}
+.fab-main {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #818cf8);
+  border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; box-shadow: 0 4px 20px rgba(99,102,241,0.5);
+  transition: transform 0.2s, box-shadow 0.2s;
+  color: #fff;
+}
+.fab-main:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(99,102,241,0.65); }
+.fab-main.active { background: linear-gradient(135deg, #7c3aed, #a78bfa); transform: rotate(45deg); }
+.fab-menu {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  opacity: 0; pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.fab-menu.open { opacity: 1; pointer-events: all; transform: translateY(0); }
+.fab-item {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(15,12,41,0.92); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px; padding: 9px 16px 9px 12px;
+  cursor: pointer; white-space: nowrap;
+  backdrop-filter: blur(12px);
+  transition: border-color 0.2s, background 0.2s;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.fab-item:hover { border-color: rgba(129,140,248,0.4); background: rgba(99,102,241,0.15); }
+.fab-item .fi-icon { font-size: 17px; }
+.fab-item .fi-label { font-size: 13px; color: rgba(255,255,255,0.8); }
+.fab-item.starred .fi-label { color: #fbbf24; }
+.fab-item.starred { border-color: rgba(251,191,36,0.35); }
+.fab-item.read-done .fi-label { color: #34d399; }
+.fab-item.read-done { border-color: rgba(52,211,153,0.35); }
+.note-drawer {
+  position: fixed; bottom: 0; right: 0; left: 0; z-index: 999;
+  background: rgba(10,8,30,0.96);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
+  padding: 20px 28px 28px;
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+}
+.note-drawer.open { transform: translateY(0); }
+.drawer-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.drawer-title { font-size: 14px; font-weight: 700; color: #a5b4fc; font-family: "Microsoft YaHei",sans-serif; letter-spacing: 1px; }
+.drawer-close { font-size: 20px; color: rgba(255,255,255,0.4); cursor: pointer; transition: color 0.2s; line-height: 1; }
+.drawer-close:hover { color: #fff; }
+.drawer-textarea {
+  width: 100%; height: 120px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 12px 16px;
+  color: #fff; font-size: 14px; font-family: "Microsoft YaHei",sans-serif;
+  resize: vertical; outline: none; line-height: 1.8;
+  transition: border-color 0.2s;
+}
+.drawer-textarea:focus { border-color: rgba(129,140,248,0.5); }
+.drawer-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.drawer-hint { font-size: 11px; color: rgba(255,255,255,0.25); font-family: "Microsoft YaHei",sans-serif; }
+.drawer-save {
+  background: linear-gradient(135deg, #6366f1, #818cf8); border: none;
+  color: #fff; font-size: 13px; font-weight: 600; padding: 8px 22px; border-radius: 10px;
+  cursor: pointer; font-family: "Microsoft YaHei",sans-serif; transition: opacity 0.2s;
+}
+.drawer-save:hover { opacity: 0.85; }
+.phy-toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: rgba(15,12,41,0.95); border: 1px solid rgba(129,140,248,0.3);
+  border-radius: 24px; padding: 10px 22px;
+  font-size: 13px; color: rgba(255,255,255,0.85); font-family: "Microsoft YaHei",sans-serif;
+  z-index: 1100; opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none; white-space: nowrap;
+}
+.phy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+<style>
+/* ── Enhanced Notes CSS ── */
+/* Card hover lift + glow */
+.card {
+  transition: transform 0.22s cubic-bezier(0.4,0,0.2,1),
+              box-shadow 0.22s cubic-bezier(0.4,0,0.2,1),
+              border-color 0.22s;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(99,102,241,0.18);
+  border-color: rgba(129,140,248,0.3);
+}
+
+/* Demo-box hover */
+.demo-box {
+  transition: border-color 0.22s, box-shadow 0.22s;
+}
+.demo-box:hover {
+  border-color: rgba(192,132,252,0.3);
+  box-shadow: 0 6px 24px rgba(192,132,252,0.1);
+}
+
+/* Tab transition animation */
+.tab { transition: all 0.2s cubic-bezier(0.4,0,0.2,1); }
+.tab-panel { animation: fadeInUp 0.28s ease both; }
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Reading progress bar */
+#read-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #6366f1, #c084fc, #34d399);
+  z-index: 9999;
+  transition: width 0.1s linear;
+  border-radius: 0 2px 2px 0;
+}
+
+/* Thinking box */
+.thinking-box {
+  background: rgba(52,211,153,0.06);
+  border: 1px solid rgba(52,211,153,0.22);
+  border-left: 3px solid #34d399;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 18px;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.thinking-box .tb-header {
+  font-size: 12px;
+  font-weight: 700;
+  color: #34d399;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.thinking-box .tb-q {
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.75;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  gap: 8px;
+}
+.thinking-box .tb-q:last-child { border-bottom: none; padding-bottom: 0; }
+.thinking-box .tb-q::before {
+  content: attr(data-n);
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(52,211,153,0.2);
+  color: #34d399;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+/* Connection box (real-world) */
+.connection-box {
+  background: rgba(251,191,36,0.05);
+  border: 1px solid rgba(251,191,36,0.2);
+  border-left: 3px solid #fbbf24;
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.62);
+  line-height: 1.75;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.connection-box .cb-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+/* Prop-item hover */
+.prop-item {
+  transition: background 0.18s, transform 0.18s;
+}
+.prop-item:hover {
+  background: rgba(255,255,255,0.055);
+  transform: translateX(3px);
+}
+
+/* KaTeX display block subtle background */
+.katex-display {
+  background: rgba(255,255,255,0.025);
+  border-radius: 8px;
+  padding: 10px 16px;
+  overflow-x: auto;
+}
+</style><style>
+/* prev/next nav bar */
+.page-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0 0;
+  margin-top: 32px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  font-size: 13px;
+  transition: all 0.2s;
+  max-width: 220px;
+}
+.nav-btn:hover {
+  border-color: rgba(129,140,248,0.4);
+  background: rgba(99,102,241,0.12);
+  color: #a5b4fc;
+}
+.nav-btn .nav-arrow { font-size: 16px; flex-shrink: 0; }
+.nav-btn .nav-label { font-size: 11px; color: rgba(255,255,255,0.35); display: block; margin-bottom: 2px; }
+.nav-btn .nav-title { font-size: 13px; }
+.nav-btn-prev { flex-direction: row; }
+.nav-btn-next { flex-direction: row-reverse; text-align: right; }
+.nav-spacer { flex: 1; }
+</style>
+<style>
+/* Collapsible thinking section */
+details.thinking-section { margin-top: 18px; }
+details.thinking-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.45);
+  cursor: pointer;
+  user-select: none;
+  letter-spacing: 0.8px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  list-style: none;
+  font-family: "Microsoft YaHei", sans-serif;
+  transition: color 0.2s;
+}
+details.thinking-section > summary::-webkit-details-marker { display: none; }
+details.thinking-section > summary::before {
+  content: "▶";
+  font-size: 10px;
+  transition: transform 0.2s;
+  color: #34d399;
+}
+details.thinking-section[open] > summary::before { transform: rotate(90deg); }
+details.thinking-section > summary:hover { color: rgba(255,255,255,0.75); }
+details.thinking-section[open] > summary { color: #34d399; }
+</style>
+<style>
+/* note-lab cross-link bar */
+.lab-link-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: rgba(99,102,241,0.06);
+  border: 1px solid rgba(99,102,241,0.18);
+  border-radius: 10px;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.lab-link-bar .llb-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.8px;
+  align-self: center;
+  margin-right: 4px;
+}
+.lab-link-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(129,140,248,0.3);
+  background: rgba(99,102,241,0.1);
+  color: #a5b4fc;
+  text-decoration: none;
+  font-size: 12px;
+  transition: all 0.18s;
+}
+.lab-link-bar a:hover {
+  background: rgba(99,102,241,0.22);
+  border-color: rgba(129,140,248,0.6);
+  color: #c7d2fe;
+}
+</style>
+<style>
+/* Formula numbering */
+.katex-display { position: relative !important; }
+.eq-num {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: rgba(255,255,255,0.22);
+  font-family: "Times New Roman", serif;
+  font-style: italic;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+</style>
+<style>
+/* Step-by-step reveal */
+.step-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.step-counter {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  font-family: "Microsoft YaHei", sans-serif;
+  min-width: 70px;
+}
+.step-btn {
+  padding: 5px 14px;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.65);
+  font-size: 12px;
+  font-family: "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.step-btn:hover {
+  background: rgba(99,102,241,0.18);
+  border-color: rgba(129,140,248,0.45);
+  color: #a5b4fc;
+}
+.step-btn-all {
+  background: rgba(52,211,153,0.08);
+  border-color: rgba(52,211,153,0.25);
+  color: #6ee7b7;
+}
+.step-btn-all:hover {
+  background: rgba(52,211,153,0.2);
+  border-color: #34d399;
+  color: #34d399;
+}
+.sol-step-hidden { display: none !important; }
+.ans-box-hidden  { display: none !important; }
+@keyframes stepReveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.step-reveal-anim { animation: stepReveal 0.3s ease both; }
+</style>
+<style>
+/* Learning objectives card */
+.objectives-card {
+  background: rgba(99,102,241,0.06);
+  border: 1px solid rgba(99,102,241,0.22);
+  border-radius: 12px;
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+.objectives-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.objectives-card > summary::-webkit-details-marker { display: none; }
+.objectives-card > summary::before {
+  content: "▶";
+  font-size: 10px;
+  color: #818cf8;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.objectives-card[open] > summary::before { transform: rotate(90deg); }
+.obj-header-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #818cf8;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.obj-subtitle {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  margin-left: 4px;
+}
+.objectives-body {
+  padding: 0 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid rgba(99,102,241,0.15);
+}
+.obj-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.6;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer;
+  transition: color 0.18s;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.obj-item:last-child { border-bottom: none; }
+.obj-item:hover { color: rgba(255,255,255,0.85); }
+.obj-item.done { color: #6ee7b7; }
+.obj-item.done .obj-check { background: #10b981; border-color: #10b981; }
+.obj-item.done .obj-check::after {
+  content: "✓";
+  display: block;
+  font-size: 9px;
+  color: #fff;
+  text-align: center;
+  line-height: 14px;
+}
+.obj-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(129,140,248,0.4);
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: all 0.18s;
+}
+.obj-progress {
+  margin-left: auto;
+  font-size: 10px;
+  color: rgba(129,140,248,0.6);
+  flex-shrink: 0;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+</style>
+<style>
+/* Self-test MCQ block */
+.selftest-wrap {
+  margin: 28px 0 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(99,102,241,0.22);
+  overflow: hidden;
+  background: rgba(99,102,241,0.03);
+}
+.selftest-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  background: rgba(99,102,241,0.08);
+  border-bottom: 1px solid rgba(99,102,241,0.15);
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.selftest-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #818cf8;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.selftest-subtitle {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  margin-left: 4px;
+}
+.selftest-score {
+  margin-left: auto;
+  font-size: 11px;
+  color: rgba(129,140,248,0.7);
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.st-question {
+  padding: 16px 20px 0;
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.75);
+  font-family: "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+}
+.st-qnum {
+  color: #818cf8;
+  font-weight: 700;
+  margin-right: 6px;
+}
+.st-opts {
+  padding: 8px 20px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.st-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.03);
+  cursor: pointer;
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  font-family: "Microsoft YaHei", sans-serif;
+  line-height: 1.55;
+  transition: all 0.18s;
+  user-select: none;
+}
+.st-opt:hover { background: rgba(99,102,241,0.1); border-color: rgba(129,140,248,0.3); color: rgba(255,255,255,0.85); }
+.st-opt.correct { background: rgba(16,185,129,0.12); border-color: #10b981; color: #6ee7b7; }
+.st-opt.wrong   { background: rgba(239,68,68,0.1);  border-color: #ef4444; color: #fca5a5; }
+.st-opt.show-ans { background: rgba(16,185,129,0.07); border-color: rgba(16,185,129,0.3); }
+.st-opt-letter {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(129,140,248,0.35);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  color: rgba(129,140,248,0.7);
+  margin-top: 1px;
+  transition: all 0.18s;
+}
+.st-opt.correct .st-opt-letter { background: #10b981; border-color: #10b981; color: #fff; }
+.st-opt.wrong   .st-opt-letter { background: #ef4444; border-color: #ef4444; color: #fff; }
+.st-opt.show-ans .st-opt-letter { background: rgba(16,185,129,0.2); border-color: #10b981; color: #6ee7b7; }
+.st-explain {
+  display: none;
+  margin: 4px 20px 10px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: rgba(99,102,241,0.07);
+  border-left: 3px solid rgba(99,102,241,0.5);
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.55);
+  font-family: "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+}
+.st-explain.visible { display: block; }
+.st-divider { height: 1px; background: rgba(255,255,255,0.04); margin: 10px 20px 0; }
+.selftest-footer {
+  padding: 12px 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid rgba(99,102,241,0.1);
+}
+.st-reset-btn {
+  padding: 5px 14px;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.5);
+  font-size: 12px;
+  font-family: "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.st-reset-btn:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
+</style>
+
+
+
+
+
+
+
+
+
+<div class="note-fab">
+  <div class="fab-menu" id="fabMenu">
+    <div class="fab-item" id="fabStar" onclick="toggleStar()">
+      <span class="fi-icon">☆</span>
+      <span class="fi-label">收藏此节</span>
+    </div>
+    <div class="fab-item" id="fabRead" onclick="toggleRead()">
+      <span class="fi-icon">○</span>
+      <span class="fi-label">标记已读</span>
+    </div>
+    <div class="fab-item" onclick="openDrawer()">
+      <span class="fi-icon">📝</span>
+      <span class="fi-label">我的笔记</span>
+    </div>
+  </div>
+  <button class="fab-main" id="fabBtn" onclick="toggleFab()" title="工具">✦</button>
+</div>
+
+<div class="note-drawer" id="noteDrawer">
+  <div class="drawer-header">
+    <div class="drawer-title">📝 我的笔记 · §3-1</div>
+    <div class="drawer-close" onclick="closeDrawer()">×</div>
+  </div>
+  <textarea class="drawer-textarea" id="drawerTA" placeholder="在此记录你的理解、疑问或总结……"></textarea>
+  <div class="drawer-footer">
+    <span class="drawer-hint">自动保存到本地，刷新不丢失</span>
+    <button class="drawer-save" onclick="saveNote()">保存</button>
+  </div>
+</div>
+
+<div class="phy-toast" id="phyToast"></div>
+
+<script>
+(function(){
+  const PID = '3-1';
+  const SK  = 'phy26_note_' + PID;
+  const STK = 'phy26_star_' + PID;
+  const RDK = 'phy26_read_' + PID;
+  let fabOpen = false;
+
+  function showToast(msg) {
+    const t = document.getElementById('phyToast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  window.toggleFab = function() {
+    fabOpen = !fabOpen;
+    document.getElementById('fabMenu').classList.toggle('open', fabOpen);
+    document.getElementById('fabBtn').classList.toggle('active', fabOpen);
+  };
+
+  window.toggleStar = function() {
+    const starred = localStorage.getItem(STK) === '1';
+    if (starred) { localStorage.removeItem(STK); showToast('已取消收藏'); }
+    else { localStorage.setItem(STK, '1'); showToast('⭐ 已收藏此节'); }
+    refreshStarUI();
+  };
+
+  window.toggleRead = function() {
+    const read = localStorage.getItem(RDK) === '1';
+    if (read) { localStorage.removeItem(RDK); showToast('已取消已读标记'); }
+    else { localStorage.setItem(RDK, '1'); showToast('✓ 已标记为已读'); }
+    refreshReadUI();
+  };
+
+  function refreshStarUI() {
+    const starred = localStorage.getItem(STK) === '1';
+    const el = document.getElementById('fabStar');
+    el.querySelector('.fi-icon').textContent = starred ? '★' : '☆';
+    el.querySelector('.fi-label').textContent = starred ? '已收藏' : '收藏此节';
+    el.classList.toggle('starred', starred);
+  }
+
+  function refreshReadUI() {
+    const read = localStorage.getItem(RDK) === '1';
+    const el = document.getElementById('fabRead');
+    el.querySelector('.fi-icon').textContent = read ? '✓' : '○';
+    el.querySelector('.fi-label').textContent = read ? '已读' : '标记已读';
+    el.classList.toggle('read-done', read);
+  }
+
+  window.openDrawer = function() {
+    document.getElementById('drawerTA').value = localStorage.getItem(SK) || '';
+    document.getElementById('noteDrawer').classList.add('open');
+    document.getElementById('fabMenu').classList.remove('open');
+    document.getElementById('fabBtn').classList.remove('active');
+    fabOpen = false;
+    setTimeout(() => document.getElementById('drawerTA').focus(), 350);
+  };
+
+  window.closeDrawer = function() {
+    document.getElementById('noteDrawer').classList.remove('open');
+  };
+
+  window.saveNote = function() {
+    const val = document.getElementById('drawerTA').value.trim();
+    if (val) { localStorage.setItem(SK, val); showToast('✓ 笔记已保存'); }
+    else { localStorage.removeItem(SK); showToast('笔记已清空'); }
+    closeDrawer();
+  };
+
+  let saveTimer;
+  document.getElementById('drawerTA').addEventListener('input', function() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const val = this.value.trim();
+      if (val) localStorage.setItem(SK, val);
+    }, 1500);
+  });
+
+  refreshStarUI(); refreshReadUI();
+
+  if (localStorage.getItem(SK)) {
+    const noteItem = document.querySelector('.fab-item:last-of-type .fi-icon');
+    if (noteItem) noteItem.textContent = '📋';
+  }
+})();
+</script>
+
+<script>
+
+// Reading progress bar
+(function(){
+  var bar = document.createElement('div');
+  bar.id = 'read-progress';
+  document.body.prepend(bar);
+  function update(){
+    var s = document.documentElement;
+    var pct = s.scrollTop / (s.scrollHeight - s.clientHeight) * 100;
+    bar.style.width = Math.min(pct,100) + '%';
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  update();
+})();
+
+</script>
+
+<script>
+
+// Formula auto-numbering — runs after KaTeX renders
+(function() {
+  function doNumber() {
+    // Extract chapter number from filename in URL
+    var m = location.pathname.match(/em_(\d+)-/);
+    var chap = m ? m[1] : '?';
+    var displays = document.querySelectorAll('.katex-display');
+    displays.forEach(function(el, i) {
+      if (el.querySelector('.eq-num')) return; // already done
+      var span = document.createElement('span');
+      span.className = 'eq-num';
+      span.textContent = '(' + chap + '.' + (i + 1) + ')';
+      el.style.position = 'relative';
+      el.appendChild(span);
+    });
+  }
+  // KaTeX renders via onload on the auto-render script (deferred),
+  // so fire after window load to be safe
+  if (document.readyState === 'complete') {
+    setTimeout(doNumber, 300);
+  } else {
+    window.addEventListener('load', function() { setTimeout(doNumber, 300); });
+  }
+})();
+
+</script>
+
+<script>
+
+// Step-by-step reveal init
+(function() {
+  function initReveal() {
+    document.querySelectorAll('.eg-block').forEach(function(block) {
+      var container = block.querySelector('.sol-steps');
+      if (!container) return;
+      var steps = Array.from(container.querySelectorAll('.sol-step, .ans-box'));
+      if (steps.length <= 1) return;
+
+      var revealed = 0;
+
+      // Hide all but first
+      steps.forEach(function(s, i) {
+        if (i > 0) s.classList.add(s.classList.contains('ans-box') ? 'ans-box-hidden' : 'sol-step-hidden');
+      });
+
+      // Build control bar
+      var ctrl = document.createElement('div');
+      ctrl.className = 'step-ctrl';
+
+      var counter = document.createElement('span');
+      counter.className = 'step-counter';
+      counter.textContent = '步骤 1 / ' + steps.length;
+
+      var nextBtn = document.createElement('button');
+      nextBtn.className = 'step-btn';
+      nextBtn.textContent = '下一步 →';
+
+      var allBtn = document.createElement('button');
+      allBtn.className = 'step-btn step-btn-all';
+      allBtn.textContent = '显示全部';
+
+      function updateCounter() {
+        if (revealed >= steps.length - 1) {
+          counter.textContent = '完成 ✓';
+          nextBtn.style.display = 'none';
+        } else {
+          counter.textContent = '步骤 ' + (revealed + 1) + ' / ' + steps.length;
+        }
+      }
+
+      nextBtn.addEventListener('click', function() {
+        if (revealed < steps.length - 1) {
+          revealed++;
+          var s = steps[revealed];
+          s.classList.remove('sol-step-hidden', 'ans-box-hidden');
+          s.classList.add('step-reveal-anim');
+          updateCounter();
+        }
+      });
+
+      allBtn.addEventListener('click', function() {
+        steps.forEach(function(s) {
+          s.classList.remove('sol-step-hidden', 'ans-box-hidden');
+          s.classList.add('step-reveal-anim');
+        });
+        revealed = steps.length - 1;
+        updateCounter();
+      });
+
+      ctrl.appendChild(counter);
+      ctrl.appendChild(nextBtn);
+      ctrl.appendChild(allBtn);
+      container.before(ctrl);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', initReveal);
+})();
+
+</script>
+
+<script>
+
+// Learning objectives persistence
+(function() {
+  var key = 'phy26_obj_em_3-1';
+  var items = document.querySelectorAll('.obj-item');
+  function save() {
+    var state = Array.from(items).map(function(el) { return el.classList.contains('done'); });
+    localStorage.setItem(key, JSON.stringify(state));
+    updateProgress();
+  }
+  function updateProgress() {
+    var done = document.querySelectorAll('.obj-item.done').length;
+    var prog = document.querySelector('.obj-progress');
+    if (prog) prog.textContent = done + '/' + items.length;
+  }
+  items.forEach(function(item) {
+    item.addEventListener('click', function() {
+      item.classList.toggle('done');
+      save();
+    });
+  });
+  // Load saved state
+  try {
+    var saved = JSON.parse(localStorage.getItem(key) || '[]');
+    items.forEach(function(el, i) { if (saved[i]) el.classList.add('done'); });
+  } catch(e) {}
+  updateProgress();
+})();
+
+</script>
+
+<div class="selftest-wrap">
+  <div class="selftest-header"><span class="selftest-title">&#127891; 课后自测</span><span class="selftest-subtitle">选择后自动评分 · 刷新重做</span><span class="selftest-score">0/3 已答</span></div>
+  <div class="st-question"><span class="st-qnum">Q1.</span>一段导线中通有电流 I=2A，经过 t=3s，通过截面的电荷量为</div>
+  <div class="st-opts" data-qi="0">
+      <div class="st-opt" data-qi="0" data-oi="0"><span class="st-opt-letter">A</span><span>6 C</span></div>
+      <div class="st-opt" data-qi="0" data-oi="1"><span class="st-opt-letter">B</span><span>2/3 C</span></div>
+      <div class="st-opt" data-qi="0" data-oi="2"><span class="st-opt-letter">C</span><span>1.5 C</span></div>
+      <div class="st-opt" data-qi="0" data-oi="3"><span class="st-opt-letter">D</span><span>2 C</span></div>
+  </div>
+  <div class="st-explain" data-qi="0">&#128161; q = It = 2×3 = 6 C。电流的定义：I = dq/dt，即单位时间通过截面的电荷量。</div>
+
+  <div class="st-divider"></div>
+  <div class="st-question"><span class="st-qnum">Q2.</span>关于稳恒电流，下列说法正确的是</div>
+  <div class="st-opts" data-qi="1">
+      <div class="st-opt" data-qi="1" data-oi="0"><span class="st-opt-letter">A</span><span>导线内各处电场为零</span></div>
+      <div class="st-opt" data-qi="1" data-oi="1"><span class="st-opt-letter">B</span><span>导线内电子做匀速直线运动</span></div>
+      <div class="st-opt" data-qi="1" data-oi="2"><span class="st-opt-letter">C</span><span>同一导线各截面电流相同</span></div>
+      <div class="st-opt" data-qi="1" data-oi="3"><span class="st-opt-letter">D</span><span>电流方向与电子运动方向相同</span></div>
+  </div>
+  <div class="st-explain" data-qi="1">&#128161; 稳恒电流满足电流连续性方程，同一导线各截面 I 相同。导线内有驱动电流的电场；电子做漂移运动（非匀速）；电流方向定义为正电荷流动方向，与电子流向相反。</div>
+
+  <div class="st-divider"></div>
+  <div class="st-question"><span class="st-qnum">Q3.</span>某导体的电阻率为 ρ，截面积为 A，长度为 L，其电阻为</div>
+  <div class="st-opts" data-qi="2">
+      <div class="st-opt" data-qi="2" data-oi="0"><span class="st-opt-letter">A</span><span>ρL/A</span></div>
+      <div class="st-opt" data-qi="2" data-oi="1"><span class="st-opt-letter">B</span><span>ρA/L</span></div>
+      <div class="st-opt" data-qi="2" data-oi="2"><span class="st-opt-letter">C</span><span>ρ/(AL)</span></div>
+      <div class="st-opt" data-qi="2" data-oi="3"><span class="st-opt-letter">D</span><span>ρAL</span></div>
+  </div>
+  <div class="st-explain" data-qi="2">&#128161; R = ρL/A（欧姆定律的微观形式推导）。电阻率 ρ 是材料本身性质，与几何无关；R 正比于长度，反比于截面积。</div>
+  <div class="selftest-footer"><button class="st-reset-btn">↺ 重置</button></div>
+</div>
+
+<script>
+
+// Self-test MCQ runtime
+(function() {
+  var PAGE = 'em_3-1';
+  var DATA = [{"q": "一段导线中通有电流 I=2A，经过 t=3s，通过截面的电荷量为", "opts": ["6 C", "2/3 C", "1.5 C", "2 C"], "ans": 0, "explain": "q = It = 2×3 = 6 C。电流的定义：I = dq/dt，即单位时间通过截面的电荷量。"}, {"q": "关于稳恒电流，下列说法正确的是", "opts": ["导线内各处电场为零", "导线内电子做匀速直线运动", "同一导线各截面电流相同", "电流方向与电子运动方向相同"], "ans": 2, "explain": "稳恒电流满足电流连续性方程，同一导线各截面 I 相同。导线内有驱动电流的电场；电子做漂移运动（非匀速）；电流方向定义为正电荷流动方向，与电子流向相反。"}, {"q": "某导体的电阻率为 ρ，截面积为 A，长度为 L，其电阻为", "opts": ["ρL/A", "ρA/L", "ρ/(AL)", "ρAL"], "ans": 0, "explain": "R = ρL/A（欧姆定律的微观形式推导）。电阻率 ρ 是材料本身性质，与几何无关；R 正比于长度，反比于截面积。"}];
+  var key = 'phy26_st_' + PAGE;
+  var answered = {};
+
+  function load() {
+    try { answered = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) { answered = {}; }
+  }
+  function save() { localStorage.setItem(key, JSON.stringify(answered)); }
+
+  function updateScore() {
+    var total = DATA.length;
+    var correct = Object.values(answered).filter(function(v){ return v === true; }).length;
+    var answered_count = Object.keys(answered).length;
+    var el = document.querySelector('.selftest-score');
+    if (el) el.textContent = answered_count + '/' + total + ' 已答' + (answered_count ? '  ✓' + correct : '');
+  }
+
+  function applyState(qi, optEls, explEl) {
+    if (!(qi in answered)) return;
+    var ansIdx = DATA[qi].ans;
+    optEls.forEach(function(opt, oi) {
+      if (oi === ansIdx) opt.classList.add(answered[qi] === true ? 'correct' : 'show-ans');
+      if (answered[qi] === false) {
+        var chosen = parseInt(opt.dataset.chosen || '-1');
+      }
+    });
+    // mark chosen wrong option
+    optEls.forEach(function(opt) {
+      if (opt.dataset.waschosen === '1' && answered[qi] === false) opt.classList.add('wrong');
+    });
+    if (explEl) explEl.classList.add('visible');
+    optEls.forEach(function(opt) { opt.style.pointerEvents = 'none'; });
+  }
+
+  function init() {
+    load();
+    var wrap = document.querySelector('.selftest-wrap');
+    if (!wrap) return;
+    DATA.forEach(function(item, qi) {
+      var optEls = wrap.querySelectorAll('.st-opts[data-qi="' + qi + '"] .st-opt');
+      var explEl = wrap.querySelector('.st-explain[data-qi="' + qi + '"]');
+      optEls.forEach(function(opt, oi) {
+        opt.addEventListener('click', function() {
+          if (qi in answered) return;
+          var correct = (oi === item.ans);
+          answered[qi] = correct;
+          opt.dataset.waschosen = '1';
+          save();
+          applyState(qi, optEls, explEl);
+          updateScore();
+        });
+      });
+      applyState(qi, optEls, explEl);
+    });
+    updateScore();
+
+    var resetBtn = document.querySelector('.st-reset-btn');
+    if (resetBtn) resetBtn.addEventListener('click', function() {
+      answered = {};
+      save();
+      location.reload();
+    });
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3-5 磁场对运动电荷的作用 — 电磁学</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Times New Roman","Microsoft YaHei","PingFang SC",serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh;color:#fff}
+    canvas#particles{position:fixed;inset:0;pointer-events:none;z-index:0}
+    .topbar{position:relative;z-index:10;display:flex;align-items:center;gap:14px;padding:18px 36px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(15,12,41,0.7);backdrop-filter:blur(12px);font-family:"Microsoft YaHei",sans-serif}
+    .back-btn{color:rgba(255,255,255,0.5);font-size:14px;cursor:pointer;text-decoration:none;transition:color .2s}
+    .back-btn:hover{color:#818cf8}
+    .topbar-title{font-size:16px;font-weight:700;letter-spacing:1px}
+    .topbar-sub{margin-left:auto;font-size:12px;color:rgba(255,255,255,0.3)}
+    .tabs{display:flex;gap:10px;margin-bottom:32px;font-family:"Microsoft YaHei",sans-serif;flex-wrap:wrap}
+    .tab{padding:9px 22px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.5);transition:all .2s}
+    .tab.active{background:linear-gradient(135deg,#6366f1,#818cf8);border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(99,102,241,0.4)}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+    .page{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:36px 24px 80px}
+    .card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:16px;padding:28px 32px;margin-bottom:20px}
+    .card-title{font-size:16px;font-weight:700;color:#818cf8;margin-bottom:14px;display:flex;align-items:center;gap:8px;font-family:"Microsoft YaHei",sans-serif}
+    .card-title::before{content:"";display:inline-block;width:4px;height:18px;border-radius:2px;background:linear-gradient(#6366f1,#818cf8);flex-shrink:0}
+    .card p{font-size:15px;color:rgba(255,255,255,0.8);line-height:2}
+    .card p+p{margin-top:10px}
+    .hl{color:#fbbf24;font-weight:600}.hl-blue{color:#38bdf8;font-weight:600}.hl-green{color:#34d399;font-weight:600}.hl-red{color:#f87171;font-weight:600}.hl-purple{color:#c084fc;font-weight:600}
+    .katex{color:#e2e8f0;font-size:1.05em}.katex-display{margin:14px 0}.katex-display>.katex{color:#93c5fd}
+    .prop-list{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:12px}
+    .prop-item{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,0.03);border-radius:10px;padding:14px 18px;border-left:3px solid #6366f1}
+    .prop-item:nth-child(2){border-left-color:#38bdf8}.prop-item:nth-child(3){border-left-color:#34d399}.prop-item:nth-child(4){border-left-color:#f59e0b}.prop-item:nth-child(5){border-left-color:#f87171}
+    .prop-num{min-width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;font-family:"Microsoft YaHei",sans-serif}
+    .prop-item:nth-child(2) .prop-num{background:linear-gradient(135deg,#0ea5e9,#38bdf8)}.prop-item:nth-child(3) .prop-num{background:linear-gradient(135deg,#10b981,#34d399)}.prop-item:nth-child(4) .prop-num{background:linear-gradient(135deg,#f59e0b,#fbbf24)}.prop-item:nth-child(5) .prop-num{background:linear-gradient(135deg,#ef4444,#f87171)}
+    .prop-body{font-size:14.5px;color:rgba(255,255,255,0.78);line-height:1.9}.prop-body strong{color:#fff;font-family:"Microsoft YaHei",sans-serif}
+    .note-box{background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:12px;padding:16px 20px;margin-top:14px;font-size:14px;color:rgba(255,255,255,0.7);line-height:1.9;font-family:"Microsoft YaHei",sans-serif}
+    .note-box .note-label{font-weight:700;color:#fbbf24;margin-bottom:4px;display:block}
+    .green-box{background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.2);border-radius:12px;padding:16px 20px;margin-top:14px;font-size:14px;color:rgba(255,255,255,0.75);line-height:1.9;font-family:"Microsoft YaHei",sans-serif}
+    .green-box .note-label{font-weight:700;color:#34d399;margin-bottom:4px;display:block}
+    .blue-box{background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.2);border-radius:12px;padding:16px 20px;margin-top:14px;font-size:14px;color:rgba(255,255,255,0.75);line-height:1.9;font-family:"Microsoft YaHei",sans-serif}
+    .blue-box .note-label{font-weight:700;color:#38bdf8;margin-bottom:4px;display:block}
+    .eg-block{background:rgba(192,132,252,0.05);border:1px solid rgba(192,132,252,0.18);border-radius:14px;padding:24px 28px;margin-bottom:20px}
+    .eg-title{font-size:15px;font-weight:700;color:#c084fc;margin-bottom:14px;font-family:"Microsoft YaHei",sans-serif;display:flex;align-items:center;gap:8px}
+    .eg-title::before{content:"";display:inline-block;width:4px;height:16px;background:linear-gradient(#c084fc,#818cf8);border-radius:2px;flex-shrink:0}
+    .eg-block p{font-size:14.5px;color:rgba(255,255,255,0.8);line-height:2}.eg-block p+p{margin-top:8px}
+    .sol-steps{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+    .sol-step{background:rgba(255,255,255,0.025);border-left:3px solid #6366f1;border-radius:0 8px 8px 0;padding:12px 16px;font-size:14.5px;color:rgba(255,255,255,0.78);line-height:2}
+    .sol-step:nth-child(2){border-left-color:#38bdf8}.sol-step:nth-child(3){border-left-color:#34d399}.sol-step:nth-child(4){border-left-color:#f59e0b}.sol-step:nth-child(5){border-left-color:#f87171}.sol-step:nth-child(6){border-left-color:#c084fc}
+    .sol-step strong{color:#fff;font-family:"Microsoft YaHei",sans-serif}
+    .ans-box{background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);border-radius:10px;padding:12px 18px;margin-top:12px;font-size:14.5px;color:rgba(255,255,255,0.85);line-height:2}
+    .ans-box .ans-label{color:#fbbf24;font-weight:700;font-family:"Microsoft YaHei",sans-serif}
+    canvas.demo-canvas{display:block;margin:18px auto 0;background:rgba(0,0,0,0.25);border-radius:12px;border:1px solid rgba(255,255,255,0.07)}
+    .demo-label{text-align:center;font-size:12.5px;color:rgba(255,255,255,0.35);font-family:"Microsoft YaHei",sans-serif;margin-top:8px}
+    .sim-ctrl{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+    .sim-btn{padding:7px 20px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);font-size:13px;font-family:"Microsoft YaHei",sans-serif;cursor:pointer;transition:all .2s}
+    .sim-btn:hover{background:rgba(99,102,241,0.25);border-color:rgba(99,102,241,0.5);color:#fff}
+    .sim-btn.active{background:linear-gradient(135deg,#6366f1,#818cf8);border-color:transparent;color:#fff;box-shadow:0 2px 10px rgba(99,102,241,0.4)}
+    .slider-row{display:flex;align-items:center;gap:14px;margin-top:14px;font-family:"Microsoft YaHei",sans-serif;font-size:13px;color:rgba(255,255,255,0.65)}
+    .slider-row input[type=range]{flex:1;accent-color:#818cf8}
+    .slider-val{min-width:60px;text-align:right;color:#fbbf24;font-weight:600}
+  </style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="topbar">
+  <a class="back-btn" href="em.html">← 电磁学</a>
+  <div class="topbar-title-wrap">
+    <div class="topbar-title">§3-5 &nbsp;磁场对运动电荷的作用</div>
+    <span class="topbar-course">普通物理（卓越班）下册 · 电磁学</span>
+  </div>
+  <div class="topbar-sub">普通物理（卓）下</div>
+</div>
+
+<div class="page">
+  
+  <div class="lab-link-bar"><span class="llb-label">配套仿真</span><a href="em_lab_3-6.html">&#9883; 实验§3-6 带电粒子运动</a></div>
+
+  <details class="objectives-card">
+    <summary><span class="obj-header-text">&#127919; 本节学习目标</span><span class="obj-subtitle">点击展开 · 读完后逐条打勾</span><span class="obj-progress" style="margin-left:auto">0/3</span></summary>
+    <div class="objectives-body">
+      <div class="obj-item"><div class="obj-check"></div><span>掌握洛伦兹力 F=qv×B，理解磁力永不做功的原因</span></div>
+      <div class="obj-item"><div class="obj-check"></div><span>分析带电粒子在匀强磁场中的圆周运动，推导轨道半径 r=mv/qB</span></div>
+      <div class="obj-item"><div class="obj-check"></div><span>理解速度选择器、回旋加速器和霍尔效应的工作原理</span></div>
+    </div>
+  </details>
+<div class="tabs">
+    <div class="tab active" onclick="switchTab(0)">洛伦兹力</div>
+    <div class="tab" onclick="switchTab(1)">带电粒子的运动</div>
+    <div class="tab" onclick="switchTab(2)">速度选择器 / Thomson</div>
+    <div class="tab" onclick="switchTab(3)">霍尔效应</div>
+  </div>
+
+  <!-- ══ Tab 0: 洛伦兹力 ══ -->
+  <div class="tab-panel active" id="panel-0">
+    <div class="card">
+      <div class="card-title">洛伦兹力公式</div>
+  <div class="compare-wrap">
+    <div class="compare-title">&#9878; 电场力 vs 洛伦兹力</div>
+    <table class="compare-table">
+      <tr class="th-row"><th></th><th class="th-left">⚡ 电场力 qE</th><th class="th-right">🧲 洛伦兹力 qv×B</th></tr>
+        <tr><td>方向</td><td>沿 E 方向（与速度无关）</td><td>⊥ v 和 B（叉积）</td></tr>
+        <tr><td>做功</td><td>可做功，改变动能</td><td>永不做功，只改变方向</td></tr>
+        <tr><td>加速</td><td>改变速度大小</td><td>改变速度方向</td></tr>
+        <tr><td>静止粒子</td><td>有力</td><td>无力（v=0）</td></tr>
+        <tr><td>应用</td><td>加速器加速，CRT偏转</td><td>质谱仪弯曲，MRI偏转</td></tr>
+    </table>
+  </div>
+
+      <p>运动电荷 $q$ 以速度 $\vec{v}$ 在磁场 $\vec{B}$ 中运动时，受到洛伦兹力：</p>
+      $$\vec{F} = q\vec{v}\times\vec{B}$$
+      <p>大小：$F = qvB\sin\theta$，$\theta = \angle(\vec{v},\vec{B})$</p>
+      <div class="blue-box">
+        <span class="note-label">关键性质</span>
+        洛伦兹力<strong>始终垂直于速度</strong>，因此<strong>不做功</strong>（$W = \vec{F}\cdot d\vec{s} = 0$）。它只改变速度方向，不改变速率和动能。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">洛伦兹力的方向：右手定则</div>
+      <ul class="prop-list">
+        <li class="prop-item"><span class="prop-num">①</span><div class="prop-body">四指从 $\vec{v}$ 弯向 $\vec{B}$，大拇指方向即为 $\vec{v}\times\vec{B}$ 方向</div></li>
+        <li class="prop-item"><span class="prop-num">②</span><div class="prop-body">正电荷受力方向 = $\vec{v}\times\vec{B}$；负电荷受力方向相反</div></li>
+        <li class="prop-item"><span class="prop-num">③</span><div class="prop-body">$\vec{v}\parallel\vec{B}$（$\theta=0°$ 或 $180°$）时：$F=0$，粒子匀速直线运动</div></li>
+        <li class="prop-item"><span class="prop-num">④</span><div class="prop-body">$\vec{v}\perp\vec{B}$（$\theta=90°$）时：$F=qvB$，最大，粒子做匀速圆周运动</div></li>
+      </ul>
+    </div>
+
+    <!-- 仿真：洛伦兹力方向 -->
+    <div class="card">
+      <div class="card-title">交互仿真：洛伦兹力方向与大小</div>
+      <p>拖动滑块改变速度方向角 $\theta$（$\vec{v}$ 与 $\vec{B}$ 的夹角），观察洛伦兹力大小和方向变化。</p>
+      <div class="slider-row">
+        <span>θ =</span>
+        <input type="range" id="lorTheta" min="0" max="180" value="90" oninput="updateLor()">
+        <span class="slider-val" id="lorThetaVal">90°</span>
+        <span style="margin-left:8px">F/F_max =</span>
+        <span class="slider-val" id="lorFVal">1.000</span>
+      </div>
+      <div class="slider-row">
+        <span>电荷符号：</span>
+        <button class="sim-btn active" id="lorPos" onclick="setLorCharge(1)">正电荷 +q</button>
+        <button class="sim-btn" id="lorNeg" onclick="setLorCharge(-1)">负电荷 −q</button>
+      </div>
+      <canvas id="lorCanvas" class="demo-canvas" width="620" height="280"></canvas>
+      <div class="demo-label">红：速度 v；蓝：磁场 B（向纸面内）；绿：洛伦兹力 F</div>
+    </div>
+  <details class="thinking-section" open><summary>&#128270; 探究思考 &amp; 联系实际</summary>
+  
+  <div class="connection-box"><div class="cb-header">⚡ 联系实际</div>粒子加速器偏转磁铁、质谱仪、电子显微镜——都靠洛伦兹力精确控制带电粒子轨迹。</div>
+  <div class="thinking-box"><div class="tb-header">&#128270; 探究思考</div>
+    <div class="tb-q" data-n="1">洛伦兹力永远垂直于速度，永不做功——这与动能定理矛盾吗？磁力能改变速度大小吗？</div>
+    <div class="tb-q" data-n="2">电场力和磁场力各自改变速度的哪个分量（大小/方向）？分别用在什么场合？</div>
+</div>
+</details>
+</div>
+
+  <!-- ══ Tab 1: 粒子运动 ══ -->
+  <div class="tab-panel" id="panel-1">
+    <div class="card">
+      <div class="card-title">均匀磁场中带电粒子的运动</div>
+      <p><span class="hl">情形一：$\vec{v}\perp\vec{B}$</span> — 洛伦兹力提供向心力，粒子做<span class="hl-green">匀速圆周运动</span>：</p>
+      $$qvB = \frac{mv^2}{R} \implies R = \frac{mv}{qB}$$
+      <p>回旋周期（与速度无关！）：$T = \dfrac{2\pi m}{qB}$；回旋频率：$f = \dfrac{qB}{2\pi m}$</p>
+      <p><span class="hl">情形二：$\vec{v}$ 与 $\vec{B}$ 成任意角 $\alpha$</span> — 将 $\vec{v}$ 分解：</p>
+      <ul class="prop-list">
+        <li class="prop-item"><span class="prop-num">⊥</span><div class="prop-body">$v_\perp = v\sin\alpha$：在垂直于 $\vec{B}$ 的平面内做圆周运动，半径 $R = mv_\perp/qB$</div></li>
+        <li class="prop-item"><span class="prop-num">∥</span><div class="prop-body">$v_\parallel = v\cos\alpha$：沿 $\vec{B}$ 方向匀速直线运动（不受力）</div></li>
+        <li class="prop-item"><span class="prop-num">合</span><div class="prop-body">合运动为<span class="hl-purple">螺旋线</span>，螺距 $h = v_\parallel T = \dfrac{2\pi mv\cos\alpha}{qB}$</div></li>
+      </ul>
+    </div>
+
+    <!-- 仿真：粒子在磁场中运动 -->
+    <div class="card">
+      <div class="card-title">交互仿真：带电粒子在匀强磁场中的运动</div>
+      <p>选择初速方向（与 $\vec{B}$ 夹角 $\alpha$），观察粒子轨迹：圆周、螺旋线或直线。</p>
+      <div class="slider-row">
+        <span>α（v 与 B 夹角）=</span>
+        <input type="range" id="helixAlpha" min="0" max="90" value="90" oninput="updateHelix()">
+        <span class="slider-val" id="helixAlphaVal">90°</span>
+      </div>
+      <div class="sim-ctrl">
+        <button class="sim-btn active" id="helixPlay" onclick="toggleHelix()">▶ 播放</button>
+        <button class="sim-btn" onclick="resetHelix()">↺ 重置</button>
+        <button class="sim-btn" onclick="toggleProjection()">📐 投影视图</button>
+      </div>
+      <canvas id="helixCanvas" class="demo-canvas" width="620" height="320"></canvas>
+      <div class="demo-label">蓝色背景箭头：B 场方向（向右）；粒子轨迹实时绘制</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">磁聚焦原理</div>
+      <p>不同 $\alpha$ 但<span class="hl">相同 $v_\parallel$</span> 的粒子，回旋周期 $T = 2\pi m/qB$ 相同，经过一个周期后，所有粒子重新聚焦到同一点 — 即<span class="hl-green">磁聚焦</span>。应用于粒子束整形、磁镜约束等。</p>
+      <div class="note-box">
+        <span class="note-label">应用：回旋加速器</span>
+        粒子在两个 D 形电极间被电场加速，在磁场中做半圆轨迹，半径随速度增大而增大，最终从外缘引出。由于 $T$ 与 $v$ 无关，交变电场频率可固定（非相对论情形下）。
+      </div>
+    </div>
+  <details class="thinking-section" open><summary>&#128270; 探究思考 &amp; 联系实际</summary>
+  
+  <div class="connection-box"><div class="cb-header">⚡ 联系实际</div>回旋加速器靠均匀磁场中的圆周运动和交变电场加速，周期与速度无关——这正是它能持续加速粒子的关键。</div>
+  <div class="thinking-box"><div class="tb-header">&#128270; 探究思考</div>
+    <div class="tb-q" data-n="1">均匀磁场中带电粒子圆周运动半径 r = mv/qB——质谱仪和回旋加速器各利用了这公式的哪个方面？</div>
+    <div class="tb-q" data-n="2">若粒子速度方向与磁场不垂直，轨迹是什么？这在粒子束聚焦中有何应用？</div>
+</div>
+</details>
+</div>
+
+  <!-- ══ Tab 2: 速度选择器 / Thomson ══ -->
+  <div class="tab-panel" id="panel-2">
+    <div class="eg-block">
+      <div class="eg-title">速度选择器</div>
+      <p>令电场力与磁场力相互平衡：$qE = qvB$，则选出速度 $v = E/B$，与电荷量无关。</p>
+      <div class="sol-steps">
+        <div class="sol-step"><strong>原理</strong>：电场 $\vec{E}$（向上）与磁场 $\vec{B}$（垂直纸面）同时作用</div>
+        <div class="sol-step"><strong>平衡条件</strong>：$qE = qvB \Rightarrow v = E/B$</div>
+        <div class="sol-step"><strong>选速效果</strong>：仅满足该速度的粒子直线穿过，其余偏转被挡板拦截</div>
+      </div>
+    </div>
+
+    <div class="eg-block">
+      <div class="eg-title">Thomson 实验（比荷测量）</div>
+      <p>先用速度选择器得到 $v = E/B$，再令粒子进入电场加速并偏转：$\dfrac{1}{2}mv^2 = eV$，结合偏转量求出 $e/m$。</p>
+      <div class="sol-steps">
+        <div class="sol-step"><strong>步骤1（速度选择）</strong>：$v = E_1/B_1$</div>
+        <div class="sol-step"><strong>步骤2（偏转）</strong>：粒子在纯电场 $E_2$ 中偏转，$y = \dfrac{eE_2 L^2}{2mv^2}$</div>
+        <div class="sol-step"><strong>求比荷</strong>：$\dfrac{e}{m} = \dfrac{2yv^2}{E_2 L^2} = \dfrac{2y E_1^2}{E_2 L^2 B_1^2}$</div>
+      </div>
+      <div class="ans-box"><span class="ans-label">历史意义：</span>1897年汤姆逊用此方法发现电子，测得 $e/m \approx 1.76\times10^{11}\ \text{C/kg}$</div>
+    </div>
+
+    <!-- 仿真：速度选择器 -->
+    <div class="card">
+      <div class="card-title">交互仿真：速度选择器</div>
+      <p>调节粒子初速，观察不同速度粒子在叉乘电磁场中的偏转。只有 $v=E/B$ 的粒子直线穿过。</p>
+      <div class="sim-ctrl">
+        <button class="sim-btn" id="btnLaunchParticle" onclick="launchParticle()">🚀 发射粒子</button>
+        <button class="sim-btn" onclick="clearTrails()">🧹 清除轨迹</button>
+      </div>
+      <div class="slider-row">
+        <span>粒子速度 v / (E/B) =</span>
+        <input type="range" id="selV" min="0.3" max="2.0" step="0.05" value="1.0" oninput="updateSel()">
+        <span class="slider-val" id="selVVal">1.00</span>
+      </div>
+      <canvas id="selCanvas" class="demo-canvas" width="620" height="260"></canvas>
+      <div class="demo-label">绿虚线：理想直线路径；黄色：电场 E（向上）；蓝色：磁场 B（垂直纸面）</div>
+    </div>
+  <details class="thinking-section" open><summary>&#128270; 探究思考 &amp; 联系实际</summary>
+  
+  <div class="connection-box"><div class="cb-header">⚡ 联系实际</div>汤姆孙用速度选择器测出电子比荷 e/m，证实了电子的存在——是物理史上划时代的实验。</div>
+  <div class="thinking-box"><div class="tb-header">&#128270; 探究思考</div>
+    <div class="tb-q" data-n="1">速度选择器 v = E/B 与质量电荷无关——这一特性有何重要用途？</div>
+    <div class="tb-q" data-n="2">汤姆孙实验中哪一步最关键？如果没有速度选择器，他如何单独确定 e/m？</div>
+</div>
+</details>
+</div>
+
+  <!-- ══ Tab 3: 霍尔效应 ══ -->
+  <div class="tab-panel" id="panel-3">
+    <div class="card">
+      <div class="card-title">霍尔效应原理</div>
+      <p>通有电流 $I$ 的导体置于垂直磁场 $\vec{B}$ 中，在 $\vec{I}\times\vec{B}$ 方向出现横向电压 $V_H$（霍尔电压）。</p>
+      <p>导体截面：宽 $b$（电流方向），高 $h$（磁场方向垂直的横向尺寸）。</p>
+      <ul class="prop-list">
+        <li class="prop-item"><span class="prop-num">1</span><div class="prop-body">稳态条件：电场力 $eE_H$ = 磁场力 $evB$，即 $E_H = vB$</div></li>
+        <li class="prop-item"><span class="prop-num">2</span><div class="prop-body">电流关系：$I = nqv\cdot(hb)$（$n$：载流子数密度），解得 $v = I/(nqhb)$</div></li>
+        <li class="prop-item"><span class="prop-num">3</span><div class="prop-body">霍尔电压：$V_H = E_H\cdot b = vBb = \dfrac{IB}{nqh} = R_H\dfrac{IB}{h}$</div></li>
+      </ul>
+      <div class="green-box">
+        <span class="note-label">霍尔系数</span>
+        $R_H = \dfrac{1}{nq}$（$q$ 含符号）。$R_H > 0$：空穴导电（P 型半导体）；$R_H < 0$：电子导电（N 型）。可用于判断载流子类型和浓度。
+      </div>
+    </div>
+
+    <!-- 仿真：霍尔效应 -->
+    <div class="card">
+      <div class="card-title">交互仿真：霍尔效应</div>
+      <p>调节磁场强度和电流，观察载流子偏转过程和霍尔电压的建立。可切换载流子类型。</p>
+      <div class="sim-ctrl">
+        <button class="sim-btn active" id="hallN" onclick="setHallType('n')">N 型（电子）</button>
+        <button class="sim-btn" id="hallP" onclick="setHallType('p')">P 型（空穴）</button>
+        <button class="sim-btn" onclick="toggleHallAnim()">⏸ 暂停</button>
+      </div>
+      <div class="slider-row">
+        <span>B / B₀ =</span>
+        <input type="range" id="hallB" min="0" max="2" step="0.05" value="1.0" oninput="updateHall()">
+        <span class="slider-val" id="hallBVal">1.00</span>
+        <span style="margin-left:14px">V_H / V₀ =</span>
+        <span class="slider-val" id="hallVVal">1.00</span>
+      </div>
+      <canvas id="hallCanvas" class="demo-canvas" width="620" height="300"></canvas>
+      <div class="demo-label">橙色：正载流子；蓝色：负载流子；黄色虚线：霍尔电场</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">霍尔效应的应用</div>
+      <ul class="prop-list">
+        <li class="prop-item"><span class="prop-num">①</span><div class="prop-body"><strong>磁场测量</strong>：霍尔传感器测量 $V_H$ 即可推算 $B$</div></li>
+        <li class="prop-item"><span class="prop-num">②</span><div class="prop-body"><strong>半导体参数</strong>：确定载流子类型、浓度和迁移率</div></li>
+        <li class="prop-item"><span class="prop-num">③</span><div class="prop-body"><strong>量子霍尔效应</strong>：二维电子气在强磁场低温下，$R_H$ 出现精确量子化台阶 $h/ne^2$，用于精密计量</div></li>
+        <li class="prop-item"><span class="prop-num">④</span><div class="prop-body"><strong>无触点开关</strong>：霍尔开关广泛用于无刷电机换向、位置传感</div></li>
+      </ul>
+    </div>
+  </div>
+  <details class="thinking-section" open><summary>&#128270; 探究思考 &amp; 联系实际</summary>
+
+  <div class="connection-box"><div class="cb-header">⚡ 联系实际</div>量子霍尔效应给出精确量子化的电阻，现在用作国际电阻标准——精度达到 10⁻⁹ 量级。</div>
+  <div class="thinking-box"><div class="tb-header">&#128270; 探究思考</div>
+    <div class="tb-q" data-n="1">霍尔效应能判断载流子符号（正/负）和浓度——这对半导体材料表征有何重要意义？</div>
+    <div class="tb-q" data-n="2">为什么量子霍尔效应能给出如此精确的电阻值？量子化来自哪里？</div>
+</div>
+</details>
+
+<div class="page-nav"><a class="nav-btn nav-btn-prev" href="em_3-4.html"><span class="nav-arrow">&#8592;</span><span><span class="nav-label">上一节</span><span class="nav-title">§3-4 安培环路定理</span></span></a><a class="nav-btn nav-btn-next" href="em_3-6.html"><span class="nav-arrow">&#8594;</span><span><span class="nav-label">下一节</span><span class="nav-title">§3-6 安培力·磁力矩</span></span></a></div>
+</div>
+
+<!-- Particle BG -->
+<script>
+(function(){
+  const cv=document.getElementById('particles'),cx=cv.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<90;i++)pts.push({x:Math.random()*2000,y:Math.random()*1200,vx:(Math.random()-.5)*0.3,vy:(Math.random()-.5)*0.3,r:Math.random()*1.6+0.4,a:Math.random()*0.5+0.1});
+  (function frame(){cx.clearRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=`rgba(129,140,248,${p.a})`;cx.fill();});requestAnimationFrame(frame);})();
+})();
+</script>
+
+<!-- Tab switcher -->
+<script>
+function switchTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  document.querySelectorAll('.tab-panel').forEach((p,j)=>p.classList.toggle('active',j===i));
+  const fns=[drawLor,drawHelixFrame,drawSel,drawHall];
+  if(fns[i]) fns[i]();
+}
+</script>
+
+<!-- Tab 0: Lorentz force sim -->
+<script>
+let lorTheta=90, lorCharge=1;
+function setLorCharge(c){
+  lorCharge=c;
+  document.getElementById('lorPos').classList.toggle('active',c===1);
+  document.getElementById('lorNeg').classList.toggle('active',c===-1);
+  drawLor();
+}
+function updateLor(){
+  lorTheta=parseInt(document.getElementById('lorTheta').value);
+  const F=Math.abs(Math.sin(lorTheta*Math.PI/180));
+  document.getElementById('lorThetaVal').textContent=lorTheta+'°';
+  document.getElementById('lorFVal').textContent=F.toFixed(3);
+  drawLor();
+}
+function drawArrow(ctx,x1,y1,x2,y2,col,w=2.5){
+  const dx=x2-x1,dy=y2-y1,l=Math.sqrt(dx*dx+dy*dy);if(l<1)return;
+  ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  const a=Math.atan2(dy,dx);ctx.translate(x2,y2);ctx.rotate(a);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-11,-5);ctx.lineTo(-11,5);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function drawLor(){
+  const cv=document.getElementById('lorCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2;
+  const rad=lorTheta*Math.PI/180;
+
+  // B field (into page) represented as × symbols
+  for(let x=30;x<W;x+=55){for(let y=25;y<H;y+=45){
+    ctx.strokeStyle='rgba(56,189,248,0.18)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(x-7,y-7);ctx.lineTo(x+7,y+7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+7,y-7);ctx.lineTo(x-7,y+7);ctx.stroke();
+  }}
+  ctx.fillStyle='rgba(56,189,248,0.4)';ctx.font='12px "Microsoft YaHei"';ctx.textAlign='left';
+  ctx.fillText('B（垂直纸面向内）',10,18);
+
+  // charge dot
+  const grd=ctx.createRadialGradient(cx,cy,0,cx,cy,18);
+  grd.addColorStop(0,lorCharge>0?'rgba(248,113,113,0.9)':'rgba(56,189,248,0.9)');
+  grd.addColorStop(1,lorCharge>0?'rgba(248,113,113,0.2)':'rgba(56,189,248,0.2)');
+  ctx.beginPath();ctx.arc(cx,cy,18,0,Math.PI*2);ctx.fillStyle=grd;ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 16px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(lorCharge>0?'+':'−',cx,cy+1);ctx.textBaseline='alphabetic';
+
+  // velocity arrow (direction = theta from +x axis, projected onto xy plane)
+  // v is in the plane; B is into page (z direction)
+  const vlen=90;
+  const vx=cx+vlen*Math.cos(rad), vy=cy-vlen*Math.sin(rad);
+  drawArrow(ctx,cx,cy,vx,vy,'#f87171',3);
+  ctx.fillStyle='#f87171';ctx.font='bold 14px Times New Roman';ctx.textAlign='center';
+  ctx.fillText('v⃗',vx+12*Math.cos(rad+Math.PI/2),vy-12*Math.sin(rad+Math.PI/2));
+
+  // F = q*v×B: v=(cos,-sin,0), B=(0,0,-1), v×B=(-sin,-cos,0)... wait
+  // If v = (cosθ, -sinθ, 0) and B = (0,0,-1) [into page in right-hand coords z into screen]
+  // v×B = (cosθ, -sinθ, 0) × (0,0,-1) = (-sinθ*(-1)-0, 0-cosθ*(-1), 0) = (sinθ, cosθ, 0)
+  // On screen: x right, y down, so F_screen = (sinθ, -cosθ) in screen coords (y flipped)
+  const sinT=Math.sin(rad), cosT=Math.cos(rad);
+  const Fmag=Math.abs(sinT);
+  const Flen=80*Fmag;
+  // F direction on screen: depends on charge
+  const Fdx=sinT*lorCharge, Fdy=-cosT*lorCharge; // screen coordinates
+  const Flen2=Flen>2?Flen:0;
+  if(Flen2>2){
+    const fx=cx+Fdx*Flen2/Math.sqrt(Fdx*Fdx+Fdy*Fdy);
+    const fy=cy+Fdy*Flen2/Math.sqrt(Fdx*Fdx+Fdy*Fdy);
+    drawArrow(ctx,cx,cy,fx,fy,'#34d399',3);
+    ctx.fillStyle='#34d399';ctx.font='bold 14px Times New Roman';ctx.textAlign='center';
+    ctx.fillText('F⃗',fx+14,fy-8);
+    ctx.fillStyle='rgba(52,211,153,0.6)';ctx.font='12px "Microsoft YaHei"';
+    ctx.fillText('F = '+Fmag.toFixed(3)+' qvB',fx+14,fy+10);
+  } else {
+    ctx.fillStyle='rgba(52,211,153,0.5)';ctx.font='13px "Microsoft YaHei"';ctx.textAlign='center';
+    ctx.fillText('F = 0（v ∥ B）',cx,cy+60);
+  }
+
+  // angle arc
+  ctx.strokeStyle='rgba(251,191,36,0.5)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(cx,cy,40,0,-rad,rad>0);ctx.stroke();
+  ctx.fillStyle='#fbbf24';ctx.font='12px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText('θ='+lorTheta+'°',cx+55*Math.cos(-rad/2),cy+55*Math.sin(-rad/2)+4);
+
+  // formula
+  ctx.fillStyle='rgba(255,255,255,0.3)';ctx.font='12px Times New Roman';ctx.textAlign='left';
+  ctx.fillText('F = qvBsinθ = '+Fmag.toFixed(3)+' × qvB',14,H-16);
+}
+window.addEventListener('DOMContentLoaded',drawLor);
+</script>
+
+<!-- Tab 1: Helix sim -->
+<script>
+let helixAlpha=90, helixT=0, helixPlaying=false, helixRAF=null, helixTrail=[];
+function updateHelix(){
+  helixAlpha=parseInt(document.getElementById('helixAlpha').value);
+  document.getElementById('helixAlphaVal').textContent=helixAlpha+'°';
+  resetHelix();
+}
+function toggleHelix(){
+  helixPlaying=!helixPlaying;
+  document.getElementById('helixPlay').textContent=helixPlaying?'⏸ 暂停':'▶ 播放';
+  document.getElementById('helixPlay').classList.toggle('active',helixPlaying);
+  if(helixPlaying) animateHelix();
+}
+function resetHelix(){
+  helixT=0;helixTrail=[];helixPlaying=false;
+  document.getElementById('helixPlay').textContent='▶ 播放';
+  document.getElementById('helixPlay').classList.add('active');
+  drawHelixFrame();
+  helixPlaying=true;
+  animateHelix();
+}
+function animateHelix(){
+  if(!helixPlaying)return;
+  helixT+=0.04;
+  drawHelixFrame();
+  helixRAF=requestAnimationFrame(animateHelix);
+}
+function drawHelixFrame(){
+  const cv=document.getElementById('helixCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+
+  // B field arrows (pointing right = +x)
+  for(let y=20;y<H;y+=50){
+    ctx.strokeStyle='rgba(56,189,248,0.2)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(W-20,y);ctx.stroke();
+    ctx.fillStyle='rgba(56,189,248,0.25)';
+    ctx.beginPath();ctx.moveTo(W-20,y);ctx.lineTo(W-30,y-4);ctx.lineTo(W-30,y+4);ctx.closePath();ctx.fill();
+  }
+  ctx.fillStyle='rgba(56,189,248,0.5)';ctx.font='12px "Microsoft YaHei"';ctx.textAlign='right';
+  ctx.fillText('B⃗ →',W-10,16);
+
+  const alpha=helixAlpha*Math.PI/180;
+  const v_par=Math.cos(alpha); // along B (+x)
+  const v_perp=Math.sin(alpha); // perpendicular
+  const T=Math.PI*2; // one cycle
+  const R=v_perp>0.01?60*v_perp:0;
+
+  // starting point
+  const x0=60, y0=H/2;
+  const xScale=120; // pixels per unit distance along B
+
+  // build trail
+  const steps=300;
+  const pts=[];
+  for(let i=0;i<=Math.min(steps, Math.round(helixT/0.04*2));i++){
+    const t2=i*0.04;
+    const xp=x0+v_par*t2*xScale;
+    const yp=y0+R*Math.sin(t2+Math.PI/2)-R; // start at y0
+    const zp=R*Math.cos(t2+Math.PI/2)-R*Math.cos(Math.PI/2); // depth
+    pts.push({x:xp,y:yp,z:zp});
+  }
+
+  // draw trail
+  if(pts.length>1){
+    for(let i=1;i<pts.length;i++){
+      const alpha2=0.3+0.7*i/pts.length;
+      const depth=(pts[i].z+R+1)/(2*R+1);
+      ctx.strokeStyle=`rgba(192,132,252,${alpha2*0.9})`;
+      ctx.lineWidth=2+depth*1.5;
+      ctx.beginPath();ctx.moveTo(pts[i-1].x,pts[i-1].y);ctx.lineTo(pts[i].x,pts[i].y);ctx.stroke();
+    }
+    // particle
+    const last=pts[pts.length-1];
+    const grd=ctx.createRadialGradient(last.x,last.y,0,last.x,last.y,10);
+    grd.addColorStop(0,'rgba(251,191,36,1)');grd.addColorStop(1,'rgba(251,191,36,0)');
+    ctx.beginPath();ctx.arc(last.x,last.y,10,0,Math.PI*2);ctx.fillStyle=grd;ctx.fill();
+    ctx.beginPath();ctx.arc(last.x,last.y,5,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill();
+
+    // v_par and v_perp indicators
+    const t3=helixT;
+    const vx=v_par*30, vy=v_perp*Math.cos(t3)*30;
+    drawArrow(ctx,last.x,last.y,last.x+vx,last.y+vy,'#f87171',2);
+    ctx.fillStyle='rgba(248,113,113,0.6)';ctx.font='11px "Microsoft YaHei"';ctx.textAlign='left';
+    ctx.fillText('v⃗',last.x+vx+5,last.y+vy+5);
+  }
+
+  // info
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='12px "Microsoft YaHei"';ctx.textAlign='left';
+  if(v_perp<0.01){
+    ctx.fillText('α=0°：匀速直线运动（v ∥ B，F=0）',14,H-36);
+  } else if(Math.abs(v_par)<0.01){
+    ctx.fillText('α=90°：匀速圆周运动（v ⊥ B）',14,H-36);
+    ctx.fillText('R = mv⊥/qB',14,H-16);
+  } else {
+    ctx.fillText('螺旋运动：v∥='+v_par.toFixed(2)+', v⊥='+v_perp.toFixed(2),14,H-36);
+    ctx.fillText('螺距 h = v∥ × T = '+v_par.toFixed(2)+'×2πm/qB',14,H-16);
+  }
+  ctx.fillStyle='rgba(255,255,255,0.3)';ctx.font='11px "Microsoft YaHei"';ctx.textAlign='right';
+  ctx.fillText('α = '+helixAlpha+'°',W-14,H-16);
+}
+window.addEventListener('DOMContentLoaded',()=>{helixPlaying=true;animateHelix();});
+</script>
+
+<!-- Tab 2: Velocity selector sim -->
+<script>
+let selV=1.0;
+function updateSel(){
+  selV=parseFloat(document.getElementById('selV').value);
+  document.getElementById('selVVal').textContent=selV.toFixed(2);
+  drawSel();
+}
+function drawSel(){
+  const cv=document.getElementById('selCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+
+  const y1=H*0.2, y2=H*0.8;
+  const xIn=60, xOut=W-40;
+
+  // Plates
+  ctx.fillStyle='rgba(99,102,241,0.25)';
+  ctx.fillRect(xIn,y1-8,xOut-xIn,16);
+  ctx.fillRect(xIn,y2-8,xOut-xIn,16);
+  ctx.fillStyle='rgba(248,113,113,0.6)';ctx.font='12px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText('+ + + + + + + + + +',W/2,y1+5);
+  ctx.fillStyle='rgba(56,189,248,0.6)';
+  ctx.fillText('− − − − − − − − − −',W/2,y2+5);
+
+  // E field arrows (upward in gap)
+  for(let x=xIn+30;x<xOut-20;x+=70){
+    drawArrow(ctx,x,(y1+y2)/2+50,x,(y1+y2)/2-50,'rgba(248,113,113,0.35)',1.5);
+  }
+  ctx.fillStyle='rgba(248,113,113,0.5)';ctx.font='12px Times New Roman';ctx.textAlign='left';
+  ctx.fillText('E⃗ (↑)',xIn+4,y1+30);
+
+  // B symbols (into page)
+  for(let x=xIn+40;x<xOut-20;x+=65){
+    const y=(y1+y2)/2;
+    ctx.strokeStyle='rgba(56,189,248,0.3)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(x-7,y-7);ctx.lineTo(x+7,y+7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+7,y-7);ctx.lineTo(x-7,y+7);ctx.stroke();
+  }
+  ctx.fillStyle='rgba(56,189,248,0.5)';ctx.font='12px Times New Roman';ctx.textAlign='right';
+  ctx.fillText('B⃗ (×)',xOut-4,y1+30);
+
+  // slit and beam
+  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(xIn,y1+16);ctx.lineTo(xIn,(y1+y2)/2-10);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(xIn,y2-16);ctx.lineTo(xIn,(y1+y2)/2+10);ctx.stroke();
+
+  // Particle trajectory
+  const yCenter=(y1+y2)/2;
+  const gap=y2-y1;
+  const vNorm=selV; // v / (E/B)
+  // net force: F = qE - qvB = qE(1 - v/(E/B)) [upward positive]
+  // if v = E/B: F=0, straight
+  // acceleration: a ∝ (1 - vNorm) upward (E force up, B force down for +q moving right)
+  const accel=(1-vNorm)*0.15; // normalized
+  const npt=120;
+  const xSpan=xOut-xIn-20;
+  ctx.strokeStyle=Math.abs(vNorm-1)<0.08?'#34d399':'rgba(251,191,36,0.85)';
+  ctx.lineWidth=2.5;ctx.beginPath();
+  let deflected=false;
+  for(let i=0;i<=npt;i++){
+    const t=i/npt;
+    const xp=xIn+t*xSpan;
+    const yp=yCenter+accel*t*t*xSpan*xSpan*0.5;
+    if(yp<y1+16||yp>y2-16){deflected=true;break;}
+    i===0?ctx.moveTo(xp,yp):ctx.lineTo(xp,yp);
+  }
+  ctx.stroke();
+
+  // ideal straight line
+  ctx.strokeStyle='rgba(52,211,153,0.3)';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);
+  ctx.beginPath();ctx.moveTo(xIn,yCenter);ctx.lineTo(xOut,yCenter);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // label
+  ctx.fillStyle=Math.abs(vNorm-1)<0.08?'#34d399':'#fbbf24';
+  ctx.font='bold 13px "Microsoft YaHei"';ctx.textAlign='center';
+  if(deflected){
+    ctx.fillText('v ≠ E/B：粒子偏转，被挡板拦截',W/2,H-14);
+  } else if(Math.abs(vNorm-1)<0.08){
+    ctx.fillText('v = E/B：qE = qvB，粒子直线穿过 ✓',W/2,H-14);
+  } else {
+    ctx.fillText('v = '+vNorm.toFixed(2)+' E/B：合力不为零，轨迹偏转',W/2,H-14);
+  }
+}
+window.addEventListener('DOMContentLoaded',drawSel);
+</script>
+
+<!-- Tab 3: Hall effect sim -->
+<script>
+let hallType='n', hallBParam=1.0;
+function setHallType(t){
+  hallType=t;
+  document.getElementById('hallN').classList.toggle('active',t==='n');
+  document.getElementById('hallP').classList.toggle('active',t==='p');
+  drawHall();
+}
+function updateHall(){
+  hallBParam=parseFloat(document.getElementById('hallB').value);
+  document.getElementById('hallBVal').textContent=hallBParam.toFixed(2);
+  document.getElementById('hallVVal').textContent=hallBParam.toFixed(2);
+  drawHall();
+}
+let hallAnimT=0;
+function drawHall(){
+  const cv=document.getElementById('hallCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  hallAnimT+=0.06;
+
+  const bx=60,by=50,bw=W-120,bh=H-100;
+  // conductor body
+  const grad=ctx.createLinearGradient(bx,by,bx,by+bh);
+  grad.addColorStop(0,'rgba(99,102,241,0.15)');
+  grad.addColorStop(1,'rgba(99,102,241,0.05)');
+  ctx.fillStyle=grad;ctx.fillRect(bx,by,bw,bh);
+  ctx.strokeStyle='rgba(129,140,248,0.5)';ctx.lineWidth=2;ctx.strokeRect(bx,by,bw,bh);
+
+  // current arrow
+  drawArrow(ctx,bx-30,by+bh/2,bx+bw+30,by+bh/2,'rgba(255,255,255,0.3)',2);
+  ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='12px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText('I →',bx+bw+45,by+bh/2+5);
+
+  // B field (into page) symbols
+  for(let x=bx+25;x<bx+bw;x+=60){for(let y=by+20;y<by+bh;y+=35){
+    ctx.strokeStyle='rgba(56,189,248,0.25)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(x-6,y-6);ctx.lineTo(x+6,y+6);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+6,y-6);ctx.lineTo(x-6,y+6);ctx.stroke();
+  }}
+  ctx.fillStyle='rgba(56,189,248,0.4)';ctx.font='11px "Microsoft YaHei"';ctx.textAlign='right';
+  ctx.fillText('B×',bx+bw-8,by+16);
+
+  // Hall field buildup
+  const Bv=hallBParam;
+  const hallSide=hallType==='n'?-1:1; // n-type: electrons drift left, accumulate at left, V_H negative at top
+  const chargeColor=hallType==='n'?'rgba(56,189,248,0.85)':'rgba(251,191,36,0.85)';
+  const chargeSign=hallType==='n'?'−':'+';
+  const yAccum=hallSide>0?by+8:by+bh-8; // where charges accumulate
+  const yDeplete=hallSide>0?by+bh-8:by+8;
+
+  // moving carriers
+  for(let i=0;i<8;i++){
+    const progress=((hallAnimT*0.6+i/8)%1);
+    const cx2=bx+20+progress*(bw-40);
+    const cy2=by+bh/2+(Math.sin(progress*Math.PI*4+i)*8);
+    // drift: for n-type electrons move opposite to I (left), so animation shows drift left
+    const cx3=hallType==='n'?bx+bw-20-progress*(bw-40):cx2;
+    ctx.beginPath();ctx.arc(cx3,cy2,6,0,Math.PI*2);
+    ctx.fillStyle=chargeColor;ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 9px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(chargeSign,cx3,cy2+1);ctx.textBaseline='alphabetic';
+  }
+
+  // accumulated charges on top/bottom
+  for(let x2=bx+20;x2<bx+bw;x2+=30){
+    const size=4+Bv*4;
+    ctx.beginPath();ctx.arc(x2,yAccum,size,0,Math.PI*2);
+    ctx.fillStyle=chargeColor;ctx.globalAlpha=0.7;ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle='#fff';ctx.font='bold 8px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(chargeSign,x2,yAccum+1);ctx.textBaseline='alphabetic';
+  }
+
+  // Hall electric field arrows
+  const hallDir=hallSide>0?-1:1; // E direction
+  ctx.strokeStyle=`rgba(251,191,36,${0.3+Bv*0.3})`;ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+  for(let x2=bx+40;x2<bx+bw;x2+=60){
+    const ys=hallDir>0?by+bh-20:by+20;
+    const ye=hallDir>0?by+20:by+bh-20;
+    ctx.beginPath();ctx.moveTo(x2,ys);ctx.lineTo(x2,ye);ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Voltage labels
+  const Vtext='V_H = '+(Bv).toFixed(2)+' V₀';
+  const topY=hallSide>0?by-20:by+bh+20;
+  const botY=hallSide>0?by+bh+20:by-20;
+  ctx.fillStyle='rgba(248,113,113,0.8)';ctx.font='bold 12px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText('高电位',bx+bw/2,topY);
+  ctx.fillStyle='rgba(56,189,248,0.8)';
+  ctx.fillText('低电位',bx+bw/2,botY);
+  ctx.fillStyle='#fbbf24';ctx.font='bold 13px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText(Vtext,bx+bw/2,H-12);
+
+  // type label
+  ctx.fillStyle='rgba(255,255,255,0.45)';ctx.font='12px "Microsoft YaHei"';ctx.textAlign='left';
+  ctx.fillText(hallType==='n'?'N 型半导体（电子导电，R_H < 0）':'P 型半导体（空穴导电，R_H > 0）',bx,H-12);
+
+  requestAnimationFrame(()=>{if(document.getElementById('panel-3').classList.contains('active'))drawHall();});
+}
+window.addEventListener('DOMContentLoaded',drawHall);
+</script>
+
+<!-- ── 笔记工具栏 ── -->
+<style>
+.note-fab {
+  position: fixed; bottom: 28px; right: 28px; z-index: 1000;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+}
+.fab-main {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #818cf8);
+  border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; box-shadow: 0 4px 20px rgba(99,102,241,0.5);
+  transition: transform 0.2s, box-shadow 0.2s;
+  color: #fff;
+}
+.fab-main:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(99,102,241,0.65); }
+.fab-main.active { background: linear-gradient(135deg, #7c3aed, #a78bfa); transform: rotate(45deg); }
+.fab-menu {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  opacity: 0; pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.fab-menu.open { opacity: 1; pointer-events: all; transform: translateY(0); }
+.fab-item {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(15,12,41,0.92); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px; padding: 9px 16px 9px 12px;
+  cursor: pointer; white-space: nowrap;
+  backdrop-filter: blur(12px);
+  transition: border-color 0.2s, background 0.2s;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.fab-item:hover { border-color: rgba(129,140,248,0.4); background: rgba(99,102,241,0.15); }
+.fab-item .fi-icon { font-size: 17px; }
+.fab-item .fi-label { font-size: 13px; color: rgba(255,255,255,0.8); }
+.fab-item.starred .fi-label { color: #fbbf24; }
+.fab-item.starred { border-color: rgba(251,191,36,0.35); }
+.fab-item.read-done .fi-label { color: #34d399; }
+.fab-item.read-done { border-color: rgba(52,211,153,0.35); }
+.note-drawer {
+  position: fixed; bottom: 0; right: 0; left: 0; z-index: 999;
+  background: rgba(10,8,30,0.96);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(20px);
+  padding: 20px 28px 28px;
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+}
+.note-drawer.open { transform: translateY(0); }
+.drawer-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.drawer-title { font-size: 14px; font-weight: 700; color: #a5b4fc; font-family: "Microsoft YaHei",sans-serif; letter-spacing: 1px; }
+.drawer-close { font-size: 20px; color: rgba(255,255,255,0.4); cursor: pointer; transition: color 0.2s; line-height: 1; }
+.drawer-close:hover { color: #fff; }
+.drawer-textarea {
+  width: 100%; height: 120px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 12px 16px;
+  color: #fff; font-size: 14px; font-family: "Microsoft YaHei",sans-serif;
+  resize: vertical; outline: none; line-height: 1.8;
+  transition: border-color 0.2s;
+}
+.drawer-textarea:focus { border-color: rgba(129,140,248,0.5); }
+.drawer-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.drawer-hint { font-size: 11px; color: rgba(255,255,255,0.25); font-family: "Microsoft YaHei",sans-serif; }
+.drawer-save {
+  background: linear-gradient(135deg, #6366f1, #818cf8); border: none;
+  color: #fff; font-size: 13px; font-weight: 600; padding: 8px 22px; border-radius: 10px;
+  cursor: pointer; font-family: "Microsoft YaHei",sans-serif; transition: opacity 0.2s;
+}
+.drawer-save:hover { opacity: 0.85; }
+.phy-toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: rgba(15,12,41,0.95); border: 1px solid rgba(129,140,248,0.3);
+  border-radius: 24px; padding: 10px 22px;
+  font-size: 13px; color: rgba(255,255,255,0.85); font-family: "Microsoft YaHei",sans-serif;
+  z-index: 1100; opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none; white-space: nowrap;
+}
+.phy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+<style>
+/* ── Enhanced Notes CSS ── */
+/* Card hover lift + glow */
+.card {
+  transition: transform 0.22s cubic-bezier(0.4,0,0.2,1),
+              box-shadow 0.22s cubic-bezier(0.4,0,0.2,1),
+              border-color 0.22s;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(99,102,241,0.18);
+  border-color: rgba(129,140,248,0.3);
+}
+
+/* Demo-box hover */
+.demo-box {
+  transition: border-color 0.22s, box-shadow 0.22s;
+}
+.demo-box:hover {
+  border-color: rgba(192,132,252,0.3);
+  box-shadow: 0 6px 24px rgba(192,132,252,0.1);
+}
+
+/* Tab transition animation */
+.tab { transition: all 0.2s cubic-bezier(0.4,0,0.2,1); }
+.tab-panel { animation: fadeInUp 0.28s ease both; }
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Reading progress bar */
+#read-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #6366f1, #c084fc, #34d399);
+  z-index: 9999;
+  transition: width 0.1s linear;
+  border-radius: 0 2px 2px 0;
+}
+
+/* Thinking box */
+.thinking-box {
+  background: rgba(52,211,153,0.06);
+  border: 1px solid rgba(52,211,153,0.22);
+  border-left: 3px solid #34d399;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 18px;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.thinking-box .tb-header {
+  font-size: 12px;
+  font-weight: 700;
+  color: #34d399;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.thinking-box .tb-q {
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.75;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  gap: 8px;
+}
+.thinking-box .tb-q:last-child { border-bottom: none; padding-bottom: 0; }
+.thinking-box .tb-q::before {
+  content: attr(data-n);
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(52,211,153,0.2);
+  color: #34d399;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+/* Connection box (real-world) */
+.connection-box {
+  background: rgba(251,191,36,0.05);
+  border: 1px solid rgba(251,191,36,0.2);
+  border-left: 3px solid #fbbf24;
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.62);
+  line-height: 1.75;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.connection-box .cb-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+/* Prop-item hover */
+.prop-item {
+  transition: background 0.18s, transform 0.18s;
+}
+.prop-item:hover {
+  background: rgba(255,255,255,0.055);
+  transform: translateX(3px);
+}
+
+/* KaTeX display block subtle background */
+.katex-display {
+  background: rgba(255,255,255,0.025);
+  border-radius: 8px;
+  padding: 10px 16px;
+  overflow-x: auto;
+}
+</style><style>
+/* prev/next nav bar */
+.page-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0 0;
+  margin-top: 32px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  font-size: 13px;
+  transition: all 0.2s;
+  max-width: 220px;
+}
+.nav-btn:hover {
+  border-color: rgba(129,140,248,0.4);
+  background: rgba(99,102,241,0.12);
+  color: #a5b4fc;
+}
+.nav-btn .nav-arrow { font-size: 16px; flex-shrink: 0; }
+.nav-btn .nav-label { font-size: 11px; color: rgba(255,255,255,0.35); display: block; margin-bottom: 2px; }
+.nav-btn .nav-title { font-size: 13px; }
+.nav-btn-prev { flex-direction: row; }
+.nav-btn-next { flex-direction: row-reverse; text-align: right; }
+.nav-spacer { flex: 1; }
+</style>
+<style>
+/* Collapsible thinking section */
+details.thinking-section { margin-top: 18px; }
+details.thinking-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.45);
+  cursor: pointer;
+  user-select: none;
+  letter-spacing: 0.8px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  list-style: none;
+  font-family: "Microsoft YaHei", sans-serif;
+  transition: color 0.2s;
+}
+details.thinking-section > summary::-webkit-details-marker { display: none; }
+details.thinking-section > summary::before {
+  content: "▶";
+  font-size: 10px;
+  transition: transform 0.2s;
+  color: #34d399;
+}
+details.thinking-section[open] > summary::before { transform: rotate(90deg); }
+details.thinking-section > summary:hover { color: rgba(255,255,255,0.75); }
+details.thinking-section[open] > summary { color: #34d399; }
+</style>
+<style>
+/* note-lab cross-link bar */
+.lab-link-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: rgba(99,102,241,0.06);
+  border: 1px solid rgba(99,102,241,0.18);
+  border-radius: 10px;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.lab-link-bar .llb-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.8px;
+  align-self: center;
+  margin-right: 4px;
+}
+.lab-link-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(129,140,248,0.3);
+  background: rgba(99,102,241,0.1);
+  color: #a5b4fc;
+  text-decoration: none;
+  font-size: 12px;
+  transition: all 0.18s;
+}
+.lab-link-bar a:hover {
+  background: rgba(99,102,241,0.22);
+  border-color: rgba(129,140,248,0.6);
+  color: #c7d2fe;
+}
+</style>
+<style>
+/* Formula numbering */
+.katex-display { position: relative !important; }
+.eq-num {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: rgba(255,255,255,0.22);
+  font-family: "Times New Roman", serif;
+  font-style: italic;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+</style>
+<style>
+/* Step-by-step reveal */
+.step-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.step-counter {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  font-family: "Microsoft YaHei", sans-serif;
+  min-width: 70px;
+}
+.step-btn {
+  padding: 5px 14px;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.65);
+  font-size: 12px;
+  font-family: "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.step-btn:hover {
+  background: rgba(99,102,241,0.18);
+  border-color: rgba(129,140,248,0.45);
+  color: #a5b4fc;
+}
+.step-btn-all {
+  background: rgba(52,211,153,0.08);
+  border-color: rgba(52,211,153,0.25);
+  color: #6ee7b7;
+}
+.step-btn-all:hover {
+  background: rgba(52,211,153,0.2);
+  border-color: #34d399;
+  color: #34d399;
+}
+.sol-step-hidden { display: none !important; }
+.ans-box-hidden  { display: none !important; }
+@keyframes stepReveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.step-reveal-anim { animation: stepReveal 0.3s ease both; }
+</style>
+<style>
+/* Learning objectives card */
+.objectives-card {
+  background: rgba(99,102,241,0.06);
+  border: 1px solid rgba(99,102,241,0.22);
+  border-radius: 12px;
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+.objectives-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.objectives-card > summary::-webkit-details-marker { display: none; }
+.objectives-card > summary::before {
+  content: "▶";
+  font-size: 10px;
+  color: #818cf8;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.objectives-card[open] > summary::before { transform: rotate(90deg); }
+.obj-header-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #818cf8;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.obj-subtitle {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  margin-left: 4px;
+}
+.objectives-body {
+  padding: 0 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid rgba(99,102,241,0.15);
+}
+.obj-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.6;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer;
+  transition: color 0.18s;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.obj-item:last-child { border-bottom: none; }
+.obj-item:hover { color: rgba(255,255,255,0.85); }
+.obj-item.done { color: #6ee7b7; }
+.obj-item.done .obj-check { background: #10b981; border-color: #10b981; }
+.obj-item.done .obj-check::after {
+  content: "✓";
+  display: block;
+  font-size: 9px;
+  color: #fff;
+  text-align: center;
+  line-height: 14px;
+}
+.obj-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(129,140,248,0.4);
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: all 0.18s;
+}
+.obj-progress {
+  margin-left: auto;
+  font-size: 10px;
+  color: rgba(129,140,248,0.6);
+  flex-shrink: 0;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+</style>
+<style>
+/* Concept comparison table */
+.compare-wrap {
+  margin: 18px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.09);
+}
+.compare-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: rgba(255,255,255,0.04);
+  padding: 9px 16px;
+  font-family: "Microsoft YaHei", sans-serif;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.compare-table th {
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.compare-table td {
+  padding: 9px 14px;
+  color: rgba(255,255,255,0.68);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  vertical-align: top;
+  line-height: 1.6;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table td:first-child {
+  color: rgba(255,255,255,0.35);
+  font-size: 11.5px;
+  width: 22%;
+}
+.compare-table td:nth-child(2) { background: rgba(99,102,241,0.04); }
+.compare-table td:nth-child(3) { background: rgba(52,211,153,0.04); }
+.th-left  { background: rgba(99,102,241,0.12); color: #a5b4fc !important; text-align:center; }
+.th-right { background: rgba(52,211,153,0.12); color: #6ee7b7 !important; text-align:center; }
+.th-row th:first-child { background: transparent; }
+</style>
+<style>
+/* Self-test MCQ block */
+.selftest-wrap {
+  margin: 28px 0 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(99,102,241,0.22);
+  overflow: hidden;
+  background: rgba(99,102,241,0.03);
+}
+.selftest-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  background: rgba(99,102,241,0.08);
+  border-bottom: 1px solid rgba(99,102,241,0.15);
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.selftest-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #818cf8;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.selftest-subtitle {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  margin-left: 4px;
+}
+.selftest-score {
+  margin-left: auto;
+  font-size: 11px;
+  color: rgba(129,140,248,0.7);
+  font-family: "Microsoft YaHei", sans-serif;
+}
+.st-question {
+  padding: 16px 20px 0;
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.75);
+  font-family: "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+}
+.st-qnum {
+  color: #818cf8;
+  font-weight: 700;
+  margin-right: 6px;
+}
+.st-opts {
+  padding: 8px 20px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.st-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.03);
+  cursor: pointer;
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  font-family: "Microsoft YaHei", sans-serif;
+  line-height: 1.55;
+  transition: all 0.18s;
+  user-select: none;
+}
+.st-opt:hover { background: rgba(99,102,241,0.1); border-color: rgba(129,140,248,0.3); color: rgba(255,255,255,0.85); }
+.st-opt.correct { background: rgba(16,185,129,0.12); border-color: #10b981; color: #6ee7b7; }
+.st-opt.wrong   { background: rgba(239,68,68,0.1);  border-color: #ef4444; color: #fca5a5; }
+.st-opt.show-ans { background: rgba(16,185,129,0.07); border-color: rgba(16,185,129,0.3); }
+.st-opt-letter {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(129,140,248,0.35);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  color: rgba(129,140,248,0.7);
+  margin-top: 1px;
+  transition: all 0.18s;
+}
+.st-opt.correct .st-opt-letter { background: #10b981; border-color: #10b981; color: #fff; }
+.st-opt.wrong   .st-opt-letter { background: #ef4444; border-color: #ef4444; color: #fff; }
+.st-opt.show-ans .st-opt-letter { background: rgba(16,185,129,0.2); border-color: #10b981; color: #6ee7b7; }
+.st-explain {
+  display: none;
+  margin: 4px 20px 10px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: rgba(99,102,241,0.07);
+  border-left: 3px solid rgba(99,102,241,0.5);
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.55);
+  font-family: "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+}
+.st-explain.visible { display: block; }
+.st-divider { height: 1px; background: rgba(255,255,255,0.04); margin: 10px 20px 0; }
+.selftest-footer {
+  padding: 12px 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid rgba(99,102,241,0.1);
+}
+.st-reset-btn {
+  padding: 5px 14px;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.5);
+  font-size: 12px;
+  font-family: "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.st-reset-btn:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
+</style>
+
+
+
+
+
+
+
+
+
+
+<div class="note-fab">
+  <div class="fab-menu" id="fabMenu">
+    <div class="fab-item" id="fabStar" onclick="toggleStar()">
+      <span class="fi-icon">☆</span>
+      <span class="fi-label">收藏此节</span>
+    </div>
+    <div class="fab-item" id="fabRead" onclick="toggleRead()">
+      <span class="fi-icon">○</span>
+      <span class="fi-label">标记已读</span>
+    </div>
+    <div class="fab-item" onclick="openDrawer()">
+      <span class="fi-icon">📝</span>
+      <span class="fi-label">我的笔记</span>
+    </div>
+  </div>
+  <button class="fab-main" id="fabBtn" onclick="toggleFab()" title="工具">✦</button>
+</div>
+
+<div class="note-drawer" id="noteDrawer">
+  <div class="drawer-header">
+    <div class="drawer-title">📝 我的笔记 · §3-5</div>
+    <div class="drawer-close" onclick="closeDrawer()">×</div>
+  </div>
+  <textarea class="drawer-textarea" id="drawerTA" placeholder="在此记录你的理解、疑问或总结……"></textarea>
+  <div class="drawer-footer">
+    <span class="drawer-hint">自动保存到本地，刷新不丢失</span>
+    <button class="drawer-save" onclick="saveNote()">保存</button>
+  </div>
+</div>
+
+<div class="phy-toast" id="phyToast"></div>
+
+<script>
+(function(){
+  const PID = '3-5';
+  const SK  = 'phy26_note_' + PID;
+  const STK = 'phy26_star_' + PID;
+  const RDK = 'phy26_read_' + PID;
+  let fabOpen = false;
+
+  function showToast(msg) {
+    const t = document.getElementById('phyToast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  window.toggleFab = function() {
+    fabOpen = !fabOpen;
+    document.getElementById('fabMenu').classList.toggle('open', fabOpen);
+    document.getElementById('fabBtn').classList.toggle('active', fabOpen);
+  };
+
+  window.toggleStar = function() {
+    const starred = localStorage.getItem(STK) === '1';
+    if (starred) { localStorage.removeItem(STK); showToast('已取消收藏'); }
+    else { localStorage.setItem(STK, '1'); showToast('⭐ 已收藏此节'); }
+    refreshStarUI();
+  };
+
+  window.toggleRead = function() {
+    const read = localStorage.getItem(RDK) === '1';
+    if (read) { localStorage.removeItem(RDK); showToast('已取消已读标记'); }
+    else { localStorage.setItem(RDK, '1'); showToast('✓ 已标记为已读'); }
+    refreshReadUI();
+  };
+
+  function refreshStarUI() {
+    const starred = localStorage.getItem(STK) === '1';
+    const el = document.getElementById('fabStar');
+    el.querySelector('.fi-icon').textContent = starred ? '★' : '☆';
+    el.querySelector('.fi-label').textContent = starred ? '已收藏' : '收藏此节';
+    el.classList.toggle('starred', starred);
+  }
+
+  function refreshReadUI() {
+    const read = localStorage.getItem(RDK) === '1';
+    const el = document.getElementById('fabRead');
+    el.querySelector('.fi-icon').textContent = read ? '✓' : '○';
+    el.querySelector('.fi-label').textContent = read ? '已读' : '标记已读';
+    el.classList.toggle('read-done', read);
+  }
+
+  window.openDrawer = function() {
+    document.getElementById('drawerTA').value = localStorage.getItem(SK) || '';
+    document.getElementById('noteDrawer').classList.add('open');
+    document.getElementById('fabMenu').classList.remove('open');
+    document.getElementById('fabBtn').classList.remove('active');
+    fabOpen = false;
+    setTimeout(() => document.getElementById('drawerTA').focus(), 350);
+  };
+
+  window.closeDrawer = function() {
+    document.getElementById('noteDrawer').classList.remove('open');
+  };
+
+  window.saveNote = function() {
+    const val = document.getElementById('drawerTA').value.trim();
+    if (val) { localStorage.setItem(SK, val); showToast('✓ 笔记已保存'); }
+    else { localStorage.removeItem(SK); showToast('笔记已清空'); }
+    closeDrawer();
+  };
+
+  let saveTimer;
+  document.getElementById('drawerTA').addEventListener('input', function() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const val = this.value.trim();
+      if (val) localStorage.setItem(SK, val);
+    }, 1500);
+  });
+
+  refreshStarUI(); refreshReadUI();
+
+  if (localStorage.getItem(SK)) {
+    const noteItem = document.querySelector('.fab-item:last-of-type .fi-icon');
+    if (noteItem) noteItem.textContent = '📋';
+  }
+})();
+</script>
+
+<script>
+
+// Reading progress bar
+(function(){
+  var bar = document.createElement('div');
+  bar.id = 'read-progress';
+  document.body.prepend(bar);
+  function update(){
+    var s = document.documentElement;
+    var pct = s.scrollTop / (s.scrollHeight - s.clientHeight) * 100;
+    bar.style.width = Math.min(pct,100) + '%';
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  update();
+})();
+
+</script>
+
+<script>
+
+// Formula auto-numbering — runs after KaTeX renders
+(function() {
+  function doNumber() {
+    // Extract chapter number from filename in URL
+    var m = location.pathname.match(/em_(\d+)-/);
+    var chap = m ? m[1] : '?';
+    var displays = document.querySelectorAll('.katex-display');
+    displays.forEach(function(el, i) {
+      if (el.querySelector('.eq-num')) return; // already done
+      var span = document.createElement('span');
+      span.className = 'eq-num';
+      span.textContent = '(' + chap + '.' + (i + 1) + ')';
+      el.style.position = 'relative';
+      el.appendChild(span);
+    });
+  }
+  // KaTeX renders via onload on the auto-render script (deferred),
+  // so fire after window load to be safe
+  if (document.readyState === 'complete') {
+    setTimeout(doNumber, 300);
+  } else {
+    window.addEventListener('load', function() { setTimeout(doNumber, 300); });
+  }
+})();
+
+</script>
+
+<script>
+
+// Step-by-step reveal init
+(function() {
+  function initReveal() {
+    document.querySelectorAll('.eg-block').forEach(function(block) {
+      var container = block.querySelector('.sol-steps');
+      if (!container) return;
+      var steps = Array.from(container.querySelectorAll('.sol-step, .ans-box'));
+      if (steps.length <= 1) return;
+
+      var revealed = 0;
+
+      // Hide all but first
+      steps.forEach(function(s, i) {
+        if (i > 0) s.classList.add(s.classList.contains('ans-box') ? 'ans-box-hidden' : 'sol-step-hidden');
+      });
+
+      // Build control bar
+      var ctrl = document.createElement('div');
+      ctrl.className = 'step-ctrl';
+
+      var counter = document.createElement('span');
+      counter.className = 'step-counter';
+      counter.textContent = '步骤 1 / ' + steps.length;
+
+      var nextBtn = document.createElement('button');
+      nextBtn.className = 'step-btn';
+      nextBtn.textContent = '下一步 →';
+
+      var allBtn = document.createElement('button');
+      allBtn.className = 'step-btn step-btn-all';
+      allBtn.textContent = '显示全部';
+
+      function updateCounter() {
+        if (revealed >= steps.length - 1) {
+          counter.textContent = '完成 ✓';
+          nextBtn.style.display = 'none';
+        } else {
+          counter.textContent = '步骤 ' + (revealed + 1) + ' / ' + steps.length;
+        }
+      }
+
+      nextBtn.addEventListener('click', function() {
+        if (revealed < steps.length - 1) {
+          revealed++;
+          var s = steps[revealed];
+          s.classList.remove('sol-step-hidden', 'ans-box-hidden');
+          s.classList.add('step-reveal-anim');
+          updateCounter();
+        }
+      });
+
+      allBtn.addEventListener('click', function() {
+        steps.forEach(function(s) {
+          s.classList.remove('sol-step-hidden', 'ans-box-hidden');
+          s.classList.add('step-reveal-anim');
+        });
+        revealed = steps.length - 1;
+        updateCounter();
+      });
+
+      ctrl.appendChild(counter);
+      ctrl.appendChild(nextBtn);
+      ctrl.appendChild(allBtn);
+      container.before(ctrl);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', initReveal);
+})();
+
+</script>
+
+<script>
+
+// Learning objectives persistence
+(function() {
+  var key = 'phy26_obj_em_3-5';
+  var items = document.querySelectorAll('.obj-item');
+  function save() {
+    var state = Array.from(items).map(function(el) { return el.classList.contains('done'); });
+    localStorage.setItem(key, JSON.stringify(state));
+    updateProgress();
+  }
+  function updateProgress() {
+    var done = document.querySelectorAll('.obj-item.done').length;
+    var prog = document.querySelector('.obj-progress');
+    if (prog) prog.textContent = done + '/' + items.length;
+  }
+  items.forEach(function(item) {
+    item.addEventListener('click', function() {
+      item.classList.toggle('done');
+      save();
+    });
+  });
+  // Load saved state
+  try {
+    var saved = JSON.parse(localStorage.getItem(key) || '[]');
+    items.forEach(function(el, i) { if (saved[i]) el.classList.add('done'); });
+  } catch(e) {}
+  updateProgress();
+})();
+
+</script>
+
+<div class="selftest-wrap">
+  <div class="selftest-header"><span class="selftest-title">&#127891; 课后自测</span><span class="selftest-subtitle">选择后自动评分 · 刷新重做</span><span class="selftest-score">0/3 已答</span></div>
+  <div class="st-question"><span class="st-qnum">Q1.</span>一质量为 m、电荷量为 q 的粒子以速度 v 垂直进入匀强磁场 B，其做圆周运动的半径为</div>
+  <div class="st-opts" data-qi="0">
+      <div class="st-opt" data-qi="0" data-oi="0"><span class="st-opt-letter">A</span><span>mv/(qB)</span></div>
+      <div class="st-opt" data-qi="0" data-oi="1"><span class="st-opt-letter">B</span><span>qB/(mv)</span></div>
+      <div class="st-opt" data-qi="0" data-oi="2"><span class="st-opt-letter">C</span><span>mv²/(qB)</span></div>
+      <div class="st-opt" data-qi="0" data-oi="3"><span class="st-opt-letter">D</span><span>qBv/m</span></div>
+  </div>
+  <div class="st-explain" data-qi="0">&#128161; 洛伦兹力提供向心力：qvB = mv²/r，故 r = mv/(qB)。质谱仪和回旋加速器均基于此原理。</div>
+
+  <div class="st-divider"></div>
+  <div class="st-question"><span class="st-qnum">Q2.</span>洛伦兹力 F = qv×B 的特点是</div>
+  <div class="st-opts" data-qi="1">
+      <div class="st-opt" data-qi="1" data-oi="0"><span class="st-opt-letter">A</span><span>始终平行于速度方向</span></div>
+      <div class="st-opt" data-qi="1" data-oi="1"><span class="st-opt-letter">B</span><span>可以改变粒子的动能</span></div>
+      <div class="st-opt" data-qi="1" data-oi="2"><span class="st-opt-letter">C</span><span>永远垂直于速度，不做功</span></div>
+      <div class="st-opt" data-qi="1" data-oi="3"><span class="st-opt-letter">D</span><span>只在粒子静止时才有力</span></div>
+  </div>
+  <div class="st-explain" data-qi="1">&#128161; F = qv×B 始终⊥v，故 F·v = 0，洛伦兹力永不做功，只改变速度方向不改变速度大小（动能不变）。</div>
+
+  <div class="st-divider"></div>
+  <div class="st-question"><span class="st-qnum">Q3.</span>霍尔效应中，当电流方向和磁场方向确定后，霍尔电压的极性取决于</div>
+  <div class="st-opts" data-qi="2">
+      <div class="st-opt" data-qi="2" data-oi="0"><span class="st-opt-letter">A</span><span>导体材料的电阻率</span></div>
+      <div class="st-opt" data-qi="2" data-oi="1"><span class="st-opt-letter">B</span><span>载流子的符号（正/负）</span></div>
+      <div class="st-opt" data-qi="2" data-oi="2"><span class="st-opt-letter">C</span><span>磁场的强弱</span></div>
+      <div class="st-opt" data-qi="2" data-oi="3"><span class="st-opt-letter">D</span><span>电流的大小</span></div>
+  </div>
+  <div class="st-explain" data-qi="2">&#128161; 霍尔效应中，载流子（正孔或电子）在磁场中偏转，积累在不同侧，产生霍尔电场。正负载流子偏转方向相反，故霍尔电压极性反映载流子类型，是判断半导体 P/N 型的重要手段。</div>
+  <div class="selftest-footer"><button class="st-reset-btn">↺ 重置</button></div>
+</div>
+
+<script>
+
+// Self-test MCQ runtime
+(function() {
+  var PAGE = 'em_3-5';
+  var DATA = [{"q": "一质量为 m、电荷量为 q 的粒子以速度 v 垂直进入匀强磁场 B，其做圆周运动的半径为", "opts": ["mv/(qB)", "qB/(mv)", "mv²/(qB)", "qBv/m"], "ans": 0, "explain": "洛伦兹力提供向心力：qvB = mv²/r，故 r = mv/(qB)。质谱仪和回旋加速器均基于此原理。"}, {"q": "洛伦兹力 F = qv×B 的特点是", "opts": ["始终平行于速度方向", "可以改变粒子的动能", "永远垂直于速度，不做功", "只在粒子静止时才有力"], "ans": 2, "explain": "F = qv×B 始终⊥v，故 F·v = 0，洛伦兹力永不做功，只改变速度方向不改变速度大小（动能不变）。"}, {"q": "霍尔效应中，当电流方向和磁场方向确定后，霍尔电压的极性取决于", "opts": ["导体材料的电阻率", "载流子的符号（正/负）", "磁场的强弱", "电流的大小"], "ans": 1, "explain": "霍尔效应中，载流子（正孔或电子）在磁场中偏转，积累在不同侧，产生霍尔电场。正负载流子偏转方向相反，故霍尔电压极性反映载流子类型，是判断半导体 P/N 型的重要手段。"}];
+  var key = 'phy26_st_' + PAGE;
+  var answered = {};
+
+  function load() {
+    try { answered = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) { answered = {}; }
+  }
+  function save() { localStorage.setItem(key, JSON.stringify(answered)); }
+
+  function updateScore() {
+    var total = DATA.length;
+    var correct = Object.values(answered).filter(function(v){ return v === true; }).length;
+    var answered_count = Object.keys(answered).length;
+    var el = document.querySelector('.selftest-score');
+    if (el) el.textContent = answered_count + '/' + total + ' 已答' + (answered_count ? '  ✓' + correct : '');
+  }
+
+  function applyState(qi, optEls, explEl) {
+    if (!(qi in answered)) return;
+    var ansIdx = DATA[qi].ans;
+    optEls.forEach(function(opt, oi) {
+      if (oi === ansIdx) opt.classList.add(answered[qi] === true ? 'correct' : 'show-ans');
+      if (answered[qi] === false) {
+        var chosen = parseInt(opt.dataset.chosen || '-1');
+      }
+    });
+    // mark chosen wrong option
+    optEls.forEach(function(opt) {
+      if (opt.dataset.waschosen === '1' && answered[qi] === false) opt.classList.add('wrong');
+    });
+    if (explEl) explEl.classList.add('visible');
+    optEls.forEach(function(opt) { opt.style.pointerEvents = 'none'; });
+  }
+
+  function init() {
+    load();
+    var wrap = document.querySelector('.selftest-wrap');
+    if (!wrap) return;
+    DATA.forEach(function(item, qi) {
+      var optEls = wrap.querySelectorAll('.st-opts[data-qi="' + qi + '"] .st-opt');
+      var explEl = wrap.querySelector('.st-explain[data-qi="' + qi + '"]');
+      optEls.forEach(function(opt, oi) {
+        opt.addEventListener('click', function() {
+          if (qi in answered) return;
+          var correct = (oi === item.ans);
+          answered[qi] = correct;
+          opt.dataset.waschosen = '1';
+          save();
+          applyState(qi, optEls, explEl);
+          updateScore();
+        });
+      });
+      applyState(qi, optEls, explEl);
+    });
+    updateScore();
+
+    var resetBtn = document.querySelector('.st-reset-btn');
+    if (resetBtn) resetBtn.addEventListener('click', function() {
+      answered = {};
+      save();
+      location.reload();
+    });
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+</script>
+</body>
+</html>

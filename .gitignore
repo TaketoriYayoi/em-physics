@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Build scripts (not part of the website)
+*.py
+*.txt
+*.json
+upd1.json
+inquiry_data.js
+
+# Local tooling
+.claude/
+backups/
