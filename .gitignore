@@ -1,13 +1,30 @@
-# Python
+# Byte-compiled / optimized / DLL files
 __pycache__/
-*.py[cod]
+*.py[codz]
+*$py.class
+*.so
 *.pyo
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Unit test / coverage reports
+.coverage
+.pytest_cache/
+
+# Environments
+.env
+.venv
+env/
+venv/
 
 # Build scripts (not part of the website)
 *.py
 *.txt
 *.json
-upd1.json
 inquiry_data.js
 
 # Local tooling
