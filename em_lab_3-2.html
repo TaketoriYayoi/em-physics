@@ -445,10 +445,12 @@
 // ─────────────────────────────────────────────
 //  State
 // ─────────────────────────────────────────────
+// Inferno heatmap: black → violet → red → orange → yellow → white
 function plasmaColor(t) {
+  // Extended inferno-style with hot white core for dramatic look
   const stops = [
-    [13,8,135],[84,2,163],[139,10,165],[185,50,137],
-    [219,92,104],[244,136,73],[254,188,43],[240,249,33]
+    [0,0,0],[20,5,60],[80,0,120],[160,10,80],
+    [220,50,20],[255,140,0],[255,230,30],[255,255,180],[255,255,255]
   ];
   const s = Math.max(0, Math.min(1, t)) * (stops.length - 1);
   const i = Math.min(Math.floor(s), stops.length - 2);
@@ -566,7 +568,7 @@ function getBMag(px, py) {
 // ─────────────────────────────────────────────
 //  Heatmap
 // ─────────────────────────────────────────────
-const HEAT_STEP = 8; // px per sample
+const HEAT_STEP = 4; // px per sample — higher resolution for dramatic look
 
 function buildHeatmap() {
   heatCanvas = document.createElement('canvas');
@@ -579,20 +581,19 @@ function buildHeatmap() {
 
   // Sample B magnitudes
   const mags = new Float32Array(cols * rows);
-  let maxMag = 0;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const m = getBMag(c * HEAT_STEP, r * HEAT_STEP);
-      mags[r * cols + c] = m;
-      if (m > maxMag) maxMag = m;
+      mags[r * cols + c] = getBMag(c * HEAT_STEP, r * HEAT_STEP);
     }
   }
 
-  // Draw colored squares
+  // Find true max for normalization — no percentile clipping, no saturation.
+  let maxMag = 0;
+  for (let k = 0; k < mags.length; k++) if (mags[k] > maxMag) maxMag = mags[k];
+  const logMax = Math.log1p(maxMag);
+
   const imgData = heatCtx.createImageData(W, H);
   const d = imgData.data;
-
-  const logMax = Math.log1p(maxMag);
 
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
@@ -602,13 +603,15 @@ function buildHeatmap() {
       const wc = fc - c0, wr = fr - r0;
       const m = mags[r0*cols+c0]*(1-wc)*(1-wr) + mags[r0*cols+c1]*wc*(1-wr)
               + mags[r1*cols+c0]*(1-wc)*wr     + mags[r1*cols+c1]*wc*wr;
-      const t = logMax > 0 ? Math.log1p(m) / logMax : 0;
+      // Log-normalize (full range), then gamma=0.45 to lift mid/dark areas into vivid color
+      const tRaw = logMax > 0 ? Math.log1p(m) / logMax : 0;
+      const t = Math.pow(tRaw, 0.28);
       const [rr, gg, bb] = plasmaColor(t);
       const idx = (y * W + x) * 4;
       d[idx]   = rr;
       d[idx+1] = gg;
       d[idx+2] = bb;
-      d[idx+3] = Math.round(t * 190 + 10);
+      d[idx+3] = 255;
     }
   }
   heatCtx.putImageData(imgData, 0, 0);
@@ -625,7 +628,8 @@ const MAX_STEPS  = 800;
 function traceFieldLine(startX, startY, forward) {
   const points = [[startX, startY]];
   let x = startX, y = startY;
-  const { sx, sy } = getPolePositions();
+  const { nx: npx, ny: npy, sx: spx, sy: spy } = getPolePositions();
+  const stopR2 = (L * 0.18) * (L * 0.18);
 
   for (let i = 0; i < MAX_STEPS; i++) {
     const { bx, by } = getB(x, y);
@@ -638,30 +642,37 @@ function traceFieldLine(startX, startY, forward) {
     // Stop if outside canvas
     if (nx2 < -20 || nx2 > W + 20 || ny2 < -20 || ny2 > H + 20) break;
 
-    // Stop near S pole
-    const dsx = nx2 - sx, dsy = ny2 - sy;
-    if (dsx*dsx + dsy*dsy < (L * 0.18) * (L * 0.18)) break;
+    // Stop near either pole (forward: stop at S; backward: stop at N)
+    const dsx = nx2 - spx, dsy = ny2 - spy;
+    if (dsx*dsx + dsy*dsy < stopR2) break;
+    const dnx = nx2 - npx, dny = ny2 - npy;
+    if (dnx*dnx + dny*dny < stopR2) break;
 
     x = nx2; y = ny2;
     points.push([x, y]);
-    if (points.length > MAX_STEPS) break;
   }
   return points;
 }
 
 function rebuildFieldLineCache() {
-  const { nx, ny } = getPolePositions();
+  const { nx, ny, sx: spx, sy: spy } = getPolePositions();
   const startR = L * 0.22;
   fieldLineCache = [];
   particlePhases = [];
-  for (let i = 0; i < NUM_LINES; i++) {
-    const angle = (2 * Math.PI * i) / NUM_LINES;
-    const sx0 = nx + startR * Math.cos(angle);
-    const sy0 = ny + startR * Math.sin(angle);
-    fieldLineCache.push(traceFieldLine(sx0, sy0, true));
-    const phases = [];
-    for (let p = 0; p < PARTICLES_PER_LINE; p++) phases.push(p / PARTICLES_PER_LINE);
-    particlePhases.push(phases);
+
+  // Half lines from N pole (forward along B), half from S pole (backward along B = outward from S).
+  // Each half uses the same angular offsets so the two sets are mirror-symmetric.
+  const HALF = Math.floor(NUM_LINES / 2);
+  for (let i = 0; i < HALF; i++) {
+    const angle = magnet.angle + (2 * Math.PI * (i + 0.5)) / HALF;
+    // N pole — trace forward
+    fieldLineCache.push(traceFieldLine(nx + startR * Math.cos(angle), ny + startR * Math.sin(angle), true));
+    const ph1 = []; for (let p = 0; p < PARTICLES_PER_LINE; p++) ph1.push(p / PARTICLES_PER_LINE);
+    particlePhases.push(ph1);
+    // S pole — trace backward then reverse so particles flow toward S (inward), not outward
+    fieldLineCache.push(traceFieldLine(spx + startR * Math.cos(angle), spy + startR * Math.sin(angle), false).reverse());
+    const ph2 = []; for (let p = 0; p < PARTICLES_PER_LINE; p++) ph2.push(p / PARTICLES_PER_LINE);
+    particlePhases.push(ph2);
   }
   fieldLineCacheDirty = false;
 }
