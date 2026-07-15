@@ -365,7 +365,7 @@
       <div class="toggle-row">
         <span class="toggle-label">自动旋转</span>
         <label class="toggle">
-          <input type="checkbox" id="tog-autorot" onchange="toggleAutoRot()">
+          <input type="checkbox" id="tog-autorot" onchange="toggleAutoRot()" checked>
           <div class="toggle-track"></div>
           <div class="toggle-thumb"></div>
         </label>
@@ -492,7 +492,7 @@ const S = {
   BdirIn: false,
   showForce: true,
   showB: true,
-  autoRot: false,
+  autoRot: true,
 };
 let animId = null;
 let wire1Y = 0, wire2Y = 0;
@@ -545,31 +545,60 @@ function clr(c, a=1) {
   return c;
 }
 
-function arrow(x1,y1, x2,y2, color, lw=2, headLen=12) {
-  const dx=x2-x1, dy=y2-y1, angle=Math.atan2(dy,dx);
-  ctx.save();
-  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lw;
-  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(x2,y2);
-  ctx.lineTo(x2-headLen*Math.cos(angle-0.35), y2-headLen*Math.sin(angle-0.35));
-  ctx.lineTo(x2-headLen*Math.cos(angle+0.35), y2-headLen*Math.sin(angle+0.35));
-  ctx.closePath(); ctx.fill();
-  ctx.restore();
+function arrow(x1,y1,x2,y2,color,lw=2,headLen=12) {
+  glowArrow(x1,y1,x2,y2,color,lw,headLen,6);
 }
 
 function drawBdots(inward) {
   const sym = inward ? '⊗' : '⊙';
-  const cols = 7, rows = 5;
+  const cols = 8, rows = 6;
   const gx = W/cols, gy = H/rows;
   ctx.save();
-  ctx.font = '16px serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
-    const alpha = 0.25 + 0.15*Math.sin(simT*2 + c*0.4 + r*0.6);
-    ctx.fillStyle = `rgba(100,149,237,${alpha})`;
+    const pulse = 0.18 + 0.12*Math.sin(simT*1.8 + c*0.5 + r*0.7);
+    // glow halo
+    ctx.save();
+    ctx.shadowColor = `rgba(96,165,250,${pulse*1.5})`;
+    ctx.shadowBlur = 8;
+    ctx.font = '15px serif';
+    ctx.fillStyle = `rgba(130,185,255,${pulse})`;
     ctx.fillText(sym, gx*(c+0.5), gy*(r+0.5));
+    ctx.restore();
   }
+  ctx.restore();
+}
+
+// draw a glowing arrow with filled head
+function glowArrow(x1,y1,x2,y2,color,lw=2,headLen=12,glowBlur=8) {
+  const dx=x2-x1, dy=y2-y1, angle=Math.atan2(dy,dx);
+  ctx.save();
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lw;
+  ctx.shadowColor=color; ctx.shadowBlur=glowBlur;
+  ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-headLen*Math.cos(angle-0.38), y2-headLen*Math.sin(angle-0.38));
+  ctx.lineTo(x2-headLen*Math.cos(angle+0.38), y2-headLen*Math.sin(angle+0.38));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+// draw horizontal B-field background (mode 3 uniform field)
+function drawBfieldHoriz() {
+  const spacing = 44;
+  for (let y = spacing; y < H; y += spacing) {
+    const pulse = 0.08 + 0.05*Math.sin(simT*1.5 + y*0.02);
+    const col = `rgba(96,165,250,${pulse.toFixed(3)})`;
+    glowArrow(18, y, W-18, y, col, 1.2, 7, 4);
+  }
+  ctx.save();
+  ctx.font = "12px 'Microsoft YaHei',sans-serif";
+  ctx.fillStyle = 'rgba(96,165,250,0.55)';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+  ctx.shadowColor = 'rgba(96,165,250,0.5)'; ctx.shadowBlur = 6;
+  ctx.fillText('B →', W-10, 8);
   ctx.restore();
 }
 
@@ -583,62 +612,70 @@ function label(text, x, y, color='#94a3b8', size=12, align='center') {
   ctx.restore();
 }
 
-// ─── Mode 1: Straight wire ───────────────────────────────────────────────────
+// ─── Mode 1: Straight wire ───────────────────────────────────────────
 function drawMode1() {
   S.BdirIn = document.getElementById('tog-Bdir').checked;
   S.showForce = document.getElementById('tog-force').checked;
   S.showB = document.getElementById('tog-Bfield').checked;
 
-  // B field dots
   if (S.showB) drawBdots(S.BdirIn);
 
-  // Wire half-length in px (L from 0.2..2 → 40..200 px)
   const halfPx = S.L * 100;
-  const wy = cy; // wire center y — no animation for mode1 (force shown as arrow)
+  const wy = cy;
   const I = S.I1;
 
-  // Draw wire with plasma color based on current magnitude
   const IFrac = Math.min(1, Math.abs(I) / 10);
   const [wr, wg, wb] = plasmaColor(IFrac);
+  const wCol = `rgb(${wr},${wg},${wb})`;
   ctx.save();
-  ctx.strokeStyle = `rgb(${wr},${wg},${wb})`; ctx.lineWidth = 6;
-  ctx.lineCap = 'round';
-  ctx.shadowColor = `rgb(${wr},${wg},${wb})`; ctx.shadowBlur = 12;
+  ctx.strokeStyle = wCol; ctx.lineWidth = 10; ctx.lineCap = 'round';
+  ctx.shadowColor = wCol; ctx.shadowBlur = 22; ctx.globalAlpha = 0.32;
+  ctx.beginPath(); ctx.moveTo(cx-halfPx, wy); ctx.lineTo(cx+halfPx, wy); ctx.stroke();
+  ctx.globalAlpha = 1; ctx.lineWidth = 5; ctx.shadowBlur = 12;
   ctx.beginPath(); ctx.moveTo(cx-halfPx, wy); ctx.lineTo(cx+halfPx, wy); ctx.stroke();
   ctx.restore();
 
-  // Current direction arrow
-  const iarrow = I >= 0 ? 1 : -1; // positive = rightward
-  arrow(cx - iarrow*30, wy, cx + iarrow*40, wy, '#fbbf24', 3, 14);
-  label('I = ' + Math.abs(I).toFixed(1)+'A  '+(I>=0?'→':'←'), cx, wy-20, '#fbbf24', 13);
+  const dir = I >= 0 ? 1 : -1;
+  for (let k = 0; k < 6; k++) {
+    const frac = ((simT * 0.6 * dir + k / 6) % 1 + 1) % 1;
+    const px = cx - halfPx + frac * 2 * halfPx;
+    const [pr, pg, pb] = plasmaColor(0.3 + 0.5 * frac);
+    ctx.save();
+    ctx.fillStyle = `rgb(${pr},${pg},${pb})`;
+    ctx.shadowColor = `rgb(${pr},${pg},${pb})`; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(px, wy, 4, 0, 2*Math.PI); ctx.fill();
+    ctx.restore();
+  }
 
-  // Force: F = BIL
-  // Current direction: rightward (+x) if I>0
-  // B direction: +z (out of page) if !BdirIn, -z if BdirIn
-  // F = I L × B
-  // If I>0 (+x), B out (+z): F = IL(x̂ × ẑ) = IL(-ŷ) → downward
-  // If I>0 (+x), B in (-z):  F = IL(x̂ × -ẑ) = IL(+ŷ) → upward
+  const iarrow = I >= 0 ? 1 : -1;
+  glowArrow(cx - iarrow*35, wy - 24, cx + iarrow*45, wy - 24, '#fbbf24', 2.5, 12, 6);
+  label('I = '+Math.abs(I).toFixed(1)+'A  '+(I>=0?'→':'←'), cx, wy - 40, '#fbbf24', 12);
+
   const F = Math.abs(S.B * I * S.L);
-  let Fdir; // +1 = up (canvas -y), -1 = down
+  let Fdir;
   if (I >= 0) Fdir = S.BdirIn ? -1 : 1;
   else        Fdir = S.BdirIn ? 1 : -1;
-  // Fdir +1 means upward on screen (canvas y decreases upward)
-  const Fpx = Math.min(F * 35, 140);
+  const Fpx = Math.min(F * 38, 150);
 
   if (S.showForce) {
     const fColor = '#10b981';
-    const fSy = wy;
     const fEy = wy - Fdir * Fpx;
-    arrow(cx, fSy, cx, fEy, fColor, 3, 16);
-    label('F = '+F.toFixed(2)+' N', cx+14, fEy + (Fdir<0?12:-12), fColor, 13);
-    label(Fdir>0 ? '↑ 向上' : '↓ 向下', cx+14, fEy + (Fdir<0?28:-28), fColor, 12);
+    const fPulse = 14 + 4*Math.sin(simT*3);
+    ctx.save(); ctx.shadowColor = fColor; ctx.shadowBlur = fPulse;
+    glowArrow(cx, wy, cx, fEy, fColor, 3.5, 16, 0);
+    ctx.restore();
+    label('F = '+F.toFixed(2)+' N', cx+16, fEy + (Fdir<0 ? 14 : -14), fColor, 13);
+    label(Fdir>0 ? '↑ 向上' : '↓ 向下', cx+16, fEy + (Fdir<0 ? 30 : -30), fColor, 12);
   }
 
-  // Labels
-  label('L = '+S.L.toFixed(1)+' m', cx-halfPx-5, wy, '#fb923c', 11, 'right');
-  label('B = '+S.B.toFixed(1)+' T  '+(S.BdirIn?'向里⊗':'向外⊙'), cx, H-20, '#93c5fd', 12);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx-halfPx, wy-10); ctx.lineTo(cx-halfPx, wy+10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+halfPx, wy-10); ctx.lineTo(cx+halfPx, wy+10); ctx.stroke();
+  ctx.restore();
+  label('L = '+S.L.toFixed(1)+' m', cx, wy+24, '#fb923c', 11);
+  label('B = '+S.B.toFixed(1)+' T  '+(S.BdirIn?'向里⊗':'向外⊙'), cx, H-16, '#93c5fd', 12);
 
-  // Update results
   document.getElementById('res-label1').textContent = '安培力 F';
   document.getElementById('res-val1').textContent = F.toFixed(3) + ' N';
   document.getElementById('res-label2').textContent = '方向';
@@ -653,53 +690,39 @@ function drawMode2() {
   S.showB = document.getElementById('tog-Bfield').checked;
 
   const I1 = S.I1, I2 = S.I2;
-  const d = S.d; // cm
-  const dPx = d * 5; // 1 cm = 5 px (max 25cm → 125px each side)
-  const x1 = cx - dPx/2;
-  const x2 = cx + dPx/2;
-  const wireTop = 60, wireBot = H - 60;
-  const wireLen = wireBot - wireTop;
+  const d = S.d;
+  const dPx = d * 5;
+  const x1 = cx - dPx/2, x2 = cx + dPx/2;
+  const wireTop = 55, wireBot = H - 55;
 
-  // Force per unit length
   const mu0 = 4*Math.PI*1e-7;
   const fPerL = mu0 * Math.abs(I1) * Math.abs(I2) / (2*Math.PI*(d/100));
   const attract = (I1 * I2) > 0;
 
-  // Animation offset
   const maxOff = Math.min(fPerL * 2e5, 30);
-  if (attract) {
-    wire1Y = Math.min(wire1Y + (maxOff - wire1Y)*0.05, maxOff);
-  } else {
-    wire1Y = Math.max(wire1Y + (-maxOff - wire1Y)*0.05, -maxOff);
-  }
+  if (attract) wire1Y = Math.min(wire1Y + (maxOff - wire1Y)*0.05, maxOff);
+  else         wire1Y = Math.max(wire1Y + (-maxOff - wire1Y)*0.05, -maxOff);
   wire2Y = -wire1Y;
   const x1a = x1 + wire1Y, x2a = x2 + wire2Y;
 
-  // Draw B field circles for each wire
   if (S.showB) {
     const drawCircles = (xw, current) => {
-      for (let r = 25; r <= 90; r += 25) {
-        const alpha = (0.12 + (1/r)*3) * (0.7 + 0.3*Math.sin(simT*2.5 + r*0.04));
+      for (let r = 22; r <= 110; r += 22) {
+        const alpha = Math.min(0.38, (0.1 + 2.5/r) * (0.65 + 0.35*Math.sin(simT*2.2 + r*0.05)));
         ctx.save();
-        ctx.strokeStyle = `rgba(96,165,250,${Math.min(alpha,0.35)})`;
-        ctx.lineWidth = 1;
-        ctx.setLineDash([3,4]);
-        ctx.beginPath();
-        ctx.arc(xw, cy, r, 0, 2*Math.PI);
-        ctx.stroke();
+        ctx.strokeStyle = `rgba(96,165,250,${alpha.toFixed(3)})`;
+        ctx.lineWidth = r < 40 ? 1.4 : 1;
+        ctx.shadowColor = 'rgba(96,165,250,0.3)'; ctx.shadowBlur = 4;
+        ctx.setLineDash([3,5]);
+        ctx.beginPath(); ctx.arc(xw, cy, r, 0, 2*Math.PI); ctx.stroke();
         ctx.restore();
-        // direction arrows on circles
         const ang = current >= 0 ? -Math.PI/2 : Math.PI/2;
-        const rx = xw + r*Math.cos(ang);
-        const ry = cy + r*Math.sin(ang);
-        const dang = current >= 0 ? 0.4 : -0.4;
+        const dang = current >= 0 ? 0.38 : -0.38;
+        const ax = xw + r*Math.cos(ang), ay = cy + r*Math.sin(ang);
+        const bx = ax + 9*Math.cos(ang+Math.PI+dang), by = ay + 9*Math.sin(ang+Math.PI+dang);
         ctx.save();
-        ctx.strokeStyle = `rgba(96,165,250,0.5)`;
-        ctx.lineWidth=1;
-        ctx.beginPath();
-        ctx.moveTo(rx,ry);
-        ctx.lineTo(rx+8*Math.cos(ang+Math.PI+dang), ry+8*Math.sin(ang+Math.PI+dang));
-        ctx.stroke();
+        ctx.strokeStyle = 'rgba(96,165,250,0.55)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
         ctx.restore();
       }
     };
@@ -707,49 +730,56 @@ function drawMode2() {
     drawCircles(x2a, I2);
   }
 
-  // Draw wires
   const drawWire = (xw, I, lbl) => {
     const IFrac2 = Math.min(1, Math.abs(I) / 10);
     const [wr2, wg2, wb2] = plasmaColor(IFrac2);
     const wCol = `rgb(${wr2},${wg2},${wb2})`;
     ctx.save();
-    ctx.strokeStyle = wCol;
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    ctx.shadowColor = wCol; ctx.shadowBlur = 10;
+    ctx.strokeStyle = wCol; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    ctx.shadowColor = wCol; ctx.shadowBlur = 20; ctx.globalAlpha = 0.28;
+    ctx.beginPath(); ctx.moveTo(xw, wireTop); ctx.lineTo(xw, wireBot); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineWidth = 5; ctx.shadowBlur = 10;
     ctx.beginPath(); ctx.moveTo(xw, wireTop); ctx.lineTo(xw, wireBot); ctx.stroke();
     ctx.restore();
-    // Current arrows along wire
-    const dir = I>=0?1:-1;
-    for (let y=wireTop+25; y<wireBot-20; y+=40) {
-      arrow(xw, y, xw, y+dir*22, I>=0?'#fbbf24':'#c4b5fd', 2, 8);
+    const dir = I>=0 ? 1 : -1;
+    for (let k = 0; k < 5; k++) {
+      const frac = ((simT * 0.5 * dir + k / 5) % 1 + 1) % 1;
+      const py = wireTop + frac * (wireBot - wireTop);
+      const [pr, pg, pb] = plasmaColor(IFrac2 * 0.7 + 0.2);
+      ctx.save();
+      ctx.fillStyle = `rgb(${pr},${pg},${pb})`;
+      ctx.shadowColor = `rgb(${pr},${pg},${pb})`; ctx.shadowBlur = 7;
+      ctx.beginPath(); ctx.arc(xw, py, 3.5, 0, 2*Math.PI); ctx.fill();
+      ctx.restore();
     }
-    label(lbl, xw, wireTop-14, '#e2e8f0', 11);
-    label((I>=0?'↑':'↓')+'  '+(Math.abs(I)).toFixed(1)+' A', xw, wireBot+16, I>=0?'#fb923c':'#a78bfa', 11);
+    label(lbl, xw, wireTop-16, '#e2e8f0', 11);
+    label((I>=0?'↑':'↓')+'  '+Math.abs(I).toFixed(1)+' A', xw, wireBot+18, I>=0?'#fb923c':'#a78bfa', 11);
   };
   drawWire(x1a, I1, 'Wire 1');
   drawWire(x2a, I2, 'Wire 2');
 
-  // Force arrows
   if (S.showForce) {
-    const fScale = Math.min(fPerL * 3e6, 60);
+    const fScale = Math.min(fPerL * 3e6, 70);
     const fc = attract ? '#10b981' : '#f87171';
-    const dir1 = attract ? 1 : -1; // +1 = toward wire2
-    const dir2 = attract ? -1 : 1;
-    arrow(x1a, cy, x1a + dir1*fScale, cy, fc, 3, 14);
-    arrow(x2a, cy, x2a + dir2*fScale, cy, fc, 3, 14);
-    const fLabel = attract ? '相互吸引' : '相互排斥';
-    label(fLabel, cx, cy + 40, fc, 13);
+    const d1 = attract ? 1 : -1, d2 = attract ? -1 : 1;
+    const pulse = 1 + 0.12*Math.sin(simT*4);
+    ctx.save(); ctx.shadowColor = fc; ctx.shadowBlur = 12;
+    glowArrow(x1a, cy, x1a + d1*fScale*pulse, cy, fc, 3, 14, 0);
+    glowArrow(x2a, cy, x2a + d2*fScale*pulse, cy, fc, 3, 14, 0);
+    ctx.restore();
+    label(attract ? '相互吸引' : '相互排斥', cx, cy + 48, fc, 13);
   }
 
-  // separation label
   ctx.save();
-  ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
-  ctx.beginPath(); ctx.moveTo(x1a, wireTop+5); ctx.lineTo(x2a, wireTop+5); ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
+  ctx.beginPath(); ctx.moveTo(x1a, wireTop+6); ctx.lineTo(x2a, wireTop+6); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(x1a, wireTop+2); ctx.lineTo(x1a, wireTop+10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2a, wireTop+2); ctx.lineTo(x2a, wireTop+10); ctx.stroke();
   ctx.restore();
-  label('d = '+d+' cm', cx, wireTop-2, '#94a3b8', 11);
+  label('d = '+d+' cm', cx, wireTop-4, '#94a3b8', 11);
 
-  // Results
   document.getElementById('res-label1').textContent = 'f/L (N/m)';
   document.getElementById('res-val1').textContent = fPerL.toExponential(3);
   document.getElementById('res-label2').textContent = '相互作用';
@@ -766,130 +796,123 @@ function drawMode3() {
   S.showB = document.getElementById('tog-Bfield').checked;
 
   const I = S.I1, B = S.B, N = S.N;
-  const A = S.A * 1e-4; // cm² → m²
+  const A = S.A * 1e-4;
   const thRad = coilAngle * Math.PI / 180;
   const tau = N * I * A * B * Math.sin(thRad);
 
-  // Background B field (horizontal, left to right)
-  if (S.showB) {
-    for (let y = 50; y < H; y += 50) {
-      const bAlpha = (0.1 + 0.08*Math.sin(simT*2 + y*0.03)).toFixed(3);
-      arrow(20, y, W-20, y, `rgba(96,165,250,${bAlpha})`, 1.5, 8);
-    }
-    label('B →', W-30, 30, 'rgba(96,165,250,0.6)', 12);
-  }
+  if (S.showB) drawBfieldHoriz();
 
-  // Draw coil as a 3D-projected rectangle
-  // Coil dimensions in px
-  const cw = 110, ch = 140; // half-width and half-height
-
-  // The coil rotates around vertical axis (z-axis in 3D → horizontal axis on screen)
-  // theta = angle between coil plane and B field
-  // projected width = cw * cos(theta) (foreshortening)
+  const cw = 110, ch = 130;
   const projW = cw * Math.cos(thRad);
+  const absW = Math.abs(projW);
 
-  const tlx = cx - Math.abs(projW), tly = cy - ch;
-  const trx = cx + Math.abs(projW), try_ = cy - ch;
-  const blx = cx - Math.abs(projW), bly = cy + ch;
-  const brx = cx + Math.abs(projW), bry = cy + ch;
+  const tlx = cx - absW, tly = cy - ch;
+  const trx = cx + absW, try_ = cy - ch;
+  const blx = cx - absW, bly = cy + ch;
+  const brx = cx + absW, bry = cy + ch;
 
-  const sideCol = '#f97316';
+  const IFrac = Math.min(1, Math.abs(I) / 10);
+  const [sr, sg, sb] = plasmaColor(IFrac);
+  const sideCol = `rgb(${sr},${sg},${sb})`;
   const tbCol = '#34d399';
 
-  // Fill interior
   ctx.save();
-  ctx.fillStyle = 'rgba(16,185,129,0.08)';
+  const grad = ctx.createLinearGradient(tlx, cy, trx, cy);
+  grad.addColorStop(0, `rgba(${sr},${sg},${sb},0.04)`);
+  grad.addColorStop(0.5, `rgba(${sr},${sg},${sb},0.12)`);
+  grad.addColorStop(1, `rgba(${sr},${sg},${sb},0.04)`);
+  ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.moveTo(tlx, tly); ctx.lineTo(trx, try_);
-  ctx.lineTo(brx, bry); ctx.lineTo(blx, bly);
+  ctx.moveTo(tlx,tly); ctx.lineTo(trx,try_); ctx.lineTo(brx,bry); ctx.lineTo(blx,bly);
   ctx.closePath(); ctx.fill();
   ctx.restore();
 
-  // Top and bottom sides (parallel to B) — no Ampere force component along B
-  const drawSide = (x1,y1,x2,y2,col,lw=4) => {
-    ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lw;
-    ctx.shadowColor=col; ctx.shadowBlur=8;
+  const drawSeg = (x1,y1,x2,y2,col,lw,blur) => {
+    ctx.save();
+    ctx.strokeStyle=col; ctx.lineWidth=lw+4; ctx.lineCap='round';
+    ctx.shadowColor=col; ctx.shadowBlur=blur*1.8; ctx.globalAlpha=0.28;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.globalAlpha=1; ctx.lineWidth=lw; ctx.shadowBlur=blur;
     ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
     ctx.restore();
   };
-  drawSide(tlx, tly, trx, try_, tbCol, 3);
-  drawSide(blx, bly, brx, bry, tbCol, 3);
-  drawSide(tlx, tly, blx, bly, sideCol, 5);
-  drawSide(trx, try_, brx, bry, sideCol, 5);
+  drawSeg(tlx,tly,trx,try_,tbCol,2.5,6);
+  drawSeg(blx,bly,brx,bry,tbCol,2.5,6);
+  drawSeg(tlx,tly,blx,bly,sideCol,5,14);
+  drawSeg(trx,try_,brx,bry,sideCol,5,14);
 
-  // Current direction on sides
   const cdir = I >= 0 ? 1 : -1;
-  // Left side: upward if I>0, downward if I<0
-  arrow(tlx+(blx-tlx)*0.3, tly+(bly-tly)*0.3, tlx+(blx-tlx)*0.5+cdir*0, tly+(bly-tly)*0.5, '#fbbf24', 2, 10);
-  // Right side: opposite
-  arrow(trx+(brx-trx)*0.5, try_+(bry-try_)*0.5, trx+(brx-trx)*0.3-cdir*0, try_+(bry-try_)*0.3, '#fbbf24', 2, 10);
+  for (let k = 0; k < 4; k++) {
+    const frac = ((simT*0.4*(-cdir) + k/4) % 1 + 1) % 1;
+    const py = tly + frac*(bly-tly);
+    ctx.save(); ctx.fillStyle=sideCol; ctx.shadowColor=sideCol; ctx.shadowBlur=7;
+    ctx.beginPath(); ctx.arc(tlx, py, 3, 0, 2*Math.PI); ctx.fill(); ctx.restore();
+  }
+  for (let k = 0; k < 4; k++) {
+    const frac = ((simT*0.4*cdir + k/4) % 1 + 1) % 1;
+    const py = try_ + frac*(bry-try_);
+    ctx.save(); ctx.fillStyle=sideCol; ctx.shadowColor=sideCol; ctx.shadowBlur=7;
+    ctx.beginPath(); ctx.arc(trx, py, 3, 0, 2*Math.PI); ctx.fill(); ctx.restore();
+  }
+  glowArrow(tlx, tly+(bly-tly)*0.35, tlx, tly+(bly-tly)*0.55, '#fbbf24', 2, 9, 5);
+  glowArrow(trx, try_+(bry-try_)*0.55, trx, try_+(bry-try_)*0.35, '#fbbf24', 2, 9, 5);
 
-  // Ampere forces on left and right sides
+  const normLen = 55;
+  const nxSign = Math.cos(thRad) >= 0 ? 1 : -1;
+  glowArrow(cx, cy, cx + nxSign*normLen*Math.sin(thRad), cy - normLen*0.7, 'rgba(200,200,255,0.5)', 1.5, 8, 4);
+  label('n̂', cx + nxSign*(normLen*Math.sin(thRad)+12), cy - normLen*0.7 - 8, 'rgba(200,200,255,0.7)', 11);
+
   if (S.showForce) {
-    const Fside = I * (ch*2/100) * B; // IL × B on each side
-    const FpxMax = Math.min(Math.abs(Fside)*40, 70);
-    // Force on left side: F = I L × B
-    // If I upward (+y), B rightward (+x): F = I L(ŷ × x̂) = I L(-ẑ) → into screen, shown as outward/inward symbol
-    // In 2D projection: left side force is in -z (into screen) or +z
-    // For visualization: show vertical forces (simplified for side view)
-    // Actually for a horizontal B field and vertical current:
-    // Left side current direction (assuming I>0) is upward: F_left = IL(ŷ × x̂) = IL(-ẑ) (into page)
-    // Right side current downward: F_right = IL(-ŷ × x̂) = IL(+ẑ) (out of page)
-    // This creates torque. Show it as horizontal arrows perpendicular to B × coil normal
-    // For display, show the net force arrows as in/out indicators
+    const Fside = Math.abs(I * (ch*2/100) * B);
+    const FpxMax = Math.min(Fside * 42, 80);
     const lx = (tlx+blx)/2, ly = cy;
     const rx = (trx+brx)/2, ry = cy;
-
-    // torque direction indicator
-    const tauDir = tau > 0 ? '逆时针 ↺' : tau < 0 ? '顺时针 ↻' : '平衡';
-    label(tauDir, cx, cy+ch+30, '#10b981', 13);
-
-    // Draw force arrows on left/right sides
-    const fCol = '#10b981';
-    // Left side force direction based on theta
-    const outDir = Math.cos(thRad) >= 0 ? -1 : 1; // left side pushes left if theta<90
-    arrow(lx, ly, lx + outDir*FpxMax, ly, fCol, 3, 12);
-    arrow(rx, ry, rx - outDir*FpxMax, ry, fCol, 3, 12);
-    label('F', lx + outDir*(FpxMax+12), ly, fCol, 12);
-    label('F', rx - outDir*(FpxMax+12), ry, fCol, 12);
+    const outDir = Math.cos(thRad) >= 0 ? -1 : 1;
+    const fc = '#10b981';
+    const fpulse = 1 + 0.1*Math.sin(simT*3);
+    ctx.save(); ctx.shadowColor=fc; ctx.shadowBlur=12;
+    glowArrow(lx, ly, lx + outDir*FpxMax*fpulse, ly, fc, 3, 12, 0);
+    glowArrow(rx, ry, rx - outDir*FpxMax*fpulse, ry, fc, 3, 12, 0);
+    ctx.restore();
+    label('F', lx + outDir*(FpxMax+16), ly, fc, 12);
+    label('F', rx - outDir*(FpxMax+16), ry, fc, 12);
+    const tauDir = tau > 0.0005 ? '逆时针 ↺' : tau < -0.0005 ? '顺时针 ↻' : '平衡 ⇌';
+    ctx.save(); ctx.shadowColor=fc; ctx.shadowBlur=8;
+    label(tauDir, cx, cy+ch+28, fc, 13);
+    ctx.restore();
   }
 
-  // Angle indicator
   ctx.save();
-  ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
-  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+90,cy); ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx+88, cy); ctx.stroke();
   ctx.restore();
-  // arc for angle
   ctx.save();
-  ctx.strokeStyle='rgba(255,200,0,0.5)'; ctx.lineWidth=1.5;
-  ctx.beginPath(); ctx.arc(cx, cy, 50, -thRad/2, thRad/2); ctx.stroke();
+  ctx.strokeStyle='rgba(255,210,0,0.55)'; ctx.lineWidth=1.5;
+  const arcStart = thRad >= 0 ? -thRad : 0;
+  const arcEnd = thRad >= 0 ? 0 : -thRad;
+  ctx.beginPath(); ctx.arc(cx, cy, 48, arcStart, arcEnd); ctx.stroke();
   ctx.restore();
-  label('θ='+coilAngle.toFixed(0)+'°', cx+60, cy-10, '#fcd34d', 11);
+  label('θ='+coilAngle.toFixed(0)+'°', cx+64, cy-14, '#fcd34d', 11);
 
-  // Labels
-  label('矩形线圈', cx, tly-18, '#34d399', 12);
-  label('B 场', 40, 20, '#93c5fd', 12);
-  label('N='+N+'匝  I='+I.toFixed(1)+'A  B='+B.toFixed(1)+'T  A='+S.A+'cm²', cx, H-18, '#94a3b8', 11);
+  label('矩形线圈', cx, tly-20, '#34d399', 12);
+  label('N='+N+'匹  I='+I.toFixed(1)+'A  B='+B.toFixed(1)+'T  A='+S.A+'cm²', cx, H-14, '#94a3b8', 11);
 
-  // Results
   document.getElementById('res-label1').textContent = '力矩 τ (N·m)';
   document.getElementById('res-val1').textContent = tau.toFixed(4);
   document.getElementById('res-label2').textContent = '最大力矩';
   document.getElementById('res-val2').textContent = (N*I*A*B).toFixed(4)+' N·m';
   document.getElementById('res-label3').textContent = '转向';
-  document.getElementById('res-val3').textContent = tau>0.001 ? '逆时针 ↺' : tau<-0.001 ? '顺时针 ↻' : '平衡';
+  document.getElementById('res-val3').textContent = tau>0.0005 ? '逆时针 ↺' : tau<-0.0005 ? '顺时针 ↻' : '平衡';
 }
 
-// ─── Draw dispatcher ─────────────────────────────────────────────────────────
+// ─── Draw dispatcher ────────────────────────────────────────────────────────────
 function draw() {
   ctx.clearRect(0,0,W,H);
-  // Grid overlay
   ctx.save();
-  ctx.strokeStyle='rgba(255,255,255,0.03)'; ctx.lineWidth=1;
-  for (let x=0;x<W;x+=40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
-  for (let y=0;y<H;y+=40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  ctx.strokeStyle='rgba(255,255,255,0.025)'; ctx.lineWidth=1;
+  for (let x=0;x<W;x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y=0;y<H;y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
   ctx.restore();
-
   if (S.mode===1) drawMode1();
   else if (S.mode===2) drawMode2();
   else drawMode3();
@@ -940,6 +963,7 @@ window.setMode = function(m) {
   wire1Y = 0; wire2Y = 0;
   coilAngle = S.theta;
   if (m===2) startM2Anim();
+  else if (m===3 && S.autoRot) startAutoRot();
   else draw();
 };
 

@@ -194,6 +194,8 @@ const canvas=document.getElementById('simCanvas');
 const ctx=canvas.getContext('2d');
 let animId=null,simT=0,curExp=0,_lastTs44=0;
 let _idleRaf44=null,_idleT44=0,_idleLastTs44=0;
+// smoothed fractions for LC pie (avoids aliasing flicker at high ω)
+let _lcSmE=0.5,_lcSmM=0.5,_lcSmLastT=0;
 function _idleLoop44(ts){
   const dt=Math.min((ts-(_idleLastTs44||ts))/1000,0.05);
   _idleT44+=dt;_idleLastTs44=ts;
@@ -228,6 +230,7 @@ const EXPS=[
 
 function loadExp(i){
   curExp=i;simT=0;
+  _lcSmE=0.5;_lcSmM=0.5;_lcSmLastT=0;
   if(animId){cancelAnimationFrame(animId);animId=null;}
   document.querySelectorAll('.exp-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
   document.getElementById('exp-title').textContent=EXPS[i].title;
@@ -378,11 +381,23 @@ function drawLC(W,H){
   const We=W0*Math.cos(omega*t)**2;
   const Wm=W0*Math.sin(omega*t)**2;
   const Wtot=We+Wm;
+  // Smooth pie fractions: time constant = max(2 periods, 0.3s) to prevent flicker at high ω
+  {
+    const period=2*Math.PI/omega;
+    const tauSm=Math.max(period*2,0.3);
+    const dtSm=Math.min(t-_lcSmLastT,0.05);_lcSmLastT=t;
+    const alpha=1-Math.exp(-dtSm/tauSm);
+    _lcSmE+=alpha*(We/W0-_lcSmE);
+    _lcSmM+=alpha*(Wm/W0-_lcSmM);
+    // normalize so they sum to 1
+    const s=_lcSmE+_lcSmM||1;
+    _lcSmE/=s;_lcSmM/=s;
+  }
   // Pie chart
   const cx=W*0.35,cy=H/2,r=120;
-  const angE=We/W0*Math.PI*2;
-  const eFrac=Math.min(1,We/W0);
-  const mFrac=Math.min(1,Wm/W0);
+  const angE=_lcSmE*Math.PI*2;
+  const eFrac=Math.min(1,_lcSmE);
+  const mFrac=Math.min(1,_lcSmM);
   const [eR,eG,eB]=plasmaColor(0.2+eFrac*0.3);
   const [mR,mG,mB]=plasmaColor(0.6+mFrac*0.35);
   ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,0,angE);ctx.closePath();
