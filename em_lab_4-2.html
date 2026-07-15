@@ -267,16 +267,33 @@ function drawArrow(x1,y1,x2,y2,col,w){
   ctx.restore();
 }
 
-function drawBField(W,H,cols,rows){
+function drawBFieldDots(W,H,cols,rows,outPage){
+  // outPage=true → ⊙ (out), false → ⊗ (in)
   const dx=W/(cols+1),dy=H/(rows+1);
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
     const px=(c+1)*dx,py=(r+1)*dy;
-    ctx.strokeStyle='rgba(56,189,248,0.2)';ctx.lineWidth=1.5;
-    const s=5;
-    ctx.beginPath();ctx.moveTo(px-s,py-s);ctx.lineTo(px+s,py+s);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(px+s,py-s);ctx.lineTo(px-s,py+s);ctx.stroke();
+    const pulse=0.28+0.12*Math.sin(simT*1.2+(r*cols+c)*0.7);
+    ctx.save();
+    ctx.strokeStyle=`rgba(56,189,248,${pulse})`;
+    ctx.fillStyle=`rgba(56,189,248,${pulse})`;
+    ctx.lineWidth=1.2;
+    ctx.shadowColor='rgba(56,189,248,0.4)';ctx.shadowBlur=5;
+    // outer circle
+    ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);ctx.stroke();
+    if(outPage){
+      // inner dot
+      ctx.beginPath();ctx.arc(px,py,1.8,0,Math.PI*2);ctx.fill();
+    } else {
+      // × cross
+      const s=3.5;
+      ctx.beginPath();ctx.moveTo(px-s,py-s);ctx.lineTo(px+s,py+s);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(px+s,py-s);ctx.lineTo(px-s,py+s);ctx.stroke();
+    }
+    ctx.restore();
   }
 }
+// legacy alias used by drawRod
+function drawBField(W,H,cols,rows){ drawBFieldDots(W,H,cols,rows,false); }
 
 function drawRod(W,H){
   const v=gv('p0_v'),B=gv('p0_B'),L=gv('p0_L');
@@ -329,44 +346,150 @@ function drawRotate(W,H){
   sv('p1_w_v',w.toFixed(1)+' rad/s');sv('p1_B_v',B.toFixed(1)+' T');sv('p1_L_v',L.toFixed(2)+' m');
   const cx=W/2,cy=H/2,rodPx=L*220;
   const theta=w*simT;
-  // B field dots (out of page)
-  for(let r=0;r<5;r++)for(let c=0;c<7;c++){
-    const px=W*0.05+W*0.9*c/6,py=H*0.05+H*0.9*r/4;
-    ctx.fillStyle='rgba(56,189,248,0.4)';ctx.font='12px serif';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText('·',px,py);
-  }
-  ctx.fillStyle='rgba(56,189,248,0.5)';ctx.font='11px "Microsoft YaHei"';ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  ctx.fillText('B（·，垂直纸面向外）',8,14);
-  // Rod
-  const ex=cx+rodPx*Math.cos(theta),ey=cy+rodPx*Math.sin(theta);
-  const rotFrac=Math.min(1,0.5*B*w*L*L/15);
-  const [rtR,rtG,rtB]=plasmaColor(rotFrac);
-  ctx.save();ctx.shadowColor=`rgb(${rtR},${rtG},${rtB})`;ctx.shadowBlur=8+4*Math.sin(simT*2);
-  ctx.strokeStyle=`rgb(${rtR},${rtG},${rtB})`;ctx.lineWidth=4;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke();ctx.restore();
-  // Pivot
-  ctx.save();ctx.shadowColor=`rgb(${rtR},${rtG},${rtB})`;ctx.shadowBlur=8+4*Math.sin(simT*2);
-  ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fillStyle=`rgb(${rtR},${rtG},${rtB})`;ctx.fill();ctx.restore();
-  // v×B arrows along rod
-  const n=4;
-  for(let i=1;i<=n;i++){
-    const r=rodPx*i/(n+1);
-    const px=cx+r*Math.cos(theta),py=cy+r*Math.sin(theta);
-    const vx=-w*r*Math.sin(theta),vy=w*r*Math.cos(theta);
-    const fLen=Math.sqrt(vx*vx+vy*vy)*0.3;
-    const fx=vx/Math.sqrt(vx*vx+vy*vy)*fLen*B;
-    const fy=vy/Math.sqrt(vx*vx+vy*vy)*fLen*B;
-    drawArrow(px,py,px+fx*8,py+fy*8,'rgba(248,113,113,0.8)',1.5);
-  }
-  // Labels
-  ctx.fillStyle='rgba(248,113,113,0.8)';ctx.font='12px "Microsoft YaHei"';ctx.textAlign='center';
-  ctx.fillText('O（低电位）',cx,cy+20);
-  ctx.fillStyle='rgba(251,191,36,0.9)';
-  ctx.fillText('A（高电位）',ex,ey-12);
   const eps=0.5*B*w*L*L;
-  const [epsrR,epsrG,epsrB]=plasmaColor(Math.min(1,eps/15));
-  ctx.fillStyle=`rgba(${epsrR},${epsrG},${epsrB},0.9)`;ctx.font='bold 14px "Microsoft YaHei"';ctx.textAlign='right';
+  const rotFrac=Math.min(1,eps/15);
+  const [rtR,rtG,rtB]=plasmaColor(rotFrac);
+
+  // ── B field ⊙ out of page ──
+  drawBFieldDots(W,H,8,6,true);
+  ctx.fillStyle='rgba(56,189,248,0.55)';ctx.font='11px "Microsoft YaHei"';
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillText('B（⊙，垂直纸面向外）',8,14);
+
+  // ── sweep arc (last 3/4 turn, fading) ──
+  if(w!==0){
+    const sweepLen=Math.min(Math.abs(theta),Math.PI*1.5);
+    const sweepDir=w>0;
+    const arcStart=sweepDir?theta-sweepLen:theta;
+    const arcEnd=sweepDir?theta:theta+sweepLen;
+    const nArcSeg=40;
+    for(let i=0;i<nArcSeg;i++){
+      const t0=arcStart+(arcEnd-arcStart)*i/nArcSeg;
+      const t1=arcStart+(arcEnd-arcStart)*(i+1)/nArcSeg;
+      const alpha=(i/nArcSeg)*0.28;
+      const r2=rodPx*0.52;
+      ctx.save();
+      ctx.strokeStyle=`rgba(${rtR},${rtG},${rtB},${alpha})`;
+      ctx.lineWidth=3;ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.arc(cx,cy,r2,t0,t1,false);
+      ctx.stroke();ctx.restore();
+    }
+    // direction arrowhead at arc tip
+    const arcTip=sweepDir?theta:theta+sweepLen;
+    const r2=rodPx*0.52;
+    const tipX=cx+r2*Math.cos(arcTip),tipY=cy+r2*Math.sin(arcTip);
+    const tang=sweepDir?arcTip+Math.PI/2:arcTip-Math.PI/2;
+    ctx.save();
+    ctx.fillStyle=`rgba(${rtR},${rtG},${rtB},0.7)`;
+    ctx.shadowColor=`rgb(${rtR},${rtG},${rtB})`;ctx.shadowBlur=6;
+    ctx.beginPath();
+    ctx.moveTo(tipX,tipY);
+    ctx.lineTo(tipX-10*Math.cos(tang-0.4),tipY-10*Math.sin(tang-0.4));
+    ctx.lineTo(tipX-10*Math.cos(tang+0.4),tipY-10*Math.sin(tang+0.4));
+    ctx.closePath();ctx.fill();ctx.restore();
+  }
+
+  // ── rod: double-layer plasma ──
+  const ex=cx+rodPx*Math.cos(theta),ey=cy+rodPx*Math.sin(theta);
+  // outer glow layer
+  ctx.save();
+  ctx.shadowColor=`rgb(${rtR},${rtG},${rtB})`;ctx.shadowBlur=18;
+  ctx.strokeStyle=`rgba(${rtR},${rtG},${rtB},0.35)`;ctx.lineWidth=10;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke();ctx.restore();
+  // core layer
+  ctx.save();
+  ctx.shadowColor=`rgb(${rtR},${rtG},${rtB})`;ctx.shadowBlur=8;
+  ctx.strokeStyle=`rgb(${rtR},${rtG},${rtB})`;ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke();ctx.restore();
+
+  // ── animated charge particles along rod ──
+  if(w!==0){
+    const nP=5;
+    for(let i=0;i<nP;i++){
+      // phase drifts outward (from O toward A)
+      const phase=((simT*Math.abs(w)*0.8+i/nP)%1);
+      const r=phase*rodPx;
+      const px=cx+r*Math.cos(theta),py=cy+r*Math.sin(theta);
+      const pFrac=r/rodPx;
+      const [pR,pG,pB]=plasmaColor(pFrac);
+      ctx.save();
+      ctx.shadowColor=`rgba(${pR},${pG},${pB},0.9)`;ctx.shadowBlur=10;
+      ctx.beginPath();ctx.arc(px,py,3.5,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${pR},${pG},${pB},0.9)`;ctx.fill();ctx.restore();
+      ctx.fillStyle='rgba(255,255,255,0.85)';ctx.font='bold 8px sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+',px,py+0.5);
+    }
+  }
+
+  // ── v×B force arrows: radially outward along rod ──
+  // F = q v×B: v tangential, B out of page (+z) → F = qvB radially outward
+  const nArrow=4;
+  for(let i=1;i<=nArrow;i++){
+    const r=rodPx*i/(nArrow+1);
+    const px=cx+r*Math.cos(theta),py=cy+r*Math.sin(theta);
+    // radial unit vector (outward along rod)
+    const rx=Math.cos(theta),ry=Math.sin(theta);
+    const vMag=w*r;  // |v| = ωr
+    const fMag=B*vMag;
+    const fScale=Math.min(fMag*3.5,28);  // cap arrow length
+    const ax=px+rx*fScale,ay=py+ry*fScale;
+    ctx.save();
+    ctx.strokeStyle='rgba(248,113,113,0.85)';ctx.fillStyle='rgba(248,113,113,0.85)';
+    ctx.lineWidth=2;ctx.lineCap='round';
+    ctx.shadowColor='rgba(248,113,113,0.6)';ctx.shadowBlur=7;
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(ax,ay);ctx.stroke();
+    // arrowhead
+    const ang=Math.atan2(ry,rx);
+    ctx.beginPath();
+    ctx.moveTo(ax,ay);
+    ctx.lineTo(ax-8*Math.cos(ang-0.4),ay-8*Math.sin(ang-0.4));
+    ctx.lineTo(ax-8*Math.cos(ang+0.4),ay-8*Math.sin(ang+0.4));
+    ctx.closePath();ctx.fill();ctx.restore();
+  }
+  // v×B label near tip
+  ctx.fillStyle='rgba(248,113,113,0.8)';ctx.font='12px Times New Roman';
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  const lbR=rodPx*0.72;
+  const perp=theta-Math.PI/2;
+  ctx.fillText('v×B',cx+lbR*Math.cos(theta)+20*Math.cos(perp),cy+lbR*Math.sin(theta)+20*Math.sin(perp));
+
+  // ── pivot ──
+  ctx.save();
+  ctx.shadowColor=`rgb(${rtR},${rtG},${rtB})`;ctx.shadowBlur=14;
+  ctx.beginPath();ctx.arc(cx,cy,7,0,Math.PI*2);
+  ctx.fillStyle=`rgb(${rtR},${rtG},${rtB})`;ctx.fill();ctx.restore();
+  ctx.fillStyle='rgba(255,255,255,0.9)';ctx.font='bold 9px sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('O',cx,cy);
+
+  // ── tip label ──
+  const tipOff=16;
+  ctx.fillStyle='rgba(251,191,36,0.95)';ctx.font='bold 12px "Microsoft YaHei"';
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.fillText('A（高电位）',ex+tipOff*Math.cos(theta),ey+tipOff*Math.sin(theta)-4);
+
+  ctx.fillStyle='rgba(180,180,255,0.55)';ctx.font='11px "Microsoft YaHei"';
+  ctx.textAlign='center';ctx.fillText('O（低电位）',cx,cy+22);
+
+  // ── ω arc indicator (small) ──
+  if(w!==0){
+    const wR=26;
+    ctx.save();
+    ctx.strokeStyle=`rgba(${rtR},${rtG},${rtB},0.6)`;ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(cx,cy,wR,theta-Math.sign(w)*0.5,theta+Math.sign(w)*0.5);ctx.stroke();
+    ctx.restore();
+    const wLabelAngle=theta+Math.sign(w)*0.55;
+    ctx.fillStyle=`rgba(${rtR},${rtG},${rtB},0.8)`;ctx.font='italic 11px Times New Roman';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('ω',cx+(wR+10)*Math.cos(wLabelAngle),cy+(wR+10)*Math.sin(wLabelAngle));
+  }
+
+  // ── formula ──
+  const [epsrR,epsrG,epsrB]=plasmaColor(rotFrac);
+  ctx.fillStyle=`rgba(${epsrR},${epsrG},${epsrB},0.95)`;
+  ctx.font='bold 14px "Microsoft YaHei"';ctx.textAlign='right';ctx.textBaseline='alphabetic';
   ctx.fillText('ε = ½BωL² = '+eps.toFixed(3)+' V',W-10,H-10);
+
   ro(0,w.toFixed(1));ro(1,B.toFixed(1));ro(2,eps.toFixed(3));ro(3,(theta*180/Math.PI%360).toFixed(1));
 }
 

@@ -276,7 +276,7 @@ function toggleAnim(){
   function frame(ts){const dt=Math.min((ts-(_lastTs41||ts))/1000,0.05);_lastTs41=ts;simT+=dt;redraw();animId=requestAnimationFrame(frame);}
   frame();
 }
-function resetSim(){_lastTs41=0;simT=0;if(animId){cancelAnimationFrame(animId);animId=null;}redraw();}
+function resetSim(){_lastTs41=0;simT=0;_idleT=0;_idleLastTs=0;_eps_ptr=0;_eps_hist.fill(0);if(animId){cancelAnimationFrame(animId);animId=null;}redraw();}
 
 function gv(id){const el=document.getElementById(id);return el?parseFloat(el.value):0;}
 function sv(id,txt){const el=document.getElementById(id);if(el)el.textContent=txt;}
@@ -435,25 +435,49 @@ function drawFaraday(W,H){
   // ── oscilloscope: ε(t) rolling trace ──
   const gx=rightX, gy=H*0.06, gW=W*0.37, gH=H*0.5;
   ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.roundRect(gx,gy,gW,gH,8);ctx.fill();
-  drawAxes(ctx,gx+10,gy+8,gW-16,gH-20,'t','ε (V)');
-  const maxE=Math.max(Math.abs(eps)*1.4,0.01);
+  // use historical peak so scale doesn't collapse when eps≈0
+  let histMax=0.01;
+  const nAll=Math.min(_eps_ptr,400);
+  for(let i=0;i<nAll;i++) if(Math.abs(_eps_hist[i])>histMax) histMax=Math.abs(_eps_hist[i]);
+  const maxE=Math.max(histMax*1.1,Math.abs(eps)*1.1,0.01);
+  // plot area (leave left margin for y-axis labels)
+  const px0=gx+38, py0=gy+10, plotW=gW-44, plotH=gH-22;
+  const midY=py0+plotH/2;
+  // background grid
+  ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+  for(let gi=0;gi<=4;gi++){
+    const gy2=py0+plotH*gi/4;
+    ctx.beginPath();ctx.moveTo(px0,gy2);ctx.lineTo(px0+plotW,gy2);ctx.stroke();
+  }
+  // axes
+  ctx.strokeStyle='rgba(255,255,255,0.22)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(px0,py0);ctx.lineTo(px0,py0+plotH);ctx.lineTo(px0+plotW,py0+plotH);ctx.stroke();
+  // y-axis tick labels: +maxE (top), 0 (middle), -maxE (bottom)
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='10px "Microsoft YaHei"';ctx.textAlign='right';
+  ctx.fillText('+'+maxE.toFixed(2),px0-3,py0+4);
+  ctx.fillText('0',px0-3,midY+4);
+  ctx.fillText('−'+maxE.toFixed(2),px0-3,py0+plotH+4);
+  // axis labels
+  ctx.fillStyle='rgba(255,255,255,0.38)';ctx.font='11px "Microsoft YaHei"';ctx.textAlign='center';
+  ctx.fillText('t',px0+plotW/2,py0+plotH+16);
+  ctx.save();ctx.translate(gx+10,py0+plotH/2);ctx.rotate(-Math.PI/2);ctx.fillText('ε (V)',0,0);ctx.restore();
+  // zero dashed line
+  ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(px0,midY);ctx.lineTo(px0+plotW,midY);ctx.stroke();
+  ctx.setLineDash([]);
+  // trace
   const nPts=Math.min(_eps_ptr,400);
   if(nPts>1){
-    const plotW=gW-16,plotH=gH-20;
     ctx.save();ctx.shadowColor='rgba(248,113,113,0.6)';ctx.shadowBlur=4;
     ctx.strokeStyle='rgba(248,113,113,0.92)';ctx.lineWidth=2;
     ctx.beginPath();
     for(let pi=0;pi<nPts;pi++){
       const idx=(_eps_ptr-nPts+pi)%400;
-      const ex=gx+10+pi/nPts*plotW;
-      const ey=gy+8+plotH/2-(_eps_hist[idx]/maxE)*plotH*0.46;
+      const ex=px0+pi/nPts*plotW;
+      const ey=midY-(_eps_hist[idx]/maxE)*plotH*0.46;
       pi===0?ctx.moveTo(ex,ey):ctx.lineTo(ex,ey);
     }
     ctx.stroke();ctx.restore();
-    // zero line
-    ctx.strokeStyle='rgba(255,255,255,0.12)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
-    ctx.beginPath();ctx.moveTo(gx+10,gy+8+(gH-20)/2);ctx.lineTo(gx+10+gW-16,gy+8+(gH-20)/2);ctx.stroke();
-    ctx.setLineDash([]);
   }
   // current formula callout
   ctx.fillStyle='rgba(251,191,36,0.7)';ctx.font='bold 11px "Microsoft YaHei"';ctx.textAlign='left';

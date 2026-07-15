@@ -390,47 +390,159 @@ function drawHField(W,H){
 function drawContinuity(W,H){
   const I=gv('p2_I')*1e-3;
   sv('p2_I_v',(I*1000).toFixed(0)+' mA');
-  const cx=W/2,cy=H/2;
-  // Circuit sketch
-  const wx=cx-160,wy=cy-60,ww=320,wh=120;
-  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=2;
-  // Wire top
-  ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(wx+ww,wy);ctx.stroke();
-  // Wire bottom
-  ctx.beginPath();ctx.moveTo(wx,wy+wh);ctx.lineTo(wx+ww,wy+wh);ctx.stroke();
-  // Left side (resistor)
-  ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(wx,wy+wh);ctx.stroke();
-  ctx.fillStyle='rgba(248,113,113,0.8)';ctx.fillRect(wx-10,wy+wh/2-18,20,36);
-  ctx.fillStyle='rgba(255,255,255,0.7)';ctx.font='11px "Microsoft YaHei"';ctx.textAlign='center';
-  ctx.fillText('R',wx,wy+wh/2+4);
-  // Right side (capacitor)
-  ctx.strokeStyle='rgba(251,191,36,0.7)';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(wx+ww,wy);ctx.lineTo(wx+ww,wy+wh/2-12);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(wx+ww,wy+wh/2+12);ctx.lineTo(wx+ww,wy+wh);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(wx+ww-20,wy+wh/2-12);ctx.lineTo(wx+ww+20,wy+wh/2-12);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(wx+ww-20,wy+wh/2+12);ctx.lineTo(wx+ww+20,wy+wh/2+12);ctx.stroke();
-  // S1 label (through wire)
-  ctx.fillStyle='rgba(56,189,248,0.8)';ctx.font='bold 12px "Microsoft YaHei"';ctx.textAlign='center';
-  ctx.fillText('S₁',cx-60,wy-14);
-  ctx.fillText('穿过导线：I_c = '+(I*1000).toFixed(1)+' mA',cx-60,wy-2);
-  // S2 label (through capacitor gap)
-  ctx.fillStyle='rgba(52,211,153,0.8)';
-  ctx.fillText('S₂',cx+80,wy-14);
-  ctx.fillText('穿过极板间：I_D = '+(I*1000).toFixed(1)+' mA',cx+80,wy-2);
-  // Equality
-  ctx.fillStyle='rgba(251,191,36,0.9)';ctx.font='bold 14px "Microsoft YaHei"';ctx.textAlign='center';
-  ctx.fillText('全电流相等：I_c = I_D = '+(I*1000).toFixed(1)+' mA',cx,wy+wh+36);
-  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='12px "Microsoft YaHei"';
-  ctx.fillText('∮ H·dl 对 S₁ 和 S₂ 结果一致 → 安培-麦克斯韦定律自洽',cx,wy+wh+58);
-  // Current arrows
-  const phase=simT*2;
-  const arrowX=wx+80+Math.sin(phase)*10;
-  ctx.save();ctx.shadowColor='rgba(56,189,248,0.7)';ctx.shadowBlur=6+3*Math.sin(simT*2);
-  ctx.strokeStyle='rgba(56,189,248,0.8)';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(arrowX,wy+4);ctx.lineTo(arrowX+20,wy+4);ctx.stroke();ctx.restore();
-  ctx.save();ctx.shadowColor='rgba(56,189,248,0.7)';ctx.shadowBlur=6+3*Math.sin(simT*2);
-  ctx.fillStyle='rgba(56,189,248,0.8)';
-  ctx.beginPath();ctx.moveTo(arrowX+20,wy+4);ctx.lineTo(arrowX+14,wy);ctx.lineTo(arrowX+14,wy+8);ctx.closePath();ctx.fill();ctx.restore();
+
+  // Layout: circuit occupies middle band, labels above/below
+  const cx=W/2, cy=H*0.48;
+  const wireY=cy;            // horizontal wire axis
+  const capCx=W*0.72;        // capacitor center x
+  const resCx=W*0.18;        // resistor center x
+  const wireL=W*0.08;        // left wire start x
+  const wireR=W*0.92;        // right wire end x (loops back)
+  const capHalf=H*0.13;      // half-height of cap plates
+  const capGap=H*0.05;       // gap between plates
+  const plateW=W*0.08;       // plate width
+  const wireRad=6;            // wire visual radius
+
+  // ── background glow behind capacitor gap (E field heatmap) ──
+  const eps0=8.85e-12;
+  const sigma=(I*1000)/100; // normalised surface charge density
+  const nGlow=6;
+  for(let i=0;i<nGlow;i++){
+    const t=i/(nGlow-1);
+    const [gr,gg,gb]=plasmaColor(0.15+t*0.55);
+    const alpha=(0.04+t*0.06)*(I/0.1);
+    ctx.save();
+    ctx.fillStyle=`rgba(${gr},${gg},${gb},${alpha})`;
+    ctx.fillRect(capCx-plateW/2-(nGlow-i)*4, wireY-capHalf-capGap/2-(nGlow-i)*4,
+                 plateW+(nGlow-i)*8, capGap+(nGlow-i)*8);
+    ctx.restore();
+  }
+
+  // ── E-field lines between plates (displacement current visualisation) ──
+  const nElines=7;
+  for(let ei=0;ei<nElines;ei++){
+    const ex=capCx-plateW/2+plateW*(ei+0.5)/nElines;
+    const eFrac=0.2+0.7*(ei/(nElines-1));
+    const [er,eg,eb]=plasmaColor(eFrac);
+    const pulse=0.5+0.5*Math.sin(simT*3+(ei*0.8));
+    const alpha=(0.25+0.35*pulse)*(I/0.05+0.3);
+    // line from +plate to −plate
+    ctx.save();
+    ctx.strokeStyle=`rgba(${er},${eg},${eb},${Math.min(alpha,0.85)})`;
+    ctx.lineWidth=1.2;
+    ctx.shadowColor=`rgba(${er},${eg},${eb},0.6)`;ctx.shadowBlur=4;
+    ctx.beginPath();
+    ctx.moveTo(ex, wireY-capHalf-capGap/2);
+    ctx.lineTo(ex, wireY+capGap/2);
+    ctx.stroke();
+    // small arrowhead pointing downward (+→−)
+    const ay=wireY-capHalf-capGap/2+(capGap)*(0.4+0.4*((ei%3)/3));
+    ctx.fillStyle=`rgba(${er},${eg},${eb},${Math.min(alpha,0.85)})`;
+    ctx.beginPath();ctx.moveTo(ex,ay+6);ctx.lineTo(ex-3,ay);ctx.lineTo(ex+3,ay);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
+
+  // ── capacitor plates ──
+  const chargeAlpha=0.4+0.5*Math.min(1,I/0.05);
+  // positive plate (top)
+  ctx.save();
+  ctx.shadowColor='rgba(248,113,113,0.8)';ctx.shadowBlur=8+4*Math.sin(simT*1.5);
+  ctx.strokeStyle=`rgba(248,113,113,${chargeAlpha+0.3})`;ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(capCx-plateW/2,wireY-capHalf-capGap/2);ctx.lineTo(capCx+plateW/2,wireY-capHalf-capGap/2);ctx.stroke();
+  ctx.fillStyle=`rgba(248,113,113,${chargeAlpha})`;ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+  ctx.fillText('+',capCx,wireY-capHalf-capGap/2-8);
+  ctx.restore();
+  // negative plate (bottom)
+  ctx.save();
+  ctx.shadowColor='rgba(56,189,248,0.8)';ctx.shadowBlur=8+4*Math.sin(simT*1.5);
+  ctx.strokeStyle=`rgba(56,189,248,${chargeAlpha+0.3})`;ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(capCx-plateW/2,wireY+capGap/2);ctx.lineTo(capCx+plateW/2,wireY+capGap/2);ctx.stroke();
+  ctx.fillStyle='rgba(56,189,248,0.8)';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+  ctx.fillText('−',capCx,wireY+capGap/2+16);
+  ctx.restore();
+
+  // ── wires: top branch (left→cap top plate) ──
+  const topWireY=wireY-capHalf-capGap/2;
+  const botWireY=wireY+capGap/2;
+  ctx.save();
+  ctx.strokeStyle='rgba(255,255,255,0.22)';ctx.lineWidth=wireRad*2;ctx.lineCap='round';
+  // top wire: wireL→cap, bottom wire: cap→wireR loop
+  ctx.beginPath();ctx.moveTo(wireL,topWireY);ctx.lineTo(capCx-plateW/2,topWireY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(capCx+plateW/2,topWireY);ctx.lineTo(wireR,topWireY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(wireL,topWireY);ctx.lineTo(wireL,botWireY);ctx.stroke(); // left vertical
+  ctx.beginPath();ctx.moveTo(wireR,topWireY);ctx.lineTo(wireR,botWireY);ctx.stroke(); // right vertical
+  ctx.beginPath();ctx.moveTo(wireL,botWireY);ctx.lineTo(capCx-plateW/2,botWireY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(capCx+plateW/2,botWireY);ctx.lineTo(wireR,botWireY);ctx.stroke();
+  ctx.restore();
+  // core layer
+  ctx.save();
+  ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=2.5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(wireL,topWireY);ctx.lineTo(capCx-plateW/2,topWireY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(capCx+plateW/2,topWireY);ctx.lineTo(wireR,topWireY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(wireL,topWireY);ctx.lineTo(wireL,botWireY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(wireR,topWireY);ctx.lineTo(wireR,botWireY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(wireL,botWireY);ctx.lineTo(capCx-plateW/2,botWireY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(capCx+plateW/2,botWireY);ctx.lineTo(wireR,botWireY);ctx.stroke();
+  ctx.restore();
+
+  // ── resistor ──
+  const resX=resCx, resY=(topWireY+botWireY)/2;
+  const resH=H*0.12, resW=W*0.036;
+  const [resR,resG,resB]=plasmaColor(Math.min(1,I/0.05));
+  ctx.save();
+  ctx.shadowColor=`rgb(${resR},${resG},${resB})`;ctx.shadowBlur=8+3*Math.sin(simT*2);
+  ctx.fillStyle=`rgba(${resR},${resG},${resB},0.25)`;
+  ctx.strokeStyle=`rgba(${resR},${resG},${resB},0.8)`;ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(resX-resW/2,resY-resH/2,resW,resH,4);ctx.fill();ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle='rgba(255,255,255,0.8)';ctx.font='bold 12px "Microsoft YaHei"';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('R',resX,resY);ctx.textBaseline='alphabetic';
+
+  // ── animated conduction current particles (top wire, left half) ──
+  const nP=6;
+  const topWireLen=capCx-plateW/2-wireL;
+  for(let i=0;i<nP;i++){
+    const phase=((simT*I*400+i/nP)%1);
+    const px=wireL+phase*topWireLen;
+    const [pR,pG,pB]=plasmaColor(0.3+phase*0.4);
+    ctx.save();
+    ctx.shadowColor=`rgba(${pR},${pG},${pB},0.9)`;ctx.shadowBlur=8;
+    ctx.beginPath();ctx.arc(px,topWireY,3,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${pR},${pG},${pB},0.9)`;ctx.fill();ctx.restore();
+  }
+
+  // ── Amperian loop S1 (around wire, ellipse) ──
+  const s1cx=wireL+topWireLen*0.45, s1cy=topWireY;
+  const s1rx=topWireLen*0.22, s1ry=H*0.09;
+  ctx.save();
+  ctx.strokeStyle='rgba(56,189,248,0.7)';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);
+  ctx.shadowColor='rgba(56,189,248,0.5)';ctx.shadowBlur=6;
+  ctx.beginPath();ctx.ellipse(s1cx,s1cy,s1rx,s1ry,0,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);ctx.restore();
+  ctx.fillStyle='rgba(56,189,248,0.9)';ctx.font='bold 12px "Microsoft YaHei"';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.fillText('S₁',s1cx,s1cy-s1ry-8);
+  ctx.fillStyle='rgba(56,189,248,0.65)';ctx.font='11px "Microsoft YaHei"';
+  ctx.fillText('I_全 = I_c = '+(I*1000).toFixed(1)+' mA',s1cx,s1cy-s1ry-22);
+
+  // ── Amperian loop S2 (through cap gap, bubble surface) ──
+  const s2cx=capCx, s2cy=(wireY-capHalf-capGap/2+wireY+capGap/2)/2;
+  const s2rx=plateW*1.0, s2ry=(capHalf+capGap)*0.7;
+  ctx.save();
+  ctx.strokeStyle='rgba(52,211,153,0.7)';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);
+  ctx.shadowColor='rgba(52,211,153,0.5)';ctx.shadowBlur=6;
+  ctx.beginPath();ctx.ellipse(s2cx,s2cy,s2rx,s2ry,0,0,Math.PI*2);ctx.stroke();
+  ctx.setLineDash([]);ctx.restore();
+  ctx.fillStyle='rgba(52,211,153,0.9)';ctx.font='bold 12px "Microsoft YaHei"';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.fillText('S₂',s2cx+s2rx+10,s2cy-6);
+  ctx.fillStyle='rgba(52,211,153,0.65)';ctx.font='11px "Microsoft YaHei"';
+  ctx.fillText('I_全 = I_D = '+(I*1000).toFixed(1)+' mA',s2cx,wireY-capHalf-capGap/2-38);
+
+  // ── equality callout ──
+  ctx.fillStyle='rgba(251,191,36,0.95)';ctx.font='bold 14px "Microsoft YaHei"';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.fillText('全电流连续：I_c = I_D = '+(I*1000).toFixed(1)+' mA',cx,H*0.88);
+  ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='11px "Microsoft YaHei"';
+  ctx.fillText('∮ H·dl 对任意形状的 S₁、S₂ 结果相同 → 安培-麦克斯韦定律自洽',cx,H*0.93);
+
   ro(0,(I*1000).toFixed(1));ro(1,(I*1000).toFixed(1));ro(2,(I*1000).toFixed(1));ro(3,(I*1000).toFixed(1));
 }
 
